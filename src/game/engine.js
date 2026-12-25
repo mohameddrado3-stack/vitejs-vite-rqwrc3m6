@@ -49,7 +49,7 @@ function canCharMove(dx,dy){
 function cloneState(){return{charPos:{x:state.charPos.x,y:state.charPos.y},lightDir:state.lightDir,pressedButtons:new Set(state.pressedButtons),won:state.won,moves:state.moves}}
 function restoreState(s){state.charPos={...s.charPos};state.lightDir=s.lightDir;state.pressedButtons=new Set(s.pressedButtons);state.won=s.won;state.moves=s.moves}
 function pushHistory(){history.push(cloneState());if(history.length>250)history.shift()}
-function updateHud(){updateHudDOM({level:currentLevel(),state,dirs:DIRS,getById:$})}
+function updateHud(){updateHudDOM({level:currentLevel(),state,dirs:DIRS,getById:$,totalLevels:LEVELS.length})}
 function saveProgress(){writeProgress(STORAGE_KEY,progress,state,settings)}
 function loadProgress(){const saved=readProgress(STORAGE_KEY,LEVELS.length);Object.assign(progress,saved.progress);Object.assign(settings,saved.settings);syncSettings()}
 function syncSettings(){
@@ -104,29 +104,15 @@ function showWin(){
 }
 function nextLevel(){if(state.levelIndex===LEVELS.length-1){progress.unlocked=LEVELS.length;loadLevel(0)}else loadLevel(state.levelIndex+1)}
 function startGame(){unlockAudio();loadLevel(Math.min(progress.lastLevel,progress.unlocked-1))}
-function openPause(){if(!active||state.won)return;paused=true;queuedAction=null;if(musicNodes&&audioCtx)musicNodes.master.gain.setTargetAtTime(.0001,audioCtx.currentTime,.08);$('pauseScreen').classList.remove('hidden')}
-function closePause(){paused=false;if(musicNodes&&audioCtx&&settings.music)musicNodes.master.gain.setTargetAtTime(.012,audioCtx.currentTime,.18);$('pauseScreen').classList.add('hidden')}
+function openPause(){if(!active||state.won)return;paused=true;queuedAction=null;audio.pauseMusic();$('pauseScreen').classList.remove('hidden')}
+function closePause(){paused=false;audio.resumeMusic();$('pauseScreen').classList.add('hidden')}
 function openLevels(){renderLevelCards();$('levelsScreen').classList.remove('hidden')}
 function renderLevelCards(){renderLevelCardsUI({levels:LEVELS,progress,getById:$,onSelect:i=>{if(i<progress.unlocked){unlockAudio();loadLevel(i)}}})}
 function showHint(){
  const l=currentLevel();const idx=Math.min(2,Math.floor(state.moves/5));showToast('تلميح '+(idx+1)+' · '+l.hint[idx]);
 }
 function closeScreens(){['levelsScreen','settingsScreen','pauseScreen','winScreen'].forEach(id=>$(id).classList.add('hidden'))}
-function toggleSetting(key){settings[key]=!settings[key];syncSettings();if(key==='music'){if(settings.music){unlockAudio();startMusic()}else stopMusic()}if(key==='performance')resize();saveProgress()}
-function rebuildStaticScene(){
- if(!view.w||!view.h)return;sceneCtx.setTransform(view.dpr,0,0,view.dpr,0,0);
- const previous=ctx;ctx=sceneCtx;
- try{ctx.clearRect(0,0,view.w,view.h);drawArchitecture();const l=currentLevel();for(let y=0;y<l.height;y++)for(let x=0;x<l.width;x++)drawFloor(l,x,y);l.walls.forEach(p=>drawWall(p.x,p.y));(l.mirrors||[]).forEach(m=>drawMirror(m,0));(l.lenses||[]).forEach(p=>drawLens(p,0))}
- finally{ctx=previous}
- staticDirty=false;
-}
-function resize(){
- ambient.length=0;
- const r=canvas.getBoundingClientRect();view.w=r.width;view.h=r.height;view.dpr=Math.min(window.devicePixelRatio||1,settings.performance?1.25:2);
- canvas.width=Math.round(r.width*view.dpr);canvas.height=Math.round(r.height*view.dpr);ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
- sceneCanvas.width=canvas.width;sceneCanvas.height=canvas.height;sceneCtx.setTransform(view.dpr,0,0,view.dpr,0,0);staticDirty=true;
- for(let i=0;i<45;i++)ambient.push({x:Math.random()*view.w,y:Math.random()*view.h,r:.5+Math.random()*1.5,vx:(Math.random()-.5)*.12,vy:-.08-Math.random()*.18,a:.12+Math.random()*.35});
-}
+function toggleSetting(key){settings[key]=!settings[key];syncSettings();if(key==='music'){if(settings.music){unlockAudio();startMusic()}else stopMusic()}if(key==='performance')renderer?.resize();saveProgress()}
 function cellCenter(x,y){return{x:view.boardX+(x+.5)*view.cell,y:view.boardY+(y+.5)*view.cell}}
 function completeAnimation(time){
  anim=null;inputLocked=false;
@@ -162,3 +148,4 @@ function init(){
  renderer.start();
 }
 init();
+}
