@@ -7,6 +7,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
+using TheShade.Audio;
 using TheShade.Player;
 using TheShade.Input;
 using TheShade.CameraSystem;
@@ -17,9 +18,9 @@ namespace TheShade.EditorTools
 {
     public static class SceneQualityValidator
     {
-        private static readonly string[] RequiredFloatParameters = { "MoveSpeed", "MoveAmount", "VerticalSpeed" };
+        private static readonly string[] RequiredFloatParameters = { "MoveSpeed", "MoveAmount", "MoveX", "MoveY", "TurnRate", "VerticalSpeed" };
         private static readonly string[] RequiredBoolParameters = { "Grounded", "Sprint" };
-        private static readonly string[] RequiredTriggerParameters = { "Jump", "Land" };
+        private static readonly string[] RequiredTriggerParameters = { "Jump", "Land", "Interact" };
 
         [MenuItem("THE SHADE/Quality/Validate Selected Player")]
         public static void ValidateSelectedPlayer()
@@ -58,7 +59,43 @@ namespace TheShade.EditorTools
             {
                 if (animator.avatar == null || !animator.avatar.isValid) errors.Add("Animator has no valid Avatar.");
                 else if (!animator.avatar.isHuman) warnings.Add("The Avatar is not Humanoid. Confirm that this is intentional for the hero rig.");
+                if (animator.runtimeAnimatorController == null) errors.Add("Animator Controller is not assigned.");
+                if (animator.applyRootMotion) errors.Add("Apply Root Motion must be disabled while ThirdPersonMotor owns character movement.");
+                if (animator.GetComponent<CharacterAnimatorBridge>() == null)
+                    errors.Add("CharacterAnimatorBridge is missing from the Animator GameObject.");
+
+                if (animator.runtimeAnimatorController is AnimatorController animatorController)
+                {
+                    bool hasIkPass = false;
+                    AnimatorControllerLayer[] layers = animatorController.layers;
+                    for (int layerIndex = 0; layerIndex < layers.Length; layerIndex++)
+                        hasIkPass |= layers[layerIndex].iKPass;
+                    if (!hasIkPass) warnings.Add("Animator Controller has no IK Pass enabled. Grounded foot placement will not run.");
+                }
+
                 CheckParameters(animator.parameters, errors);
+
+                Renderer[] characterRenderers = motor.GetComponentsInChildren<Renderer>(true);
+                bool hasCharacterBounds = false;
+                Bounds characterBounds = new Bounds(motor.transform.position, Vector3.zero);
+                for (int rendererIndex = 0; rendererIndex < characterRenderers.Length; rendererIndex++)
+                {
+                    Renderer characterRenderer = characterRenderers[rendererIndex];
+                    if (characterRenderer == null || !characterRenderer.enabled) continue;
+                    if (!hasCharacterBounds)
+                    {
+                        characterBounds = characterRenderer.bounds;
+                        hasCharacterBounds = true;
+                    }
+                    else characterBounds.Encapsulate(characterRenderer.bounds);
+                }
+
+                if (!hasCharacterBounds) errors.Add("The hero has no enabled Renderer components.");
+                else if (characterBounds.size.y < 1.55f || characterBounds.size.y > 2.05f)
+                    warnings.Add("Visual character height is " + characterBounds.size.y.ToString("0.00") + " m; target is approximately 1.80 m.");
+
+                if (motor.GetComponent<FootstepAudio>() == null)
+                    warnings.Add("FootstepAudio is missing from the player root.");
             }
 
             SerializedObject serialized = new SerializedObject(motor);
