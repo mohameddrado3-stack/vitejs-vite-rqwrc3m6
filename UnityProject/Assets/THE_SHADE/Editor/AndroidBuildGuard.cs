@@ -35,6 +35,10 @@ namespace TheShade.EditorTools
             if (PlayerSettings.colorSpace != ColorSpace.Linear)
                 errors.Add("Project colour space must be Linear.");
 
+            if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft
+                && PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeRight)
+                errors.Add("THE SHADE is a landscape-only game. Set Default Orientation to Landscape Left or Landscape Right.");
+
             GraphicsDeviceType[] apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
             bool hasVulkan = false;
             bool hasOpenGLES = false;
