@@ -1,52 +1,26 @@
-# THE SHADE 2.0 — عالم الظل
+# THE SHADE — إعادة بناء اللعبة
 
-A mobile-first 3D dark-fantasy puzzle adventure built with Babylon.js, Vite and Capacitor.
+**الحالة الحالية:** نموذج تقني ثلاثي الأبعاد باستخدام Babylon.js. ليس إصدار اللعبة النهائي، ولا يحقق بعد مستوى الجودة الفنية المستهدف.
 
-## Run
-```bash
-npm install
-npm run dev
-```
-Production verification:
-```bash
-npm run check
-```
+## القرار التقني النهائي
 
-## Android
-```bash
-npm run build
-npx cap sync android
-```
-The Android CI workflow generates the native Capacitor project, builds a debug APK and publishes the downloadable release.
+المحرك المستهدف للنسخة النهائية هو **Unity 6.7 LTS (6000.7) مع Universal Render Pipeline (URP)**، ولغة منطق اللعبة الأساسية هي **C#**.
 
-## Controls
-- Desktop: WASD / arrows to move, Q and E to rotate the light, Space to jump.
-- Touch: left virtual joystick, jump control and two light-rotation buttons.
-- Drag the world to orbit the camera; pinch to zoom.
-- Activate each region's sigils with the projected shadow, then approach the portal.
+التفاصيل، مقارنة المحركات، وخطة نقل المشروع موجودة في [ENGINE_DECISION.md](./ENGINE_DECISION.md).
 
-## Architecture
-```text
-src/
-  main.js
-  platform/pwa.js
-  ui/shell.js
-  ui/HUD.js
-  styles/base.css
-  styles/game.css
-  styles/mobile.css
-  game/core/Game.js
-  game/levels/levels.js
-  game/world/WorldBuilder.js
-  game/character/CharacterController.js
-  game/camera/CameraRig.js
-  game/lighting/LightingSystem.js
-  game/shadow/ShadowMath.js
-  game/shadow/ShadowPuzzle.js
-  game/input/InputSystem.js
-  game/audio/AudioSystem.js
-tests/world.test.js
-```
-Babylon.js manages the 3D scene, meshes, lights, shadows, camera and rendering. Game logic, movement, levels, input, audio, UI and styles remain separate.
+## تنبيه حول النسخ الحالية
 
-The rebuild is a playable vertical-slice foundation. Physical Android performance, touch feel, graphics quality and thermal behavior still require real-device QA before a production claim.
+أي APK منشور قبل اكتمال نقل المشروع إلى Unity هو نسخة نموذجية/اختبارية من Babylon.js، وليس إصدار THE SHADE النهائي. تم إيقاف نشر APK التلقائي للنموذج القديم حتى لا يُقدَّم مرة أخرى على أنه النسخة المطلوبة.
+
+## متطلبات تطوير النسخة النهائية
+
+- Unity Editor 6.7 LTS.
+- Android Build Support مع Android SDK/NDK وOpenJDK المتوافقة مع Unity Hub.
+- URP.
+- C#.
+- أصول ثلاثية الأبعاد فعلية: شخصية بشرية مهيكلة Rigged، حركات Animation Clips، بيئات Modular، وخامات PBR.
+- اختبار على هاتف Android فعلي قبل إصدار أي APK.
+
+## النموذج الحالي
+
+المجلد `src/` يحتفظ بنموذج Babylon.js المستخدم لإثبات بعض أفكار الحركة والكاميرا والضوء. لن يُستخدم كقاعدة بصرية نهائية للعبة. لا يوجد حاليًا Unity APK مبني أو مختبر، ولن يُعلن عن وجوده قبل بنائه من Unity Editor والتحقق منه.

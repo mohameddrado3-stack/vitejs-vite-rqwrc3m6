@@ -1,83 +1,23 @@
-name: Android APK
+name: Legacy Babylon.js prototype (manual only)
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
-
-concurrency:
-  group: android-apk-${{ github.ref }}
-  cancel-in-progress: true
+  contents: read
 
 jobs:
-  build-android:
-    name: Build installable Android APK
+  legacy-build:
+    name: Build legacy browser prototype only
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
-      - name: Set up Node.js
+      - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: '22.12.0'
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Configure Android SDK
-        run: |
-          set -euo pipefail
-          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
-          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
-          test -n "$SDKMANAGER"
-          printf '%s\n' y y y y y y y y y y y y y y y y y y y y | "$SDKMANAGER" --licenses >/dev/null
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-
-      - name: Install JavaScript dependencies
+          node-version: '22'
+      - name: Install dependencies
         run: npm install --no-audit --no-fund
-
-      - name: Verify game and build web bundle
+      - name: Run legacy web verification
         run: npm run check
-
-      - name: Create native Android project
-        run: npx cap add android
-
-      - name: Generate THE SHADE app icon and splash assets
-        run: npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#070B12' --splashBackgroundColor '#070B12'
-
-      - name: Sync web bundle into Android
-        run: npx cap sync android
-
-      - name: Build debug APK
-        run: |
-          cd android
-          ./gradlew --no-daemon --stacktrace assembleDebug
-
-      - name: Prepare direct-download APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk the-shade-android.apk
-
-      - name: Publish downloadable APK release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: android-build-${{ github.run_number }}-${{ github.run_attempt }}
-          name: THE SHADE Android — Build ${{ github.run_number }}
-          target_commitish: ${{ github.sha }}
-          body: |
-            Installable Android debug APK for THE SHADE.
-            Built from commit ${{ github.sha }}.
-            This is a debug-signed test build, not a Play Store production release.
-          files: the-shade-android.apk
-          make_latest: true
-          fail_on_unmatched_files: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
