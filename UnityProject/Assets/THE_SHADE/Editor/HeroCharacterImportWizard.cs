@@ -129,6 +129,13 @@ namespace TheShade.EditorTools
 
                 playerRoot.AddComponent<PlayerInputRouter>();
                 ThirdPersonMotor motor = playerRoot.AddComponent<ThirdPersonMotor>();
+                SerializedObject motorSetup = new SerializedObject(motor);
+                motorSetup.FindProperty("walkSpeed").floatValue = walkSpeed;
+                motorSetup.FindProperty("runSpeed").floatValue = runSpeed;
+                motorSetup.FindProperty("sprintSpeed").floatValue = sprintSpeed;
+                motorSetup.FindProperty("characterHeight").floatValue = targetHeight;
+                motorSetup.FindProperty("characterRadius").floatValue = Mathf.Min(0.32f, targetHeight * 0.18f);
+                motorSetup.ApplyModifiedPropertiesWithoutUndo();
 
                 GameObject modelInstance = PrefabUtility.InstantiatePrefab(modelPrefab) as GameObject;
                 if (modelInstance == null)
@@ -273,6 +280,12 @@ namespace TheShade.EditorTools
             jumpStart.motion = jumpStartClip;
             fallLoop.motion = fallLoopClip;
             landing.motion = landClip;
+
+            AnimatorStateTransition fallFromEdge = locomotion.AddTransition(fallLoop);
+            fallFromEdge.hasExitTime = false;
+            fallFromEdge.duration = 0.12f;
+            fallFromEdge.AddCondition(AnimatorConditionMode.IfNot, 0f, "Grounded");
+            fallFromEdge.AddCondition(AnimatorConditionMode.Less, -0.1f, "VerticalSpeed");
 
             AnimatorStateTransition beginJump = locomotion.AddTransition(jumpStart);
             ConfigureTriggerTransition(beginJump, "Jump", 0.08f);
