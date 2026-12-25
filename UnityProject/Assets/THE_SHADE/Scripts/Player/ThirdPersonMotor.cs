@@ -168,6 +168,11 @@ namespace TheShade.Player
                 currentTurnRate);
         }
 
+        public void ConfigureAnimatorBridge(CharacterAnimatorBridge bridge)
+        {
+            animatorBridge = bridge;
+        }
+
         public void SetMovementEnabled(bool enabled)
         {
             movementEnabled = enabled;
