@@ -85,11 +85,21 @@ namespace TheShade.Player
                     yield break;
                 }
 
-                var loadTask = Vrm10.LoadBytesAsync(
-                    new ReadOnlyMemory<byte>(modelBytes),
-                    canLoadVrm0X: true,
-                    showMeshes: false,
-                    materialGenerator: new UrpVrm10MaterialDescriptorGenerator());
+                System.Threading.Tasks.Task<Vrm10Instance> loadTask;
+                try
+                {
+                    loadTask = Vrm10.LoadBytesAsync(
+                        new ReadOnlyMemory<byte>(modelBytes),
+                        canLoadVrm0X: true,
+                        showMeshes: false,
+                        materialGenerator: new UrpVrm10MaterialDescriptorGenerator());
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogError("THE SHADE: VRM import could not start. " + exception.Message, this);
+                    isLoading = false;
+                    yield break;
+                }
 
                 while (!loadTask.IsCompleted)
                     yield return null;
