@@ -137,6 +137,10 @@ namespace TheShade.Player
             runtimeInstance.ShowMeshes();
             runtimeInstance.EnableUpdateWhenOffscreen();
 
+            Vrm10BlinkDriver blinkDriver = loadedVrm.GetComponent<Vrm10BlinkDriver>();
+            if (blinkDriver == null)
+                blinkDriver = loadedVrm.gameObject.AddComponent<Vrm10BlinkDriver>();
+
             Transform modelRoot = loadedVrm.transform;
             modelRoot.SetParent(visualAnchor, false);
             modelRoot.localPosition = Vector3.zero;
