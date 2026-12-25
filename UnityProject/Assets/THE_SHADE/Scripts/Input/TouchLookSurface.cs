@@ -12,6 +12,7 @@ namespace TheShade.Input
         private int primaryPointerId = int.MinValue;
         private int secondaryPointerId = int.MinValue;
         private Vector2 previousPrimaryPosition;
+        private Vector2 secondaryPosition;
 
         public void OnPointerDown(PointerEventData eventData)
         {
@@ -23,20 +24,29 @@ namespace TheShade.Input
             }
 
             if (secondaryPointerId == int.MinValue && eventData.pointerId != primaryPointerId)
+            {
                 secondaryPointerId = eventData.pointerId;
+                secondaryPosition = eventData.position;
+            }
         }
 
         public void OnDrag(PointerEventData eventData)
         {
             if (eventData.pointerId == secondaryPointerId)
+            {
+                secondaryPosition = eventData.position;
+                return;
+            }
+
+            if (eventData.pointerId != primaryPointerId)
                 return;
 
-            if (eventData.pointerId != primaryPointerId || secondaryPointerId != int.MinValue)
-                return;
-
-            Vector2 delta = eventData.position - previousPrimaryPosition;
             previousPrimaryPosition = eventData.position;
 
+            if (secondaryPointerId != int.MinValue)
+                return;
+
+            Vector2 delta = eventData.delta;
             float width = Mathf.Max(1f, Screen.width);
             float height = Mathf.Max(1f, Screen.height);
 
@@ -49,12 +59,24 @@ namespace TheShade.Input
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            if (eventData.pointerId == primaryPointerId
-                || eventData.pointerId == secondaryPointerId)
+            if (eventData.pointerId == primaryPointerId)
             {
-                primaryPointerId = int.MinValue;
-                secondaryPointerId = int.MinValue;
+                if (secondaryPointerId != int.MinValue)
+                {
+                    primaryPointerId = secondaryPointerId;
+                    previousPrimaryPosition = secondaryPosition;
+                    secondaryPointerId = int.MinValue;
+                }
+                else
+                {
+                    primaryPointerId = int.MinValue;
+                }
+
+                return;
             }
+
+            if (eventData.pointerId == secondaryPointerId)
+                secondaryPointerId = int.MinValue;
         }
 
         private void OnDisable()

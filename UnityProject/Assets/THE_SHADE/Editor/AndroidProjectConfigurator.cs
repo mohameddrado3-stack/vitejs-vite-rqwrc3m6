@@ -1,5 +1,3 @@
-using System.IO;
-using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
@@ -23,61 +21,17 @@ namespace TheShade.EditorTools
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
-            PlayerSettings.SetGraphicsAPIs(
-                BuildTarget.Android,
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,
                 new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
 
             EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
             PlayerSettings.stripEngineCode = true;
-
-            bool inputBackendUpdated = EnableNewInputSystemBackend();
             AssetDatabase.SaveAssets();
 
-            string message =
-                "Android defaults applied: ARM64, IL2CPP, Vulkan with OpenGL ES fallback, ASTC, Linear colour and landscape orientation.";
-
-            if (!inputBackendUpdated)
-            {
-                message += "\nThe Input System backend setting could not be changed automatically. Open Project Settings > Player > Active Input Handling and choose Input System Package (New), then restart Unity.";
-            }
-            else
-            {
-                message += "\nThe Input System backend was set to New. Restart Unity if the Editor requests it.";
-            }
-
-            EditorUtility.DisplayDialog("THE SHADE — Android Setup", message, "OK");
-        }
-
-        private static bool EnableNewInputSystemBackend()
-        {
-            string projectRoot = Directory.GetParent(Application.dataPath).FullName;
-            string settingsPath = Path.Combine(projectRoot, "ProjectSettings", "ProjectSettings.asset");
-
-            if (!File.Exists(settingsPath))
-                return false;
-
-            string settings = File.ReadAllText(settingsPath);
-            Regex settingLine = new Regex(@"(?m)^(\s*activeInputHandler:\s*)\d+\s*$");
-
-            if (settingLine.IsMatch(settings))
-            {
-                settings = settingLine.Replace(settings, "${1}1", 1);
-            }
-            else
-            {
-                Regex playerSettingsHeader = new Regex(@"(?m)^PlayerSettings:\s*$");
-                if (!playerSettingsHeader.IsMatch(settings))
-                    return false;
-
-                settings = playerSettingsHeader.Replace(
-                    settings,
-                    "PlayerSettings:\n  activeInputHandler: 1",
-                    1);
-            }
-
-            File.WriteAllText(settingsPath, settings);
-            AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
-            return true;
+            EditorUtility.DisplayDialog(
+                "THE SHADE — Android Setup",
+                "Android defaults applied: ARM64, IL2CPP, Vulkan with OpenGL ES fallback, ASTC, Linear colour and landscape orientation.\n\nOne manual step remains: open Edit > Project Settings > Player > Other Settings > Configuration, set Active Input Handling to Input System Package (New), then restart Unity. The Android build guard will block a build if the Input System backend is not active.",
+                "OK");
         }
     }
 }

@@ -34,9 +34,11 @@ namespace TheShade.Puzzle
         private void OnValidate()
         {
             sampleGrid = Mathf.Clamp(sampleGrid, 3, 15);
-            releaseShadowCoverage = Mathf.Min(releaseShadowCoverage, requiredShadowCoverage);
+            requiredShadowCoverage = Mathf.Clamp01(requiredShadowCoverage);
+            releaseShadowCoverage = Mathf.Clamp(releaseShadowCoverage, 0f, requiredShadowCoverage);
             sampleInterval = Mathf.Max(0.03f, sampleInterval);
             stateChangeHoldTime = Mathf.Max(0.05f, stateChangeHoldTime);
+            directionalProbeDistance = Mathf.Max(1f, directionalProbeDistance);
 
             if (receiverRegion == null)
                 receiverRegion = GetComponent<BoxCollider>();
@@ -160,14 +162,22 @@ namespace TheShade.Puzzle
                 onShadowDeactivated?.Invoke();
         }
 
-        private void OnDisable()
+        public void ResetReceiverState()
         {
-            if (!IsActive)
-                return;
-
+            bool wasActive = IsActive;
             IsActive = false;
             candidateState = false;
-            onShadowDeactivated?.Invoke();
+            candidateStateSince = Time.time;
+            ShadowCoverage = 0f;
+            nextSampleTime = Time.time + sampleInterval;
+
+            if (wasActive)
+                onShadowDeactivated?.Invoke();
+        }
+
+        private void OnDisable()
+        {
+            ResetReceiverState();
         }
 
         private void OnDrawGizmosSelected()

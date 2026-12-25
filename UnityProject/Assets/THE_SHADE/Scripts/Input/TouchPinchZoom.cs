@@ -59,9 +59,33 @@ namespace TheShade.Input
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            if (eventData.pointerId == firstPointerId
-                || eventData.pointerId == secondPointerId)
-                ResetPointers();
+            if (eventData.pointerId == firstPointerId)
+            {
+                if (secondPointerId != int.MinValue)
+                {
+                    firstPointerId = secondPointerId;
+                    firstPosition = secondPosition;
+                    secondPointerId = int.MinValue;
+                }
+                else
+                {
+                    firstPointerId = int.MinValue;
+                }
+
+                startingDistance = 0f;
+                return;
+            }
+
+            if (eventData.pointerId == secondPointerId)
+            {
+                secondPointerId = int.MinValue;
+                startingDistance = 0f;
+            }
+        }
+
+        private void OnDisable()
+        {
+            ResetPointers();
         }
 
         private void ResetPointers()
@@ -69,11 +93,6 @@ namespace TheShade.Input
             firstPointerId = int.MinValue;
             secondPointerId = int.MinValue;
             startingDistance = 0f;
-        }
-
-        private void OnDisable()
-        {
-            ResetPointers();
         }
     }
 }

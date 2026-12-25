@@ -9,14 +9,15 @@ namespace TheShade.CameraSystem
         [SerializeField] private LayerMask collisionMask = ~0;
         [SerializeField] private Vector3 targetOffset = new Vector3(0f, 1.45f, 0f);
         [SerializeField, Range(2f, 7f)] private float distance = 4.7f;
-        [SerializeField, Range(0.2f, 1f)] private float minimumDistance = 0.45f;
+        [SerializeField, Range(0.05f, 1f)] private float minimumDistance = 0.45f;
         [SerializeField, Range(-5f, 35f)] private float pitch = 13f;
         [SerializeField] private float minimumPitch = -12f;
         [SerializeField] private float maximumPitch = 58f;
-        [SerializeField] private float positionDamping = 0.075f;
-        [SerializeField] private float rotationDamping = 15f;
-        [SerializeField] private float collisionRadius = 0.22f;
-        [SerializeField] private float collisionPadding = 0.12f;
+        [SerializeField, Min(0.01f)] private float positionDamping = 0.075f;
+        [SerializeField, Min(0.1f)] private float rotationDamping = 15f;
+        [SerializeField, Min(0.05f)] private float collisionRadius = 0.22f;
+        [SerializeField, Min(0f)] private float collisionPadding = 0.12f;
+        [SerializeField, Min(0.05f)] private float overlapEscapeDistance = 0.08f;
 
         private readonly RaycastHit[] collisionHits = new RaycastHit[24];
         private readonly Collider[] overlapHits = new Collider[16];
@@ -47,10 +48,7 @@ namespace TheShade.CameraSystem
 
         public void ApplyZoomDelta(float delta)
         {
-            distance = Mathf.Clamp(
-                distance - delta * ZoomSensitivity,
-                minimumDistance,
-                MaximumDistance);
+            SetDistance(distance - delta * ZoomSensitivity);
         }
 
         private void LateUpdate()
@@ -66,25 +64,37 @@ namespace TheShade.CameraSystem
             Quaternion orbitRotation = Quaternion.Euler(pitch, yaw, 0f);
             Vector3 backward = orbitRotation * Vector3.back;
             float resolvedDistance = ResolveCameraDistance(pivot, backward);
-
             Vector3 desiredPosition = pivot + backward * resolvedDistance;
+
             Transform cameraTransform = controlledCamera.transform;
-            cameraTransform.position = Vector3.SmoothDamp(
-                cameraTransform.position,
-                desiredPosition,
-                ref positionVelocity,
-                positionDamping,
-                Mathf.Infinity,
-                deltaTime);
+            float currentDistance = Vector3.Distance(cameraTransform.position, pivot);
 
-            Quaternion desiredRotation = Quaternion.LookRotation(
-                pivot - cameraTransform.position,
-                Vector3.up);
+            // Move inward immediately when an obstacle appears; only smooth the outward recovery.
+            if (currentDistance > resolvedDistance + 0.01f)
+            {
+                cameraTransform.position = desiredPosition;
+                positionVelocity = Vector3.zero;
+            }
+            else
+            {
+                cameraTransform.position = Vector3.SmoothDamp(
+                    cameraTransform.position,
+                    desiredPosition,
+                    ref positionVelocity,
+                    positionDamping,
+                    Mathf.Infinity,
+                    deltaTime);
+            }
 
-            cameraTransform.rotation = Quaternion.Slerp(
-                cameraTransform.rotation,
-                desiredRotation,
-                1f - Mathf.Exp(-rotationDamping * deltaTime));
+            Vector3 lookDirection = pivot - cameraTransform.position;
+            if (lookDirection.sqrMagnitude > 0.0001f)
+            {
+                Quaternion desiredRotation = Quaternion.LookRotation(lookDirection, Vector3.up);
+                cameraTransform.rotation = Quaternion.Slerp(
+                    cameraTransform.rotation,
+                    desiredRotation,
+                    1f - Mathf.Exp(-rotationDamping * deltaTime));
+            }
         }
 
         private float ResolveCameraDistance(Vector3 pivot, Vector3 backward)
@@ -104,7 +114,7 @@ namespace TheShade.CameraSystem
                 if (IsTargetOrChild(hitTransform))
                     continue;
 
-                result = minimumDistance;
+                result = Mathf.Min(result, overlapEscapeDistance);
                 break;
             }
 
@@ -123,15 +133,13 @@ namespace TheShade.CameraSystem
                 if (IsTargetOrChild(hitTransform))
                     continue;
 
-                result = Mathf.Min(
-                    result,
-                    Mathf.Clamp(
-                        collisionHits[i].distance - collisionPadding,
-                        minimumDistance,
-                        distance));
+                float safeHitDistance = Mathf.Max(
+                    overlapEscapeDistance,
+                    collisionHits[i].distance - collisionPadding);
+                result = Mathf.Min(result, safeHitDistance);
             }
 
-            return result;
+            return Mathf.Clamp(result, overlapEscapeDistance, distance);
         }
 
         private bool IsTargetOrChild(Transform candidate)

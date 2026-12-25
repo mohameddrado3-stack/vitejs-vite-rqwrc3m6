@@ -14,11 +14,25 @@ namespace TheShade.Puzzle
         private int exitOpenHash;
         private bool solved;
 
-        private void Awake() => exitOpenHash = Animator.StringToHash(exitOpenParameter);
+        private void Awake()
+        {
+            exitOpenHash = Animator.StringToHash(exitOpenParameter);
+        }
+
+        private void OnValidate()
+        {
+            if (receivers == null)
+                receivers = new List<ShadowPuzzleReceiver>();
+
+            if (string.IsNullOrWhiteSpace(exitOpenParameter))
+                exitOpenParameter = "Open";
+
+            exitOpenHash = Animator.StringToHash(exitOpenParameter);
+        }
 
         private void Update()
         {
-            if (solved || receivers.Count == 0)
+            if (solved || receivers == null || receivers.Count == 0)
                 return;
 
             for (int i = 0; i < receivers.Count; i++)
@@ -36,6 +50,13 @@ namespace TheShade.Puzzle
         public void ResetPuzzle()
         {
             solved = false;
+
+            if (receivers != null)
+            {
+                for (int i = 0; i < receivers.Count; i++)
+                    receivers[i]?.ResetReceiverState();
+            }
+
             if (exitAnimator != null)
                 exitAnimator.SetBool(exitOpenHash, false);
         }
