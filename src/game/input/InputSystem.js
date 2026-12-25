@@ -5,6 +5,7 @@ export class InputSystem {
   }
   bindKeyboard(){
     window.addEventListener('keydown',e=>{
+      if(e.repeat)return;
       const key=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();
       if(key==='q')this.callbacks.rotate(-1);if(key==='e')this.callbacks.rotate(1);if(key===' ')this.jumpQueued=true;if(key==='escape')this.callbacks.pause();this.keys.add(key);
     },{passive:false});
