@@ -4,6 +4,21 @@ export function createRenderer(runtime){
  const sceneCtx=sceneCanvas.getContext('2d');
  const {currentLevel,allButtonsPressed,getShadowPos,getShadowTrace,cellCenter,drawParticles,getAnim,completeAnimation,getDoorOpenAt}=runtime;
  let staticDirty=true,lastFrame=0,frameTime=0;
+ function rebuildStaticScene(){
+ if(!view.w||!view.h)return;sceneCtx.setTransform(view.dpr,0,0,view.dpr);
+ const previous=ctx;ctx=sceneCtx;
+ try{ctx.clearRect(0,0,view.w,view.h);drawArchitecture();const l=currentLevel();for(let y=0;y<l.height;y++)for(let x=0;x<l.width;x++)drawFloor(l,x,y);l.walls.forEach(p=>drawWall(p.x,p.y));(l.mirrors||[]).forEach(m=>drawMirror(m,0));(l.lenses||[]).forEach(p=>drawLens(p,0))}
+ finally{ctx=previous}
+ staticDirty=false;
+}
+function resize(){
+ ambient.length=0;
+ const rect=canvas.getBoundingClientRect();view.w=rect.width;view.h=rect.height;view.dpr=Math.min(window.devicePixelRatio||1,settings.performance?1.25:2);
+ canvas.width=Math.round(rect.width*view.dpr);canvas.height=Math.round(rect.height*view.dpr);ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
+ sceneCanvas.width=canvas.width;sceneCanvas.height=canvas.height;sceneCtx.setTransform(view.dpr,0,0,view.dpr,0,0);staticDirty=true;
+ for(let i=0;i<45;i++)ambient.push({x:Math.random()*view.w,y:Math.random()*view.h,r:.5+Math.random()*1.5,vx:(Math.random()-.5)*.12,vy:-.08-Math.random()*.18,a:.12+Math.random()*.35});
+}
+
  function roundedRect(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):(c.rect(x,y,w,h))}
 function drawAmbient(dt){
  const g=ctx.createRadialGradient(view.w*.5,view.h*.48,10,view.w*.5,view.h*.48,Math.max(view.w,view.h)*.7);g.addColorStop(0,'rgba(24,47,67,.32)');g.addColorStop(.55,'rgba(8,16,26,.1)');g.addColorStop(1,'rgba(3,7,12,.72)');ctx.fillStyle=g;ctx.fillRect(0,0,view.w,view.h);
