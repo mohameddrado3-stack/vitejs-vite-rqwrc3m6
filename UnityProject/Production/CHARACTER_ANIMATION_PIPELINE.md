@@ -21,6 +21,7 @@ The runtime loader in Scripts/Player/VrmHeroRuntimeLoader.cs follows that path:
 - Requires and validates a Humanoid Avatar.
 - Connects the imported Animator to the generated controller, CharacterAnimatorBridge, and footstep event system.
 - Logs final model height, applied scale, and triangle count.
+- Adds a lightweight VRM expression driver for randomized, smoothly timed natural blinking; it resets the blink weight when disabled.
 
 Do not drag a VRM 0.x file into the regular VRM 0.x importer and assume its MToon materials will render correctly in URP.
 
