@@ -39,6 +39,12 @@ namespace TheShade.EditorTools
                 && PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeRight)
                 errors.Add("THE SHADE is a landscape-only game. Set Default Orientation to Landscape Left or Landscape Right.");
 
+            if (PlayerSettings.allowedAutorotateToPortrait || PlayerSettings.allowedAutorotateToPortraitUpsideDown)
+                errors.Add("Portrait autorotation must be disabled for THE SHADE.");
+
+            if (!PlayerSettings.allowedAutorotateToLandscapeLeft && !PlayerSettings.allowedAutorotateToLandscapeRight)
+                errors.Add("At least one landscape autorotation direction must remain enabled.");
+
             GraphicsDeviceType[] apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
             bool hasVulkan = false;
             bool hasOpenGLES = false;
