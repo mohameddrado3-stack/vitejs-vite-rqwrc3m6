@@ -69,7 +69,7 @@ export class WorldBuilder {
     this.portalLight.diffuse=new Color3(.22,.57,.86);this.portalLight.intensity=.35;this.portalLight.range=12;
   }
   setLevel(level){
-    if(this.dynamicRoot)this.dynamicRoot.dispose(false,true);
+    if(this.dynamicRoot)this.dynamicRoot.dispose(false,false);
     this.colliders.splice(0,this.colliders.length,...this.baseColliders);
     this.dynamicRoot=new TransformNode('level-props-root',this.scene);
     this.sigils=level.sigils.map((point,index)=>this.createSigil(point,index));
@@ -82,7 +82,7 @@ export class WorldBuilder {
     this.portalLight.position.set(level.exit.x,3,level.exit.z+1);
     this.portalLight.intensity=.25;
     for(const o of level.obstacles||[]){
-      const mesh=this.createBox('chapter-obstruction',o.x,o.height/2,o.z,o.width,o.height,o.depth,this.m.stone,true,this.dynamicRoot);
+      const mesh=this.createBox('chapter-obstruction',o.x,o.height/2,o.z,o.width,o.height,o.depth,this.m.stone,false,this.dynamicRoot);
       mesh.receiveShadows=true;
       this.colliders.push({minX:o.x-o.width/2,maxX:o.x+o.width/2,minZ:o.z-o.depth/2,maxZ:o.z+o.depth/2});
     }
