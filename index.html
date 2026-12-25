@@ -234,7 +234,7 @@ const LEVELS=[
  {id:5,name:'The Second Echo',ar:'الصدى الثاني',area:'Astral Observatory',hint:['أحيانًا يكون تغيير مكان الشخصية أهم من تغيير اتجاه الضوء.','الحاجز البنفسجي يقطع مسارًا أفقيًا، لكنه لا يقطع مسارًا رأسيًا بعيدًا عنه.','فعّل الرمزين من موضعين مختلفين.'],objective:'اجمع الصدى الأول والثاني، ثم اتجه إلى قلب المرصد.',width:7,height:7,start:{x:3,y:3},goal:{x:3,y:6},walls:[{x:2,y:6},{x:4,y:6}],blockers:[{x:4,y:3}],buttons:[{id:'sigil-5a',x:3,y:1},{id:'sigil-5b',x:5,y:3}],doors:[{x:3,y:5}]}
 ];
 let state={levelIndex:0,charPos:{x:1,y:3},lightDir:0,pressedButtons:new Set(),won:false,moves:0};
-let progress={unlocked:1,best:{},completed:[]};
+let progress={unlocked:1,best:{},completed:[],lastLevel:0};
 let settings={sfx:true,music:true,reduced:!!(reducedQuery&&reducedQuery.matches),performance:false};
 let history=[],active=false,paused=false,inputLocked=false,anim=null,toastTimer=0,audioCtx=null,musicNodes=null,lastFrame=0,frameTime=0;
 let view={w:0,h:0,dpr:1,cell:48,boardX:0,boardY:0,boardW:0,boardH:0};
@@ -275,10 +275,10 @@ function updateHud(){
  const dots=$('buttonDots');dots.innerHTML='';l.buttons.forEach(b=>{const d=document.createElement('i');if(state.pressedButtons.has(b.id))d.className='on';dots.appendChild(d)});
 }
 function saveProgress(){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify({unlocked:progress.unlocked,best:progress.best,completed:progress.completed,settings}));}catch(e){}
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({unlocked:progress.unlocked,best:progress.best,completed:progress.completed,lastLevel:state.levelIndex,settings}));}catch(e){}
 }
 function loadProgress(){
- try{const v=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(v){progress.unlocked=Math.max(1,Math.min(LEVELS.length,v.unlocked||1));progress.best=v.best||{};progress.completed=Array.isArray(v.completed)?v.completed:[];settings=Object.assign(settings,v.settings||{})}}catch(e){}
+ try{const v=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(v){progress.unlocked=Math.max(1,Math.min(LEVELS.length,v.unlocked||1));progress.best=v.best||{};progress.completed=Array.isArray(v.completed)?v.completed:[];progress.lastLevel=Math.max(0,Math.min(LEVELS.length-1,v.lastLevel||0));settings=Object.assign(settings,v.settings||{})}}catch(e){}
  syncSettings();
 }
 function syncSettings(){
@@ -360,7 +360,7 @@ function showWin(){
  $('nextLevelBtn').textContent=state.levelIndex===LEVELS.length-1?'العودة للبداية ←':'الغرفة التالية ←';saveProgress();$('winScreen').classList.remove('hidden');
 }
 function nextLevel(){if(state.levelIndex===LEVELS.length-1){progress.unlocked=LEVELS.length;loadLevel(0)}else loadLevel(state.levelIndex+1)}
-function startGame(){unlockAudio();loadLevel(0)}
+function startGame(){unlockAudio();loadLevel(Math.min(progress.lastLevel,progress.unlocked-1))}
 function openPause(){if(!active||state.won)return;paused=true;$('pauseScreen').classList.remove('hidden')}
 function closePause(){paused=false;$('pauseScreen').classList.add('hidden')}
 function openLevels(){renderLevelCards();$('levelsScreen').classList.remove('hidden')}
@@ -389,8 +389,9 @@ function showHint(){
  const l=currentLevel();const idx=Math.min(2,Math.floor(state.moves/5));showToast('تلميح '+(idx+1)+' · '+l.hint[idx]);
 }
 function closeScreens(){['levelsScreen','settingsScreen','pauseScreen','winScreen'].forEach(id=>$(id).classList.add('hidden'))}
-function toggleSetting(key){settings[key]=!settings[key];syncSettings();if(key==='music'){if(settings.music){unlockAudio();startMusic()}else stopMusic()}saveProgress()}
+function toggleSetting(key){settings[key]=!settings[key];syncSettings();if(key==='music'){if(settings.music){unlockAudio();startMusic()}else stopMusic()}if(key==='performance')resize();saveProgress()}
 function resize(){
+ ambient.length=0;
  const r=canvas.getBoundingClientRect();view.w=r.width;view.h=r.height;view.dpr=Math.min(window.devicePixelRatio||1,settings.performance?1.25:2);
  canvas.width=Math.round(r.width*view.dpr);canvas.height=Math.round(r.height*view.dpr);ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
  for(let i=0;i<45;i++)ambient.push({x:Math.random()*view.w,y:Math.random()*view.h,r:.5+Math.random()*1.5,vx:(Math.random()-.5)*.12,vy:-.08-Math.random()*.18,a:.12+Math.random()*.35});
@@ -576,7 +577,7 @@ function setupControls(){
  $('pauseHomeBtn').onclick=()=>{closePause();active=false;$('hud').style.display='none';$('mainScreen').classList.remove('hidden')};
  $('nextLevelBtn').onclick=nextLevel;$('replayBtn').onclick=restart;$('winMapBtn').onclick=()=>{ $('winScreen').classList.add('hidden');openLevels()};
  $('sfxToggle').onclick=()=>toggleSetting('sfx');$('musicToggle').onclick=()=>toggleSetting('music');$('motionToggle').onclick=()=>toggleSetting('reduced');$('performanceToggle').onclick=()=>toggleSetting('performance');
- $('resetProgressBtn').onclick=()=>{if(confirm('هل تريد مسح تقدمك المحفوظ؟')){progress={unlocked:1,best:{},completed:[]};saveProgress();renderLevelCards();showToast('تم مسح التقدم المحفوظ')}};
+ $('resetProgressBtn').onclick=()=>{if(confirm('هل تريد مسح تقدمك المحفوظ؟')){progress={unlocked:1,best:{},completed:[],lastLevel:0};saveProgress();renderLevelCards();showToast('تم مسح التقدم المحفوظ')}};
  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
  window.addEventListener('resize',resizeAndRender,{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&!state.won)openPause()});
