@@ -20,6 +20,10 @@ namespace TheShade.EditorTools
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36;
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,
                 new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
@@ -30,7 +34,7 @@ namespace TheShade.EditorTools
 
             EditorUtility.DisplayDialog(
                 "THE SHADE — Android Setup",
-                "Android defaults applied: ARM64, IL2CPP, Vulkan with OpenGL ES fallback, ASTC, Linear colour and landscape orientation.\n\nOne manual step remains: open Edit > Project Settings > Player > Other Settings > Configuration, set Active Input Handling to Input System Package (New), then restart Unity. The Android build guard will block a build if the Input System backend is not active.",
+                "Android defaults applied: ARM64, IL2CPP, Vulkan with OpenGL ES fallback, ASTC, Linear colour and landscape-only orientation (portrait rotation disabled).\n\nOne manual step remains: open Edit > Project Settings > Player > Other Settings > Configuration, set Active Input Handling to Input System Package (New), then restart Unity. The Android build guard will block a build if the Input System backend is not active.",
                 "OK");
         }
     }
