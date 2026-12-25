@@ -327,14 +327,18 @@ function setTransition(oldChar,oldShadow,kind){
 function moveChar(dx,dy){
  if(!active||paused||state.won||inputLocked)return;
  if(!canCharMove(dx,dy)){effect('block');camera.shake=settings.reduced?0:3;emit(state.charPos.x+dx,state.charPos.y+dy,'#9ba8b8',5,.45);return}
- const oldChar={...state.charPos},oldShadow=getShadowPos();pushHistory();state.charPos={x:oldChar.x+dx,y:oldChar.y+dy};state.moves++;applyButtons(state);effect('move');
- if(state.pressedButtons.size>history[history.length-1].pressedButtons.size){effect('button');const p=getShadowPos();if(p)emit(p.x,p.y,'#38e0ac',22,1.2);updateHud()}
+ const oldChar={...state.charPos},oldShadow=getShadowPos(),wasOpen=allButtonsPressed();pushHistory();state.charPos={x:oldChar.x+dx,y:oldChar.y+dy};state.moves++;const changed=applyButtons(state);effect('move');
+ if(changed){effect('button');const p=getShadowPos();if(p)emit(p.x,p.y,'#38e0ac',22,1.2);updateHud()}
+ if(!wasOpen&&allButtonsPressed()){effect('door');currentLevel().doors.forEach(d=>emit(d.x,d.y,'#39e5b0',28,1.15))}
+ const nextShadow=getShadowPos();if(oldShadow&&!nextShadow)tone(155,.12,'triangle',.025);
  setTransition(oldChar,oldShadow,'move');if(checkWin())return;updateHud();
 }
 function rotateLight(delta){
  if(!active||paused||state.won||inputLocked)return;
- const oldChar={...state.charPos},oldShadow=getShadowPos();pushHistory();state.lightDir=(state.lightDir+delta+4)%4;state.moves++;const changed=applyButtons(state);effect('turn');
+ const oldChar={...state.charPos},oldShadow=getShadowPos(),wasOpen=allButtonsPressed();pushHistory();state.lightDir=(state.lightDir+delta+4)%4;state.moves++;const changed=applyButtons(state);effect('turn');
  if(changed){effect('button');const p=getShadowPos();if(p)emit(p.x,p.y,'#38e0ac',24,1.2)}
+ if(!wasOpen&&allButtonsPressed()){effect('door');currentLevel().doors.forEach(d=>emit(d.x,d.y,'#39e5b0',28,1.15))}
+ const nextShadow=getShadowPos();if(oldShadow&&!nextShadow)tone(155,.12,'triangle',.025);
  setTransition(oldChar,oldShadow,'turn');updateHud();if(checkWin())return;
 }
 function checkWin(){
@@ -497,6 +501,20 @@ function actorPosition(base,which,time){
  if(!from&&!to)return null;if(!from)return to;if(!to)return t<.75?from:null;
  return{x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e};
 }
+function drawBlockedPath(char,time){
+ if(!char||getShadowPos())return;
+ const off=SHADOW_OFFSETS[state.lightDir],s=view.cell,a=cellCenter(char.x,char.y);
+ let hit=null;
+ for(let i=1;i<=2;i++){
+  const x=char.x+off.x/2*i,y=char.y+off.y/2*i;
+  if(!inBounds(x,y)||has(currentLevel().blockers,x,y)){hit={x,y,type:has(currentLevel().blockers,x,y)?'blocker':'edge'};break}
+ }
+ if(!hit)return;
+ const b=cellCenter(hit.x,hit.y);
+ ctx.save();ctx.strokeStyle=hit.type==='blocker'?'rgba(180,125,255,.72)':'rgba(126,190,232,.42)';ctx.lineWidth=2;ctx.setLineDash([s*.08,s*.11]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);
+ ctx.globalAlpha=.72+.18*Math.sin(time*.008);ctx.strokeStyle=hit.type==='blocker'?'#bd94ff':'#94c9e8';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(b.x,b.y,s*.2,0,Math.PI*2);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(b.x-s*.07,b.y-s*.07);ctx.lineTo(b.x+s*.07,b.y+s*.07);ctx.moveTo(b.x+s*.07,b.y-s*.07);ctx.lineTo(b.x-s*.07,b.y+s*.07);ctx.stroke();ctx.restore();
+}
 function drawShadow(pos,time){
  if(!pos)return;const s=view.cell,p=cellCenter(pos.x,pos.y),r=s*.28,pulse=1+Math.sin(time*.003)*.035;
  ctx.save();ctx.translate(p.x,p.y);
@@ -553,7 +571,7 @@ function render(time){
  drawGoal(l.goal.x,l.goal.y,time);
  let cpos=actorPosition(state.charPos,'char',time),spos=anim?actorPosition(getShadowPos(),'shadow',time):getShadowPos();
  if(anim&&time-anim.start>=anim.duration){anim=null;inputLocked=false;cpos=state.charPos;spos=getShadowPos()}
- drawLink(cpos,spos);drawShadow(spos,time);drawCharacter(cpos,time);drawParticles(dt);
+ if(!spos)drawBlockedPath(cpos,time);drawLink(cpos,spos);drawShadow(spos,time);drawCharacter(cpos,time);drawParticles(dt);
  ctx.restore();
  requestAnimationFrame(render);
 }
