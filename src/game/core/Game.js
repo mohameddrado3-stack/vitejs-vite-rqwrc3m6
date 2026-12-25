@@ -16,7 +16,7 @@ function readSave(){
 export class Game {
   constructor({canvas,hud}){
     this.canvas=canvas;this.hud=hud;this.engine=null;this.scene=null;this.world=null;this.player=null;this.camera=null;this.lighting=null;this.puzzle=null;this.input=null;
-    this.audio=new AudioSystem();this.progress=readSave();this.levelIndex=0;this.angle=LEVELS[0].lightAngle;this.running=false;this.paused=false;this.completed=false;this.moves=0;this.lastStepAt=0;this.performanceMode=this.progress.performance;this.disposed=false;
+    this.audio=new AudioSystem();this.progress=readSave();this.levelIndex=0;this.angle=LEVELS[0].lightAngle;this.running=false;this.paused=false;this.completed=false;this.moves=0;this.lastStepAt=0;this.lastActive=0;this.performanceMode=this.progress.performance;this.disposed=false;
   }
   async init(){
     this.engine=new Engine(this.canvas,true,{preserveDrawingBuffer:false,stencil:true,antialias:true,powerPreference:'high-performance'},true);
@@ -26,7 +26,7 @@ export class Game {
     this.player=new CharacterController(this.scene,this.lighting.shadows,this.world.colliders,WORLD_BOUNDS);
     this.camera=new CameraRig(this.scene,this.canvas,this.player.root);this.puzzle=new ShadowPuzzle(this.world);
     this.input=new InputSystem(this.hud.root,{rotate:d=>this.rotateLight(d),pause:()=>this.pause()});
-    this.loadLevel(0,false);this.world.update(0);
+    this.loadLevel(0,false);this.running=false;this.hud.setMode('menu');this.world.update(0);
     this.engine.runRenderLoop(()=>{
       if(!this.scene||this.disposed)return;const dt=Math.min(.05,this.engine.getDeltaTime()/1000);this.update(dt);this.scene.render();
     });
@@ -38,7 +38,7 @@ export class Game {
   loadLevel(index,showToast=true){
     const i=Math.max(0,Math.min(LEVELS.length-1,index));if(i>=this.progress.unlocked)return;
     this.levelIndex=i;const level=LEVELS[i];this.angle=level.lightAngle;this.lighting.setAngle(this.angle);
-    this.puzzle.setLevel(level);this.player.setPosition(level.start.x,level.start.z);this.completed=false;this.moves=0;this.running=true;this.paused=false;
+    this.puzzle.setLevel(level);this.player.setPosition(level.start.x,level.start.z);this.completed=false;this.moves=0;this.lastActive=0;this.running=true;this.paused=false;
     this.hud.setMode('playing');this.hud.setLevel(level,i,this.progress);this.hud.updateStatus(0,level.sigils.length,false,0);this.audio.unlock();if(showToast)this.hud.toast('تم تحميل المنطقة الجديدة');
   }
   start(){this.audio.unlock();this.loadLevel(Math.min(this.levelIndex,this.progress.unlocked-1),false);}
@@ -56,10 +56,16 @@ export class Game {
   update(dt){
     if(!this.scene)return;
     if(!this.paused&&this.running&&!this.completed){
-      const moving=this.player.update(dt,this.input.read());
+      const raw=this.input.read();
+      const alpha=this.camera.camera.alpha;
+      const forwardX=-Math.cos(alpha),forwardZ=-Math.sin(alpha);
+      const controls={x:(-forwardZ)*raw.x+forwardX*(-raw.z),z:forwardX*raw.x+forwardZ*(-raw.z),jump:raw.jump};
+      const moving=this.player.update(dt,controls);
       if(moving&&performance.now()-this.lastStepAt>390){this.audio.step();this.lastStepAt=performance.now();}
       this.lighting.update(this.player.root.position);this.world.update(dt);this.camera.update(dt);
-      const result=this.puzzle.update(this.player.root.position,this.angle);this.hud.updateStatus(result.active,result.total,result.complete,this.moves);
+      const result=this.puzzle.update(this.player.root.position,this.angle);
+      if(result.active>this.lastActive){this.audio.activate();this.hud.toast('النقش استجاب للظل');this.lastActive=result.active;}
+      this.hud.updateStatus(result.active,result.total,result.complete,this.moves);
       if(result.complete){const level=LEVELS[this.levelIndex],distance=Math.hypot(this.player.root.position.x-level.exit.x,this.player.root.position.z-level.exit.z);if(distance<=2.55)this.completeLevel();}
     }else{this.world.update(dt);this.camera.update(dt);}
   }
