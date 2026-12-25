@@ -136,6 +136,9 @@ namespace TheShade.EditorTools
                 motorSetup.FindProperty("characterHeight").floatValue = targetHeight;
                 motorSetup.FindProperty("characterRadius").floatValue = Mathf.Min(0.32f, targetHeight * 0.18f);
                 motorSetup.ApplyModifiedPropertiesWithoutUndo();
+                capsule.height = targetHeight;
+                capsule.radius = Mathf.Min(0.32f, targetHeight * 0.18f);
+                capsule.center = new Vector3(0f, targetHeight * 0.5f, 0f);
 
                 GameObject modelInstance = PrefabUtility.InstantiatePrefab(modelPrefab) as GameObject;
                 if (modelInstance == null)
