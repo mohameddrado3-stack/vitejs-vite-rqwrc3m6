@@ -29,6 +29,7 @@ namespace TheShade.Player
         [SerializeField, Range(0f, 0.12f)] private float footHeightOffset = 0.035f;
         [SerializeField, Range(0f, 0.35f)] private float maximumFootCorrection = 0.24f;
 
+        private readonly RaycastHit[] footRayHits = new RaycastHit[8];
         private bool grounded = true;
 
         private void Awake()
@@ -127,20 +128,38 @@ namespace TheShade.Player
             Vector3 rayOrigin = footPosition + Vector3.up * footRayStartHeight;
             float rayLength = footRayStartHeight + footRayDistance;
 
-            if (!Physics.Raycast(
-                    rayOrigin,
-                    Vector3.down,
-                    out RaycastHit hit,
-                    rayLength,
-                    footGroundMask,
-                    QueryTriggerInteraction.Ignore))
+            int hitCount = Physics.RaycastNonAlloc(
+                rayOrigin,
+                Vector3.down,
+                footRayHits,
+                rayLength,
+                footGroundMask,
+                QueryTriggerInteraction.Ignore);
+
+            Transform characterRoot = transform.root;
+            RaycastHit hit = default;
+            bool hasGroundHit = false;
+            float closestDistance = float.PositiveInfinity;
+
+            for (int i = 0; i < hitCount; i++)
             {
-                animator.SetIKPositionWeight(goal, 0f);
-                animator.SetIKRotationWeight(goal, 0f);
-                return;
+                Collider candidate = footRayHits[i].collider;
+                if (candidate == null)
+                    continue;
+
+                Transform candidateTransform = candidate.transform;
+                if (candidateTransform == characterRoot || candidateTransform.IsChildOf(characterRoot))
+                    continue;
+
+                if (footRayHits[i].distance >= closestDistance)
+                    continue;
+
+                hit = footRayHits[i];
+                closestDistance = hit.distance;
+                hasGroundHit = true;
             }
 
-            if (hit.transform == transform || hit.transform.IsChildOf(transform))
+            if (!hasGroundHit)
             {
                 animator.SetIKPositionWeight(goal, 0f);
                 animator.SetIKRotationWeight(goal, 0f);
