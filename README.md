@@ -1,32 +1,74 @@
 # THE SHADE — الظل
 
-**Every light casts a shadow.**
+An Arabic-first cinematic light-and-shadow puzzle game. The project uses Vite and native ES modules instead of a single embedded HTML file.
 
-A self-contained, single-file dark-fantasy puzzle game built with HTML, CSS, Canvas 2D, vanilla JavaScript, and Web Audio API.
+## Run locally
 
-## Run
-Open [index.html](./index.html) in a modern browser. No build step, external libraries, remote assets, or internet connection are required.
+Requirements: Node.js 20.19+ or 22.12+.
 
-## Controls
-- Move: Arrow keys or WASD
-- Rotate light counter-clockwise: Q
-- Rotate light clockwise: E
-- Undo: Z or Backspace
-- Restart room: R
-- Pause: Escape
+```bash
+npm install
+npm run dev
+```
 
-On touch screens, use the on-screen directional pad and the two light-rotation buttons.
+Production build and preview:
 
-## Core rules
-The light has four directions. The shadow is always computed two cells opposite the light. Walls block the character only; violet blockers stop the shadow only; doors block the character until every sigil button has been activated by the shadow. Activated buttons stay active for the current room.
+```bash
+npm run build
+npm run preview
+```
 
-## Current build
-- Five handcrafted rooms.
-- Canvas-rendered environments and entities.
-- Keyboard and touch controls.
-- Undo, restart, hints, level selection, pause, and settings.
-- Procedural sound effects and ambient tones.
-- Local progress and best-move persistence.
-- Built-in breadth-first solvability validation for the shipped room definitions.
+Run gameplay logic tests:
 
-The project intentionally uses no external dependencies or external art assets.
+```bash
+npm test
+npm run check
+```
+
+## Source layout
+
+```text
+index.html
+vite.config.js
+src/
+  main.js
+  styles/
+    base.css
+    world.css
+    panels.css
+    responsive.css
+  ui/
+    shell.js
+  game/
+    config.js
+    data/levels.js
+    engine.js
+    input/controls.js
+    logic/raycast.js
+    logic/solver.js
+    render/renderer.js
+    systems/audio.js
+    systems/particles.js
+    systems/progress.js
+    ui/ui.js
+tests/
+  raycast.test.js
+  solver.test.js
+```
+
+## Gameplay
+
+- Move: WASD or arrow keys.
+- Rotate light: Q and E.
+- Undo: Z or Backspace. Restart: R. Pause: Escape.
+- Touch devices use the on-screen directional pad and light controls.
+- Walls stop the character; violet blockers stop the beam.
+- Mirrors redirect the beam; lenses extend it by one cell.
+- Every sigil must be activated before the exit completes the chamber.
+- Progress and settings are stored locally in the browser.
+
+## Architecture
+
+The engine coordinates state and gameplay. Ray calculations and the breadth-first puzzle solver are in logic modules. Canvas drawing and static-scene caching are in the renderer. Audio, particles, persistence, input, UI markup, and styles are separate modules for independent testing and future expansion.
+
+Vite writes production output to dist/. Relative asset paths are configured for static hosting.
