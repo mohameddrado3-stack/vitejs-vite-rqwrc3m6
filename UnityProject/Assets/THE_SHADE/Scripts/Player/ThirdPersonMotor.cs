@@ -19,6 +19,8 @@ namespace TheShade.Player
         [SerializeField, Min(0.1f)] private float acceleration = 18f;
         [SerializeField, Min(0.1f)] private float deceleration = 22f;
         [SerializeField, Min(90f)] private float turnRate = 720f;
+        [SerializeField, Min(1f)] private float characterHeight = 1.8f;
+        [SerializeField, Min(0.1f)] private float characterRadius = 0.32f;
 
         [Header("Jump Physics")]
         [SerializeField] private float gravity = -24f;
@@ -48,9 +50,9 @@ namespace TheShade.Player
             if (animatorBridge == null)
                 animatorBridge = GetComponentInChildren<CharacterAnimatorBridge>();
 
-            characterController.height = 1.8f;
-            characterController.radius = 0.32f;
-            characterController.center = new Vector3(0f, 0.9f, 0f);
+            characterController.height = characterHeight;
+            characterController.radius = Mathf.Min(characterRadius, characterHeight * 0.45f);
+            characterController.center = new Vector3(0f, characterHeight * 0.5f, 0f);
             characterController.minMoveDistance = 0f;
             characterController.skinWidth = 0.035f;
             characterController.stepOffset = 0.28f;
@@ -78,6 +80,9 @@ namespace TheShade.Player
 
             if (input.ConsumeJump())
                 jumpPressedAt = Time.time;
+
+            if (input.ConsumeInteract())
+                animatorBridge?.TriggerInteract();
 
             bool groundedBeforeMove = characterController.isGrounded;
             if (groundedBeforeMove)
