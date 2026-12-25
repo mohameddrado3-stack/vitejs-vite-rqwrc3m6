@@ -473,7 +473,7 @@ function drawDoor(d,open,time){
  }else{
   ctx.shadowColor='rgba(37,214,160,.45)';ctx.shadowBlur=s*.2;
   const g=ctx.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'#123f3b');g.addColorStop(.5,'#1d7a68');g.addColorStop(1,'#103b39');
-  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,5);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle=g;roundedRect(ctx,-w/2,-h/2,w,h,5);ctx.fill();ctx.shadowBlur=0;
   ctx.strokeStyle='rgba(139,255,218,.8)';ctx.lineWidth=1.2;ctx.stroke();
   ctx.strokeStyle='rgba(179,255,228,.45)';ctx.beginPath();ctx.moveTo(-w*.28,-h*.31);ctx.lineTo(-w*.28,h*.31);ctx.moveTo(w*.28,-h*.31);ctx.lineTo(w*.28,h*.31);ctx.stroke();
   ctx.globalAlpha=.5+.15*Math.sin(time*.003);ctx.fillStyle='#b6ffe8';ctx.beginPath();ctx.arc(0,0,2.5,0,Math.PI*2);ctx.fill();
