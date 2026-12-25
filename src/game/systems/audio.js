@@ -19,6 +19,8 @@ export function createAudioSystem(getSettings){
   const lfo=context.createOscillator(),lfoGain=context.createGain();lfo.frequency.value=.075;lfoGain.gain.value=105;lfo.connect(lfoGain);lfoGain.connect(filter.frequency);lfo.start();musicNodes={master,oscillators,lfo};
  }
  function stopMusic(){if(musicNodes){try{musicNodes.master.gain.setTargetAtTime(.0001,context.currentTime,.08);musicNodes.oscillators.forEach(o=>o.stop(context.currentTime+.5));musicNodes.lfo.stop(context.currentTime+.5)}catch{}musicNodes=null}}
+ function pauseMusic(){if(musicNodes&&context)musicNodes.master.gain.setTargetAtTime(.0001,context.currentTime,.08)}
+ function resumeMusic(){if(musicNodes&&context&&getSettings().music)musicNodes.master.gain.setTargetAtTime(.012,context.currentTime,.18)}
  function effect(kind){
   unlockAudio();
   if(kind==='move')tone(440,.055,'sine',.025);
@@ -28,5 +30,5 @@ export function createAudioSystem(getSettings){
   if(kind==='door'){tone(220,.3,'sine',.035);tone(330,.35,'sine',.026,.12);tone(494,.4,'sine',.02,.26)}
   if(kind==='win')[523,659,784,1046].forEach((f,i)=>tone(f,.32,'sine',.03,i*.13));
  }
- return{unlockAudio,tone,startMusic,stopMusic,effect,contextState:()=>context?.state||'closed',suspend:()=>context?.suspend().catch(()=>{})};
+ return{unlockAudio,tone,startMusic,stopMusic,effect,pauseMusic,resumeMusic,contextState:()=>context?.state||'closed',suspend:()=>context?.suspend().catch(()=>{})};
 }
