@@ -36,7 +36,7 @@ export class CharacterController {
     for(const mesh of this.parts){mesh.isPickable=false;shadows.addShadowCaster(mesh,true);}
   }
   add(mesh,x,y,z,material){mesh.parent=this.root;mesh.position.set(x,y,z);mesh.material=material;this.parts.push(mesh);return mesh;}
-  setPosition(x,z){this.root.position.set(x,0,z);this.velocity.set(0,0,0);this.verticalVelocity=0;this.grounded=true;}
+  setPosition(x,z){this.root.position.set(x,0,z);this.root.rotation.y=Math.PI;this.velocity.set(0,0,0);this.verticalVelocity=0;this.grounded=true;}
   isBlocked(x,z){
     const b=this.bounds;if(x<b.minX||x>b.maxX||z<b.minZ||z>b.maxZ)return true;
     return this.colliders.some(c=>x+this.radius>c.minX&&x-this.radius<c.maxX&&z+this.radius>c.minZ&&z-this.radius<c.maxZ);
