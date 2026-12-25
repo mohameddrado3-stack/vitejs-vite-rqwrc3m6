@@ -12,20 +12,27 @@ namespace TheShade.Player
         [SerializeField] private OrbitCameraRig cameraRig;
         [SerializeField] private CharacterAnimatorBridge animatorBridge;
 
-        [Header("Movement")]
+        [Header("Movement Speeds (metres per second)")]
         [SerializeField, Min(0.1f)] private float walkSpeed = 2.35f;
         [SerializeField, Min(0.1f)] private float runSpeed = 4.4f;
         [SerializeField, Min(0.1f)] private float sprintSpeed = 6f;
         [SerializeField, Min(0.1f)] private float acceleration = 18f;
         [SerializeField, Min(0.1f)] private float deceleration = 22f;
-        [SerializeField, Min(0.1f)] private float turnRate = 720f;
+        [SerializeField, Min(90f)] private float turnRate = 720f;
+
+        [Header("Jump Physics")]
         [SerializeField] private float gravity = -24f;
         [SerializeField, Min(0f)] private float jumpHeight = 1.1f;
+        [SerializeField, Range(0f, 0.3f)] private float coyoteTime = 0.1f;
+        [SerializeField, Range(0f, 0.3f)] private float jumpBufferTime = 0.14f;
+        [SerializeField, Range(0.01f, 0.2f)] private float inputDeadZone = 0.035f;
 
         private CharacterController characterController;
         private PlayerInputRouter input;
         private Vector3 verticalVelocity;
         private Vector3 horizontalVelocity;
+        private float lastGroundedAt = float.NegativeInfinity;
+        private float jumpPressedAt = float.NegativeInfinity;
         private bool wasGrounded;
         private bool movementEnabled = true;
 
@@ -36,6 +43,7 @@ namespace TheShade.Player
         {
             characterController = GetComponent<CharacterController>();
             input = GetComponent<PlayerInputRouter>();
+
             if (animatorBridge == null)
                 animatorBridge = GetComponentInChildren<CharacterAnimatorBridge>();
 
@@ -51,77 +59,99 @@ namespace TheShade.Player
         private void Start()
         {
             wasGrounded = characterController.isGrounded;
+            if (wasGrounded)
+                lastGroundedAt = Time.time;
         }
 
         private void Update()
         {
-            float dt = Time.deltaTime;
-
             if (!movementEnabled || input == null)
-            {
-                cameraRig?.TickFollow(dt);
                 return;
-            }
+
+            float deltaTime = Time.deltaTime;
+            if (deltaTime <= 0f)
+                return;
 
             if (cameraRig != null)
                 cameraRig.ApplyLookDelta(input.ConsumeLookDelta());
 
+            if (input.ConsumeJump())
+                jumpPressedAt = Time.time;
+
+            bool groundedBeforeMove = characterController.isGrounded;
+            if (groundedBeforeMove)
+                lastGroundedAt = Time.time;
+
             Vector2 moveInput = input.Move;
+            float inputAmount = Mathf.Clamp01(moveInput.magnitude);
+
             Vector3 forward = cameraRig != null ? cameraRig.PlanarForward : transform.forward;
             Vector3 right = cameraRig != null ? cameraRig.PlanarRight : transform.right;
             Vector3 moveDirection = Vector3.ClampMagnitude(
-                forward * moveInput.y + right * moveInput.x, 1f);
+                forward * moveInput.y + right * moveInput.x,
+                1f);
 
-            bool sprinting = input.SprintHeld && moveInput.sqrMagnitude > 0.1f;
-            float requestedSpeed = sprinting ? sprintSpeed : runSpeed;
-            if (moveInput.sqrMagnitude < 0.12f)
-                requestedSpeed = 0f;
-            else if (moveInput.sqrMagnitude < 0.42f)
-                requestedSpeed = walkSpeed;
+            bool sprinting = input.SprintHeld && inputAmount > inputDeadZone;
+            float fullSpeed = sprinting
+                ? sprintSpeed
+                : Mathf.Lerp(walkSpeed, runSpeed, Mathf.InverseLerp(0.35f, 1f, inputAmount));
 
-            Vector3 targetVelocity = moveDirection * requestedSpeed;
-            float rate = targetVelocity.sqrMagnitude > horizontalVelocity.sqrMagnitude
+            Vector3 targetVelocity = inputAmount <= inputDeadZone
+                ? Vector3.zero
+                : moveDirection * fullSpeed;
+
+            float accelerationRate = targetVelocity.sqrMagnitude > horizontalVelocity.sqrMagnitude
                 ? acceleration
                 : deceleration;
-            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, rate * dt);
+
+            horizontalVelocity = Vector3.MoveTowards(
+                horizontalVelocity,
+                targetVelocity,
+                accelerationRate * deltaTime);
 
             if (moveDirection.sqrMagnitude > 0.0025f)
             {
                 Quaternion targetRotation = Quaternion.LookRotation(moveDirection, Vector3.up);
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnRate * dt);
+                transform.rotation = Quaternion.RotateTowards(
+                    transform.rotation,
+                    targetRotation,
+                    turnRate * deltaTime);
             }
 
-            bool groundedBeforeMove = characterController.isGrounded;
+            bool hasBufferedJump = Time.time - jumpPressedAt <= jumpBufferTime;
+            bool canUseCoyoteTime = Time.time - lastGroundedAt <= coyoteTime;
+
+            if (hasBufferedJump && canUseCoyoteTime)
+            {
+                verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+                jumpPressedAt = float.NegativeInfinity;
+                lastGroundedAt = float.NegativeInfinity;
+                animatorBridge?.TriggerJump();
+            }
+
             if (groundedBeforeMove && verticalVelocity.y < 0f)
                 verticalVelocity.y = -2.2f;
 
-            if (groundedBeforeMove && input.ConsumeJump())
-            {
-                verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
-                animatorBridge?.TriggerJump();
-            }
-            else
-            {
-                input.ConsumeJump();
-            }
-
-            verticalVelocity.y += gravity * dt;
-            characterController.Move((horizontalVelocity + verticalVelocity) * dt);
+            verticalVelocity.y += gravity * deltaTime;
+            characterController.Move((horizontalVelocity + verticalVelocity) * deltaTime);
 
             bool groundedAfterMove = characterController.isGrounded;
             if (!wasGrounded && groundedAfterMove)
                 animatorBridge?.TriggerLand();
+
             wasGrounded = groundedAfterMove;
 
-            float normalizedSpeed = sprinting
-                ? CurrentSpeed / sprintSpeed
-                : CurrentSpeed / runSpeed;
+            float referenceSpeed = sprinting ? sprintSpeed : runSpeed;
+            float normalizedSpeed = referenceSpeed > 0f
+                ? Mathf.Clamp01(CurrentSpeed / referenceSpeed)
+                : 0f;
 
             animatorBridge?.UpdateLocomotion(
-                normalizedSpeed, moveInput.magnitude, groundedAfterMove,
-                verticalVelocity.y, sprinting);
-
-            cameraRig?.TickFollow(dt);
+                normalizedSpeed,
+                inputAmount,
+                groundedAfterMove,
+                verticalVelocity.y,
+                sprinting);
         }
 
         public void SetMovementEnabled(bool enabled)
@@ -131,9 +161,13 @@ namespace TheShade.Player
             {
                 horizontalVelocity = Vector3.zero;
                 verticalVelocity = Vector3.zero;
+                jumpPressedAt = float.NegativeInfinity;
             }
         }
 
-        public bool ConsumeInteract() => input != null && input.ConsumeInteract();
+        public bool ConsumeInteract()
+        {
+            return input != null && input.ConsumeInteract();
+        }
     }
 }

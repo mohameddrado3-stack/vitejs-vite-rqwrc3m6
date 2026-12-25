@@ -6,11 +6,15 @@ namespace TheShade.Input
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputRouter : MonoBehaviour
     {
+        [SerializeField, Range(0.05f, 0.5f)] private float interactionBufferSeconds = 0.22f;
+
         public Vector2 Move { get; private set; }
         public Vector2 LookDelta { get; private set; }
         public bool JumpPressed { get; private set; }
         public bool InteractPressed { get; private set; }
         public bool SprintHeld { get; private set; }
+
+        private float interactionPressedAt = float.NegativeInfinity;
 
         private void Update()
         {
@@ -28,7 +32,10 @@ namespace TheShade.Input
                 if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) keyboardMove.y -= 1f;
                 if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) keyboardMove.x += 1f;
                 if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) keyboardMove.x -= 1f;
-                if (keyboardMove.sqrMagnitude > 0f) move = keyboardMove.normalized;
+
+                if (keyboardMove.sqrMagnitude > 0f)
+                    move = keyboardMove.normalized;
+
                 jump |= keyboard.spaceKey.wasPressedThisFrame;
                 interact |= keyboard.eKey.wasPressedThisFrame;
                 sprint |= keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
@@ -38,7 +45,9 @@ namespace TheShade.Input
             if (gamepad != null)
             {
                 Vector2 padMove = gamepad.leftStick.ReadValue();
-                if (padMove.sqrMagnitude > 0.01f) move = padMove;
+                if (padMove.sqrMagnitude > 0.01f)
+                    move = padMove;
+
                 jump |= gamepad.buttonSouth.wasPressedThisFrame;
                 interact |= gamepad.buttonWest.wasPressedThisFrame;
                 sprint |= gamepad.leftShoulder.isPressed;
@@ -49,10 +58,13 @@ namespace TheShade.Input
             if (mouse != null && mouse.rightButton.isPressed)
                 look += mouse.delta.ReadValue() * 0.12f;
 
+            if (interact)
+                interactionPressedAt = Time.unscaledTime;
+
             Move = Vector2.ClampMagnitude(move, 1f);
             LookDelta = look;
             JumpPressed = jump;
-            InteractPressed = interact;
+            InteractPressed = Time.unscaledTime - interactionPressedAt <= interactionBufferSeconds;
             SprintHeld = sprint;
         }
 
@@ -72,19 +84,31 @@ namespace TheShade.Input
 
         public bool ConsumeInteract()
         {
-            bool value = InteractPressed;
-            InteractPressed = false;
+            bool value = Time.unscaledTime - interactionPressedAt <= interactionBufferSeconds;
+            if (value)
+            {
+                interactionPressedAt = float.NegativeInfinity;
+                InteractPressed = false;
+            }
+
             return value;
         }
 
         private void OnDisable()
         {
             MobileInputState.Reset();
+            interactionPressedAt = float.NegativeInfinity;
             Move = Vector2.zero;
             LookDelta = Vector2.zero;
             JumpPressed = false;
             InteractPressed = false;
             SprintHeld = false;
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                OnDisable();
         }
     }
 }

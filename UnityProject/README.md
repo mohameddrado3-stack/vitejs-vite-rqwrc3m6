@@ -1,24 +1,60 @@
 # THE SHADE — Unity production foundation
 
-This is the beginning of the Unity migration. It is deliberately separate from the legacy Babylon.js prototype at the repository root.
+This is the Unity migration target. It is separate from the legacy Babylon.js browser prototype at the repository root.
 
-## Editor
+## Exact editor and packages
 
-Unity **6000.7.0f1 (6.7 LTS)** with **URP 17.7.0**. Android Build Support, Android SDK/NDK and OpenJDK must be installed through Unity Hub.
+- Unity Editor: **6000.7.0f1 (Unity 6.7 LTS)**.
+- URP: **17.7.0**.
+- Input System: **1.20.1**.
+- uGUI: **2.7.0**.
+- Android Build Support, Android SDK/NDK and OpenJDK must be installed through Unity Hub.
 
-## Included in this foundation
+## First-time setup
 
-- Third-person movement with acceleration, deceleration, turn smoothing, walk/run/sprint, jump, and Animator parameter bridge.
-- Touch joystick, touch camera-look surface, jump/interact buttons, keyboard and gamepad input routing.
-- Orbit camera with collision handling, smoothing, adjustable distance, and camera-relative movement.
-- Geometry-based shadow sensing on real colliders, plus a sequence controller for puzzle receivers.
-- Additive scene chunk streaming for a larger traversable world.
-- Low / Balanced / High URP quality profiles.
-- Local save data with guarded file operations.
-- Animation-event footstep audio hook.
+1. Open the UnityProject folder in Unity Hub using Editor 6000.7.0f1.
+2. Allow Package Manager to resolve the declared dependencies.
+3. Run **THE SHADE → Setup → Apply Android Production Defaults**.
+4. Restart the Editor after the Input System backend setting is changed.
+5. Create a URP Asset using **Assets → Create → Rendering → URP Asset (with Universal Renderer)**.
+6. Assign the URP Asset in Project Settings → Graphics and to the Android quality levels.
+7. Add Boot and region scenes to the Android Build Profile / Build Settings.
+8. Run **THE SHADE → Quality → Asset Import Audit** after each art import batch.
+9. Run **THE SHADE → Quality → Validate Selected Player** with the character root selected.
+10. Run **THE SHADE → Quality → Validate Scene Systems** before each test build.
 
-## Not included yet
+The Android setup tool sets ARM64, IL2CPP, Vulkan with OpenGL ES 3 fallback, ASTC build compression, Linear colour space, API 26 minimum, API 36 target, and landscape orientation. These are starting defaults; test ASTC support on the minimum target GPU before deciding the final device floor.
 
-This is not a finished game or a verified Unity build. There is no authored character model, rig, animation set, environment kit, final materials, sound library, scene composition, or Android APK in this commit. The scripts require Inspector wiring and authored assets inside Unity Editor before a playable scene exists.
+## Included runtime systems
 
-Do not use generated primitives as a substitute for final art. The first playable slice must use a properly rigged character and a designed environment kit. See the Production documents for scale and content budgeting.
+- Third-person movement with acceleration, braking, turn smoothing, walk/run/sprint, jump buffering and coyote-time jump.
+- Touch joystick with dead-zone shaping, screen-normalized touch camera input, two-finger zoom, jump/sprint/interact controls and safe-area fitting.
+- Collision-aware orbit camera with LateUpdate follow.
+- Geometric shadow receiver with activation/release thresholds and time-based stability.
+- Additive region loading by full scene path and bounded concurrent load operations.
+- Low / Balanced / High URP settings and a device recommendation baseline.
+- Local save service with temporary-file commit and backup recovery.
+- Surface-aware footstep audio intended to be triggered at animation contact frames.
+
+## Included Editor tools
+
+- Android production defaults.
+- Build guard for required Android configuration.
+- Asset import audit for large textures/files, Read/Write textures, model scale/rigs and audio import settings.
+- Selected player validator for CharacterController, input router, Humanoid Avatar and Animator parameter types.
+- Scene validator for shadow receiver references, shadow-caster masks, real shadow settings and chunk scenes included in Build Settings.
+
+## Production specifications
+
+See:
+- Production/ART_AND_SIZE_BUDGET.md
+- Production/ANDROID_RENDERING_AND_BUILD.md
+- Production/FIRST_REGION_ART_BRIEF.md
+- Production/WORLD_SCALE_AND_ANIMATION.md
+- Production/ASSET_IMPORT_RULES.md
+
+## Current limitations
+
+This is not a finished game and not a verified Unity build. No authored hero model, production rig, animation clips, environment kit, final PBR materials, sound library or playable scene assets are included yet. Runtime scripts require Inspector wiring and imported content. Editor tools have been added as source but have not been run in Unity Editor in this environment.
+
+No Unity APK has been built or device-tested from this foundation. The root Babylon.js APK remains a legacy prototype only.
