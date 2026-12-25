@@ -35,6 +35,7 @@ namespace TheShade.Player
         private float jumpPressedAt = float.NegativeInfinity;
         private bool wasGrounded;
         private bool movementEnabled = true;
+        private float currentTurnRate;
 
         public bool IsGrounded => characterController != null && characterController.isGrounded;
         public float CurrentSpeed => horizontalVelocity.magnitude;
@@ -109,13 +110,20 @@ namespace TheShade.Player
                 targetVelocity,
                 accelerationRate * deltaTime);
 
+            currentTurnRate = 0f;
             if (moveDirection.sqrMagnitude > 0.0025f)
             {
+                Vector3 previousForward = transform.forward;
                 Quaternion targetRotation = Quaternion.LookRotation(moveDirection, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(
                     transform.rotation,
                     targetRotation,
                     turnRate * deltaTime);
+
+                currentTurnRate = Vector3.SignedAngle(
+                    previousForward,
+                    transform.forward,
+                    Vector3.up) / deltaTime;
             }
 
             bool hasBufferedJump = Time.time - jumpPressedAt <= jumpBufferTime;
@@ -141,17 +149,23 @@ namespace TheShade.Player
 
             wasGrounded = groundedAfterMove;
 
-            float referenceSpeed = sprinting ? sprintSpeed : runSpeed;
-            float normalizedSpeed = referenceSpeed > 0f
-                ? Mathf.Clamp01(CurrentSpeed / referenceSpeed)
+            float normalizedSpeed = sprintSpeed > 0f
+                ? Mathf.Clamp01(CurrentSpeed / sprintSpeed)
                 : 0f;
 
+            Vector3 localVelocity = sprintSpeed > 0f
+                ? transform.InverseTransformDirection(horizontalVelocity) / sprintSpeed
+                : Vector3.zero;
+
+            Vector2 localDirection = new Vector2(localVelocity.x, localVelocity.z);
             animatorBridge?.UpdateLocomotion(
                 normalizedSpeed,
                 inputAmount,
                 groundedAfterMove,
                 verticalVelocity.y,
-                sprinting);
+                sprinting,
+                localDirection,
+                currentTurnRate);
         }
 
         public void SetMovementEnabled(bool enabled)
@@ -162,6 +176,15 @@ namespace TheShade.Player
                 horizontalVelocity = Vector3.zero;
                 verticalVelocity = Vector3.zero;
                 jumpPressedAt = float.NegativeInfinity;
+                currentTurnRate = 0f;
+                animatorBridge?.UpdateLocomotion(
+                    0f,
+                    0f,
+                    characterController != null && characterController.isGrounded,
+                    0f,
+                    false,
+                    Vector2.zero,
+                    0f);
             }
         }
 
