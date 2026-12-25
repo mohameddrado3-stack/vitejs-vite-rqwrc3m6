@@ -1,32 +1,21 @@
-# THE SHADE — Verification Report
+# THE SHADE 2.0 — 3D Rebuild Verification
 
-## Project structure
+## Direction change
+The flat Canvas presentation is retired as the main game presentation. Version 2.0 uses Babylon.js for a real-time 3D scene, orbit camera, directional lighting and shadow maps, glow, a procedural 3D character, touch controls and a ground-plane shadow puzzle.
 
-- Replaced the embedded single-file game with a modular Vite application.
-- Split the HTML mount, UI markup, CSS layers, levels, raycasting, puzzle solving, renderer, input, audio, particles, progress storage, and UI helpers into dedicated source files.
-- Added npm scripts for development, testing, production builds, and combined verification.
-- Added a GitHub Actions workflow for tests and production builds.
+## Systems
+- Babylon.js scene and rendering lifecycle.
+- Ruined sanctuary environment and portal.
+- Procedural hooded character with idle, walk and jump motion.
+- Follow/orbit camera with touch rotation and pinch zoom.
+- Directional light control and real shadow maps.
+- Sigil activation from projected character shadow.
+- Kinematic movement with acceleration, gravity, jump and obstacle bounds.
+- Mobile joystick, jump and light rotation.
+- Modular audio feedback, local progress and performance mode.
 
-## Gameplay logic
+## Automated verification
+Node tests validate the five-region dataset, world bounds, cardinal shadow projection and sigil-distance logic. Vite production build runs in CI.
 
-- Ten handcrafted chambers are present.
-- Completion requires reaching the exit after every sigil has been activated.
-- The breadth-first solver confirms all ten chambers are solvable. Shortest routes range from 4 to 10 actions.
-- Seven automated tests cover baseline shadow projection, blockers, mirrors, lenses, board edges, all-chamber solvability, and the chapter-two optical mechanics.
-
-## Latest verified build
-
-- Workflow: Quality checks
-- Run: #4
-- Commit: `f8c73cc22bb1f3c68e0462d86bbc933d078db737`
-- Runtime: Node.js 22.12.0
-- Vite: 8.4.6
-- Test result: PASS — 7 passed, 0 failed.
-- Production build: PASS — 20 modules transformed.
-- Output: `dist/index.html`, CSS 13.06 kB (3.87 kB gzip), JavaScript 46.71 kB (15.28 kB gzip), source map 112.52 kB.
-
-## Verification limits
-
-- Automated logic tests and production compilation: PASS.
-- Manual visual and interaction testing across desktop, Android, and iOS browsers: NOT YET PERFORMED.
-- Performance measurements on physical low-end devices: NOT YET PERFORMED.
+## Not claimed
+Automated builds do not replace physical-device GPU testing. Android compatibility, frame rate, touch feel, visual quality and thermal behavior must be checked on real devices. This is an extensible vertical slice, not an attempt to claim AAA production equivalence with MU Dark Awakening.

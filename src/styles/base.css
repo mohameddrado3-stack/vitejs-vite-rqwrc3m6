@@ -1,7 +1,8 @@
-:root{color-scheme:dark;--bg:#070b12;--panel:#0d1520;--panel2:#111d2b;--line:rgba(169,196,222,.14);--text:#edf4fb;--muted:#8091a5;--gold:#f5b942;--gold2:#ffe5a3;--blue:#58b5ff;--cyan:#8ce8ff;--violet:#9668ef;--green:#25d6a0;--red:#f06b70;--ease:cubic-bezier(.2,.8,.2,1)}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
-button{font:inherit;color:inherit;border:0;cursor:pointer}
-button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-#app{position:relative;width:100%;height:100%;min-height:480px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#142131 0%,#0a111b 42%,#070b12 78%)}
-#world{position:absolute;inset:0;width:100%;height:100%;display:block}
+:root{color-scheme:dark;--ink:#080d15;--panel:rgba(9,16,25,.91);--line:rgba(174,197,220,.17);--text:#eef3f7;--muted:#8293a5;--gold:#d6a34f;--gold-bright:#ffe2a2;--blue:#75c9e8;--ease:cubic-bezier(.18,.78,.22,1)}
+*{box-sizing:border-box}html,body,#app-root{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden;background:var(--ink)}
+body{color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.hidden{display:none!important}
+#game-root{position:relative;width:100%;height:100%;min-height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1a2633 0%,#0b111a 50%,#05080e 100%);isolation:isolate}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:pan-y}
+.screen-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 28%,rgba(0,0,0,.18) 72%,rgba(0,0,0,.72) 120%)}
+.film-grain{position:absolute;inset:0;z-index:2;opacity:.055;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E")}
