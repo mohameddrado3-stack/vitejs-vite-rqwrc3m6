@@ -14,16 +14,20 @@ namespace TheShade.Audio
     [RequireComponent(typeof(AudioSource))]
     public sealed class FootstepAudio : MonoBehaviour
     {
+        [SerializeField] private Animator characterAnimator;
+        [SerializeField] private Transform leftFoot;
+        [SerializeField] private Transform rightFoot;
         [SerializeField] private AudioClip[] defaultClips;
         [SerializeField] private FootstepSurfaceSet[] surfaceSets;
         [SerializeField, Range(0f, 1f)] private float volume = 0.62f;
         [SerializeField, Range(0.8f, 1.2f)] private float minimumPitch = 0.94f;
         [SerializeField, Range(0.8f, 1.2f)] private float maximumPitch = 1.06f;
         [SerializeField] private LayerMask groundLayers = ~0;
-        [SerializeField, Min(0.05f)] private float rayOriginHeight = 0.25f;
-        [SerializeField, Min(0.2f)] private float rayDistance = 1.6f;
+        [SerializeField, Min(0.05f)] private float rayOriginHeight = 0.22f;
+        [SerializeField, Min(0.2f)] private float rayDistance = 1.15f;
 
         private AudioSource source;
+        private AudioClip lastClip;
 
         private void Awake()
         {
@@ -31,15 +35,54 @@ namespace TheShade.Audio
             source.playOnAwake = false;
             source.spatialBlend = 1f;
             source.dopplerLevel = 0f;
+            source.rolloffMode = AudioRolloffMode.Logarithmic;
+
+            if (characterAnimator == null)
+                characterAnimator = GetComponentInChildren<Animator>(true);
+
+            CacheFootBones();
+        }
+
+        public void Configure(Animator value)
+        {
+            characterAnimator = value;
+            CacheFootBones();
+        }
+
+        public void PlayLeftFootstep()
+        {
+            PlayFootstepFrom(leftFoot);
+        }
+
+        public void PlayRightFootstep()
+        {
+            PlayFootstepFrom(rightFoot);
         }
 
         public void PlayFootstepOnGround()
         {
+            PlayFootstepFrom(null);
+        }
+
+        private void CacheFootBones()
+        {
+            if (characterAnimator == null || !characterAnimator.isHuman)
+                return;
+
+            leftFoot = characterAnimator.GetBoneTransform(HumanBodyBones.LeftFoot);
+            rightFoot = characterAnimator.GetBoneTransform(HumanBodyBones.RightFoot);
+        }
+
+        private void PlayFootstepFrom(Transform foot)
+        {
             if (source == null)
                 return;
 
+            Vector3 footPosition = foot != null ? foot.position : transform.position;
+            Vector3 rayOrigin = footPosition + Vector3.up * rayOriginHeight;
+
             if (!Physics.Raycast(
-                    transform.position + Vector3.up * rayOriginHeight,
+                    rayOrigin,
                     Vector3.down,
                     out RaycastHit hit,
                     rayDistance,
@@ -61,7 +104,9 @@ namespace TheShade.Audio
                     if (surface == null || surface.material != groundMaterial)
                         continue;
 
-                    clips = surface.clips;
+                    clips = surface.clips != null && surface.clips.Length > 0
+                        ? surface.clips
+                        : defaultClips;
                     surfaceVolume = surface.volumeMultiplier;
                     break;
                 }
@@ -75,10 +120,15 @@ namespace TheShade.Audio
             if (clips == null || clips.Length == 0 || source == null)
                 return;
 
-            AudioClip clip = clips[UnityEngine.Random.Range(0, clips.Length)];
+            int index = UnityEngine.Random.Range(0, clips.Length);
+            if (clips.Length > 1 && clips[index] == lastClip)
+                index = (index + UnityEngine.Random.Range(1, clips.Length)) % clips.Length;
+
+            AudioClip clip = clips[index];
             if (clip == null)
                 return;
 
+            lastClip = clip;
             source.pitch = UnityEngine.Random.Range(minimumPitch, maximumPitch);
             source.PlayOneShot(clip, volume * surfaceVolume);
         }
