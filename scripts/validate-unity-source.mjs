@@ -101,6 +101,7 @@ const requiredFiles = [
   'Assets/THE_SHADE/Scripts/Player/VrmHeroRuntimeLoader.cs',
   'Assets/THE_SHADE/Editor/HeroCharacterImportWizard.cs',
   'Assets/THE_SHADE/Scripts/Player/CharacterAnimatorBridge.cs',
+  'Assets/THE_SHADE/Scripts/Player/Vrm10BlinkDriver.cs',
   'Assets/THE_SHADE/Editor/AndroidBuildGuard.cs',
   'Assets/THE_SHADE/Editor/AndroidProjectConfigurator.cs'
 ];
@@ -125,6 +126,9 @@ for (const relative of requiredFiles) {
       errors.push(relative + ': portrait autorotation validation is incomplete.');
     if (relative.endsWith('CharacterAnimatorBridge.cs') && (!source.includes('OnAnimatorIK') || !source.includes('RaycastNonAlloc')))
       errors.push(relative + ': grounded foot IK implementation is incomplete.');
+    if (relative.endsWith('Vrm10BlinkDriver.cs')
+      && (!source.includes('ExpressionPreset.blink') || !source.includes('SetWeight') || !source.includes('OnDisable')))
+      errors.push(relative + ': natural VRM blink expression driver is incomplete.');
   } catch {
     errors.push('Required production file is missing: ' + relative);
   }
