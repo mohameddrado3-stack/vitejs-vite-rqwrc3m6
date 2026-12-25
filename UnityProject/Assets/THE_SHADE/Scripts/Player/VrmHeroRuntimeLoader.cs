@@ -1,0 +1,254 @@
+using System;
+using System.Collections;
+using System.IO;
+using UniGLTF;
+using UniVRM10;
+using UnityEngine;
+using UnityEngine.Networking;
+using TheShade.Audio;
+
+namespace TheShade.Player
+{
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(ThirdPersonMotor))]
+    public sealed class VrmHeroRuntimeLoader : MonoBehaviour
+    {
+        [Header("Licensed VRM character in StreamingAssets")]
+        [SerializeField] private string streamingAssetsRelativePath = "Characters/Surya.vrm";
+        [SerializeField] private RuntimeAnimatorController animatorController;
+        [SerializeField] private Transform visualAnchor;
+        [SerializeField, Min(1.2f)] private float targetVisualHeight = 1.8f;
+        [SerializeField] private float modelYawOffset;
+        [SerializeField] private bool loadOnStart = true;
+
+        [Header("Diagnostics")]
+        [SerializeField] private bool logModelMeasurements = true;
+
+        private ThirdPersonMotor motor;
+        private Vrm10Instance loadedVrm;
+        private bool isLoading;
+        private bool hasLoaded;
+
+        private void Awake()
+        {
+            motor = GetComponent<ThirdPersonMotor>();
+            if (visualAnchor == null)
+                visualAnchor = transform;
+        }
+
+        private void Start()
+        {
+            if (loadOnStart)
+                StartCoroutine(LoadCharacter());
+        }
+
+        public void LoadCharacterNow()
+        {
+            if (!isLoading && !hasLoaded)
+                StartCoroutine(LoadCharacter());
+        }
+
+        private IEnumerator LoadCharacter()
+        {
+            if (isLoading || hasLoaded)
+                yield break;
+
+            if (animatorController == null)
+            {
+                Debug.LogError("THE SHADE: assign the generated Humanoid Animator Controller before loading the VRM hero.", this);
+                yield break;
+            }
+
+            isLoading = true;
+            string relativePath = streamingAssetsRelativePath.Replace('\\', '/').TrimStart('/');
+            string fullPath = Path.Combine(Application.streamingAssetsPath, relativePath).Replace('\\', '/');
+
+            using (UnityWebRequest request = UnityWebRequest.Get(fullPath))
+            {
+                yield return request.SendWebRequest();
+
+                if (request.result != UnityWebRequest.Result.Success)
+                {
+                    Debug.LogError(
+                        "THE SHADE: could not load the hero VRM at '" + fullPath + "'. " + request.error
+                        + " Place the licensed .vrm file under Assets/StreamingAssets/" + relativePath + ".",
+                        this);
+                    isLoading = false;
+                    yield break;
+                }
+
+                byte[] modelBytes = request.downloadHandler.data;
+                if (modelBytes == null || modelBytes.Length < 16)
+                {
+                    Debug.LogError("THE SHADE: the downloaded VRM file is empty or invalid.", this);
+                    isLoading = false;
+                    yield break;
+                }
+
+                var loadTask = Vrm10.LoadBytesAsync(
+                    new ReadOnlyMemory<byte>(modelBytes),
+                    canLoadVrm0X: true,
+                    showMeshes: false,
+                    materialGenerator: new UrpVrm10MaterialDescriptorGenerator());
+
+                while (!loadTask.IsCompleted)
+                    yield return null;
+
+                if (loadTask.IsCanceled || loadTask.IsFaulted)
+                {
+                    string reason = loadTask.Exception != null
+                        ? loadTask.Exception.GetBaseException().Message
+                        : "VRM loading was cancelled.";
+                    Debug.LogError("THE SHADE: VRM import failed. " + reason, this);
+                    isLoading = false;
+                    yield break;
+                }
+
+                loadedVrm = loadTask.Result;
+            }
+
+            if (loadedVrm == null)
+            {
+                Debug.LogError("THE SHADE: UniVRM returned no character instance.", this);
+                isLoading = false;
+                yield break;
+            }
+
+            RuntimeGltfInstance runtimeInstance = loadedVrm.GetComponent<RuntimeGltfInstance>();
+            if (runtimeInstance == null)
+            {
+                Debug.LogError("THE SHADE: the VRM instance has no RuntimeGltfInstance.", this);
+                Destroy(loadedVrm.gameObject);
+                loadedVrm = null;
+                isLoading = false;
+                yield break;
+            }
+
+            runtimeInstance.ShowMeshes();
+            runtimeInstance.EnableUpdateWhenOffscreen();
+
+            Transform modelRoot = loadedVrm.transform;
+            modelRoot.SetParent(visualAnchor, false);
+            modelRoot.localPosition = Vector3.zero;
+            modelRoot.localRotation = Quaternion.Euler(0f, modelYawOffset, 0f);
+            modelRoot.localScale = Vector3.one;
+
+            Physics.SyncTransforms();
+            if (!TryGetRenderBounds(modelRoot, out Bounds initialBounds) || initialBounds.size.y <= 0.05f)
+            {
+                Debug.LogError("THE SHADE: imported VRM has no measurable character render bounds.", this);
+                Destroy(loadedVrm.gameObject);
+                loadedVrm = null;
+                isLoading = false;
+                yield break;
+            }
+
+            float scaleMultiplier = targetVisualHeight / initialBounds.size.y;
+            modelRoot.localScale = Vector3.one * scaleMultiplier;
+            Physics.SyncTransforms();
+
+            if (!TryGetRenderBounds(modelRoot, out Bounds scaledBounds))
+            {
+                Debug.LogError("THE SHADE: character bounds could not be measured after scaling.", this);
+                Destroy(loadedVrm.gameObject);
+                loadedVrm = null;
+                isLoading = false;
+                yield break;
+            }
+
+            Vector3 groundedPosition = modelRoot.position;
+            groundedPosition.y += transform.position.y - scaledBounds.min.y;
+            modelRoot.position = groundedPosition;
+
+            Animator animator = modelRoot.GetComponentInChildren<Animator>(true);
+            if (animator == null || animator.avatar == null || !animator.avatar.isValid || !animator.avatar.isHuman)
+            {
+                Debug.LogError("THE SHADE: imported VRM does not provide a valid Humanoid Avatar.", this);
+                Destroy(loadedVrm.gameObject);
+                loadedVrm = null;
+                isLoading = false;
+                yield break;
+            }
+
+            animator.runtimeAnimatorController = animatorController;
+            animator.applyRootMotion = false;
+
+            CharacterAnimatorBridge bridge = animator.GetComponent<CharacterAnimatorBridge>();
+            if (bridge == null)
+                bridge = animator.gameObject.AddComponent<CharacterAnimatorBridge>();
+            bridge.Configure(animator);
+            motor.ConfigureAnimatorBridge(bridge);
+
+            FootstepAudio footsteps = GetComponent<FootstepAudio>();
+            if (footsteps == null)
+                footsteps = gameObject.AddComponent<FootstepAudio>();
+            footsteps.Configure(animator);
+
+            if (logModelMeasurements)
+            {
+                Debug.Log(
+                    "THE SHADE hero loaded. Source height: " + initialBounds.size.y.ToString("0.000")
+                    + " m; applied scale: " + scaleMultiplier.ToString("0.000")
+                    + "; final height: " + scaledBounds.size.y.ToString("0.000")
+                    + " m; triangles: " + CountTriangles(modelRoot) + ".",
+                    this);
+            }
+
+            hasLoaded = true;
+            isLoading = false;
+        }
+
+        private static bool TryGetRenderBounds(Transform root, out Bounds combined)
+        {
+            Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+            bool found = false;
+            combined = new Bounds(root.position, Vector3.zero);
+
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Renderer renderer = renderers[i];
+                if (renderer == null || !renderer.enabled)
+                    continue;
+
+                if (!found)
+                {
+                    combined = renderer.bounds;
+                    found = true;
+                }
+                else
+                {
+                    combined.Encapsulate(renderer.bounds);
+                }
+            }
+
+            return found;
+        }
+
+        private static int CountTriangles(Transform root)
+        {
+            MeshFilter[] meshFilters = root.GetComponentsInChildren<MeshFilter>(true);
+            SkinnedMeshRenderer[] skinnedMeshes = root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            int total = 0;
+
+            for (int i = 0; i < meshFilters.Length; i++)
+            {
+                Mesh mesh = meshFilters[i] != null ? meshFilters[i].sharedMesh : null;
+                if (mesh == null)
+                    continue;
+                for (int subMesh = 0; subMesh < mesh.subMeshCount; subMesh++)
+                    total += (int)(mesh.GetIndexCount(subMesh) / 3);
+            }
+
+            for (int i = 0; i < skinnedMeshes.Length; i++)
+            {
+                Mesh mesh = skinnedMeshes[i] != null ? skinnedMeshes[i].sharedMesh : null;
+                if (mesh == null)
+                    continue;
+                for (int subMesh = 0; subMesh < mesh.subMeshCount; subMesh++)
+                    total += (int)(mesh.GetIndexCount(subMesh) / 3);
+            }
+
+            return total;
+        }
+    }
+}
