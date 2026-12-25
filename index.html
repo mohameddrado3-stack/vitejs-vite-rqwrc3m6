@@ -414,10 +414,18 @@ function showHint(){
 }
 function closeScreens(){['levelsScreen','settingsScreen','pauseScreen','winScreen'].forEach(id=>$(id).classList.add('hidden'))}
 function toggleSetting(key){settings[key]=!settings[key];syncSettings();if(key==='music'){if(settings.music){unlockAudio();startMusic()}else stopMusic()}if(key==='performance')resize();saveProgress()}
+function rebuildStaticScene(){
+ if(!view.w||!view.h)return;sceneCtx.setTransform(view.dpr,0,0,view.dpr,0,0);
+ const previous=ctx;ctx=sceneCtx;
+ try{ctx.clearRect(0,0,view.w,view.h);drawArchitecture();const l=currentLevel();for(let y=0;y<l.height;y++)for(let x=0;x<l.width;x++)drawFloor(l,x,y);l.walls.forEach(p=>drawWall(p.x,p.y));(l.mirrors||[]).forEach(m=>drawMirror(m,0));(l.lenses||[]).forEach(p=>drawLens(p,0))}
+ finally{ctx=previous}
+ staticDirty=false;
+}
 function resize(){
  ambient.length=0;
  const r=canvas.getBoundingClientRect();view.w=r.width;view.h=r.height;view.dpr=Math.min(window.devicePixelRatio||1,settings.performance?1.25:2);
  canvas.width=Math.round(r.width*view.dpr);canvas.height=Math.round(r.height*view.dpr);ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
+ sceneCanvas.width=canvas.width;sceneCanvas.height=canvas.height;sceneCtx.setTransform(view.dpr,0,0,view.dpr,0,0);staticDirty=true;
  for(let i=0;i<45;i++)ambient.push({x:Math.random()*view.w,y:Math.random()*view.h,r:.5+Math.random()*1.5,vx:(Math.random()-.5)*.12,vy:-.08-Math.random()*.18,a:.12+Math.random()*.35});
 }
 function cellCenter(x,y){return{x:view.boardX+(x+.5)*view.cell,y:view.boardY+(y+.5)*view.cell}}
@@ -573,33 +581,29 @@ function drawLink(char,shadow,time){
  ctx.shadowBlur=0;ctx.restore();
 }
 function drawParticles(dt){
- for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt*.06;p.y+=p.vy*dt*.06;p.vx*=.992;p.vy*=.992;p.life-=dt/1000;if(p.life<=0){particles.splice(i,1);continue}ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=7;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt*.06;p.y+=p.vy*dt*.06;p.vx*=.992;p.vy*=.992;p.life-=dt/1000;if(p.life<=0){particles.splice(i,1);continue}ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=settings.performance?0:4;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}
  ctx.globalAlpha=1;ctx.shadowBlur=0;
 }
 function render(time){
  if(!view.w||!view.h)resize();
  const dt=Math.min(40,time-lastFrame||16);lastFrame=time;frameTime=time;
- ctx.clearRect(0,0,view.w,view.h);drawAmbient(dt);
- const l=currentLevel();const pad= view.w<620?42:96;
- const maxCell=Math.min(76,view.w<620?56:66);
+ const l=currentLevel(),pad=view.w<620?42:96,maxCell=Math.min(76,view.w<620?56:66);
  const cell=Math.max(23,Math.min(maxCell,(view.w-pad*2)/l.width,(view.h-(view.w<620?180:150))/l.height));
  view.cell=cell;view.boardW=cell*l.width;view.boardH=cell*l.height;view.boardX=(view.w-view.boardW)/2;view.boardY=(view.h-view.boardH)/2+(view.w<620?-10:0);
- camera.scale+=(camera.target-camera.scale)*.035;
- ctx.save();if(camera.shake>0&&!settings.reduced){ctx.translate((Math.random()-.5)*camera.shake,(Math.random()-.5)*camera.shake);camera.shake*=.82;if(camera.shake<.2)camera.shake=0}
- drawArchitecture();
- for(let y=0;y<l.height;y++)for(let x=0;x<l.width;x++)drawFloor(l,x,y);
- l.walls.forEach(p=>drawWall(p.x,p.y));
- l.blockers.forEach(p=>drawBlocker(p.x,p.y,time));
- l.buttons.forEach(b=>drawButton(b,state.pressedButtons.has(b.id),time));
- const open=allButtonsPressed();l.doors.forEach(d=>drawDoor(d,open,time));
- drawGoal(l.goal.x,l.goal.y,time);
- let cpos=actorPosition(state.charPos,'char',time),spos=anim?actorPosition(getShadowPos(),'shadow',time):getShadowPos();
- if(anim&&time-anim.start>=anim.duration){anim=null;inputLocked=false;cpos=state.charPos;spos=getShadowPos()}
- if(!spos)drawBlockedPath(cpos,time);drawLink(cpos,spos);drawShadow(spos,time);drawCharacter(cpos,time);drawParticles(dt);
- ctx.restore();
- requestAnimationFrame(render);
+ if(staticDirty)rebuildStaticScene();
+ ctx.clearRect(0,0,view.w,view.h);drawAmbient(dt);
+ camera.scale+=(camera.target-camera.scale)*(1-Math.exp(-dt*.009));
+ ctx.save();ctx.translate(view.w/2,view.h/2);ctx.scale(camera.scale,camera.scale);ctx.translate(-view.w/2,-view.h/2);
+ if(camera.shake>0&&!settings.reduced){const amp=camera.shake;ctx.translate(Math.sin(time*.045+camera.shakePhase)*amp,Math.cos(time*.037+camera.shakePhase)*amp*.62);camera.shake*=Math.exp(-dt*.014);if(camera.shake<.08)camera.shake=0}
+ ctx.drawImage(sceneCanvas,0,0,sceneCanvas.width,sceneCanvas.height,0,0,view.w,view.h);
+ l.blockers.forEach(p=>drawBlocker(p.x,p.y,time));l.buttons.forEach(b=>drawButton(b,state.pressedButtons.has(b.id),time));
+ const open=allButtonsPressed();l.doors.forEach(d=>drawDoor(d,open,time));drawGoal(l.goal.x,l.goal.y,time);
+ if(anim&&time-anim.start>=anim.duration){anim=null;inputLocked=false;if(queuedAction&&time-queuedAction.at<320&&!state.won&&!paused){const queued=queuedAction;queuedAction=null;if(queued.type==='move')moveChar(...queued.values);else rotateLight(...queued.values)}else queuedAction=null}
+ const cpos=actorPosition(state.charPos,'char',time),spos=anim?actorPosition(getShadowPos(),'shadow',time):getShadowPos();
+ if(!spos)drawBlockedPath(cpos,time);else drawLink(cpos,spos,time);drawShadow(spos,time);drawCharacter(cpos,time);drawParticles(dt);
+ ctx.restore();requestAnimationFrame(render);
 }
-function resizeAndRender(){resize()}
+function resizeAndRender(){resize();$('hud').classList.toggle('mobile',window.innerWidth<=800)}
 function setupControls(){
  document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase(),map={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
