@@ -22,7 +22,7 @@ export class LightingSystem {
   }
   setAngle(angle){this.angle=angle;}
   update(focus){
-    const direction=new Vector3(Math.cos(this.angle)*.68,-.74,Math.sin(this.angle)*.68).normalize();
+    const direction=new Vector3(Math.cos(this.angle)*.95,-.48,Math.sin(this.angle)*.95).normalize();
     this.key.direction.copyFrom(direction);
     this.key.position.set(focus.x-direction.x*17,focus.y+18,focus.z-direction.z*17);
   }
