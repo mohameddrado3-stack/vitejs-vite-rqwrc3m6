@@ -67,6 +67,13 @@ try {
     errors.push('Input System package must be pinned to 1.20.2.');
   if (deps['com.unity.render-pipelines.universal'] !== '17.7.0')
     errors.push('URP package must be pinned to 17.7.0.');
+  const vrmPackages = {
+    'com.vrmc.gltf': 'https://github.com/vrm-c/UniVRM.git?path=/Packages/UniGLTF#v0.131.4',
+    'com.vrmc.univrm': 'https://github.com/vrm-c/UniVRM.git?path=/Packages/VRM#v0.131.4',
+    'com.vrmc.vrm': 'https://github.com/vrm-c/UniVRM.git?path=/Packages/VRM10#v0.131.4'
+  };
+  for (const [name, expected] of Object.entries(vrmPackages))
+    if (deps[name] !== expected) errors.push(name + ' must be pinned to UniVRM v0.131.4.');
 } catch (error) {
   errors.push('Invalid Unity package manifest: ' + error.message);
 }
@@ -88,6 +95,32 @@ for (const file of files) {
     errors.push(relative + ': UnityEditor namespace is referenced by runtime code.');
   if (/\bNotImplementedException\b/.test(source))
     errors.push(relative + ': NotImplementedException remains in source.');
+}
+
+const requiredFiles = [
+  'Assets/THE_SHADE/Scripts/Player/VrmHeroRuntimeLoader.cs',
+  'Assets/THE_SHADE/Editor/HeroCharacterImportWizard.cs',
+  'Assets/THE_SHADE/Scripts/Player/CharacterAnimatorBridge.cs',
+  'Assets/THE_SHADE/Editor/AndroidBuildGuard.cs',
+  'Assets/THE_SHADE/Editor/AndroidProjectConfigurator.cs'
+];
+
+for (const relative of requiredFiles) {
+  try {
+    const source = await readFile(path.join(root, relative), 'utf8');
+    if (relative.endsWith('VrmHeroRuntimeLoader.cs')) {
+      for (const token of ['canLoadVrm0X: true', 'UrpVrm10MaterialDescriptorGenerator', 'targetVisualHeight', 'StreamingAssets'])
+        if (!source.includes(token)) errors.push(relative + ': missing VRM/URP/scale integration token ' + token);
+    }
+    if (relative.endsWith('AndroidBuildGuard.cs') && !source.includes('UIOrientation.Landscape'))
+      errors.push(relative + ': landscape orientation build guard is missing.');
+    if (relative.endsWith('AndroidProjectConfigurator.cs') && !source.includes('UIOrientation.LandscapeLeft'))
+      errors.push(relative + ': landscape orientation default is missing.');
+    if (relative.endsWith('CharacterAnimatorBridge.cs') && (!source.includes('OnAnimatorIK') || !source.includes('RaycastNonAlloc')))
+      errors.push(relative + ': grounded foot IK implementation is incomplete.');
+  } catch {
+    errors.push('Required production file is missing: ' + relative);
+  }
 }
 
 if (files.length === 0) errors.push('No Unity C# files were found.');
