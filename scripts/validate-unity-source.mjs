@@ -116,6 +116,13 @@ for (const relative of requiredFiles) {
       errors.push(relative + ': landscape orientation build guard is missing.');
     if (relative.endsWith('AndroidProjectConfigurator.cs') && !source.includes('UIOrientation.LandscapeLeft'))
       errors.push(relative + ': landscape orientation default is missing.');
+    if (relative.endsWith('AndroidProjectConfigurator.cs')
+      && (!source.includes('allowedAutorotateToPortrait = false')
+        || !source.includes('allowedAutorotateToPortraitUpsideDown = false')))
+      errors.push(relative + ': portrait autorotation must be explicitly disabled.');
+    if (relative.endsWith('AndroidBuildGuard.cs')
+      && (!source.includes('allowedAutorotateToPortrait') || !source.includes('allowedAutorotateToPortraitUpsideDown')))
+      errors.push(relative + ': portrait autorotation validation is incomplete.');
     if (relative.endsWith('CharacterAnimatorBridge.cs') && (!source.includes('OnAnimatorIK') || !source.includes('RaycastNonAlloc')))
       errors.push(relative + ': grounded foot IK implementation is incomplete.');
   } catch {
