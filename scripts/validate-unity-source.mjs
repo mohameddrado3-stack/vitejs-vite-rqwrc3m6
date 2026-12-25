@@ -73,7 +73,7 @@ try {
 
 try {
   const version = await readFile(path.join(root, 'ProjectSettings/ProjectVersion.txt'), 'utf8');
-  if (!/^m_EditorVersion:\\s*6000\\.7\\.0f1\\s*$/m.test(version))
+  if (!/^m_EditorVersion:\s*6000\.7\.0f1\s*$/m.test(version))
     errors.push('Unity Editor must be pinned to 6000.7.0f1.');
 } catch {
   errors.push('Unity ProjectVersion.txt is missing.');
@@ -84,9 +84,9 @@ for (const file of files) {
   const source = await readFile(file, 'utf8');
   checkDelimiters(source, file);
   const relative = path.relative(root, file).split(path.sep).join('/');
-  if (!relative.startsWith('Assets/THE_SHADE/Editor/') && /\\busing\\s+UnityEditor\\b/.test(source))
+  if (!relative.startsWith('Assets/THE_SHADE/Editor/') && /\busing\s+UnityEditor\b/.test(source))
     errors.push(relative + ': UnityEditor namespace is referenced by runtime code.');
-  if (/\\bNotImplementedException\\b/.test(source))
+  if (/\bNotImplementedException\b/.test(source))
     errors.push(relative + ': NotImplementedException remains in source.');
 }
 

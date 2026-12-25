@@ -67,7 +67,7 @@ namespace TheShade.Save
                 {
                     writer.Write(JsonUtility.ToJson(data, true));
                     writer.Flush();
-                    stream.Flush(true);
+                    stream.Flush();
                 }
 
                 if (File.Exists(BackupPath))

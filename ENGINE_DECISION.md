@@ -23,7 +23,7 @@ Unity is the production target for the Android-first authored 3D workflow. URP p
 The project uses:
 - Unity 6.7 LTS / Editor 6000.7.0f1.
 - URP 17.7.0.
-- Input System 1.20.1.
+- Input System 1.20.2.
 - uGUI 2.7.0.
 - C# for gameplay and runtime systems.
 - Blender and a PBR workflow for authored 3D content.

@@ -6,6 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
 using TheShade.Player;
 using TheShade.Input;
 using TheShade.CameraSystem;
@@ -87,8 +88,13 @@ namespace TheShade.EditorTools
                 if (light == null || light.objectReferenceValue == null) errors.Add(path + ": puzzleLight is not assigned.");
                 if (region == null || region.objectReferenceValue == null) errors.Add(path + ": receiverRegion BoxCollider is not assigned.");
                 if (layers == null || layers.intValue == 0) errors.Add(path + ": shadowCasterLayers is empty.");
-                if (light != null && light.objectReferenceValue is Light puzzleLight && puzzleLight.shadows == LightShadows.None)
-                    warnings.Add(path + ": visible shadows are disabled on the puzzle light.");
+                if (light != null && light.objectReferenceValue is Light puzzleLight)
+                {
+                    if (puzzleLight.shadows == LightShadows.None || puzzleLight.shadowStrength <= 0.01f)
+                        warnings.Add(path + ": visible shadows are disabled on the puzzle light.");
+                    if (puzzleLight.type == LightType.Area)
+                        errors.Add(path + ": area lights are unsupported by the geometric shadow sensor; use directional, point or spot light.");
+                }
             }
 
             EventSystem[] eventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);

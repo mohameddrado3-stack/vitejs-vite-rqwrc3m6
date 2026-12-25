@@ -103,6 +103,9 @@ namespace TheShade.Puzzle
             Vector3 direction;
             float maxDistance;
 
+            if (puzzleLight.type == LightType.Area)
+                return false;
+
             if (puzzleLight.type == LightType.Directional)
             {
                 direction = -puzzleLight.transform.forward;
