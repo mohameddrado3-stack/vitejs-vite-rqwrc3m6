@@ -1,0 +1,10 @@
+{
+  "appId": "com.mohamed.theshade",
+  "appName": "THE SHADE",
+  "webDir": "dist",
+  "backgroundColor": "#070B12",
+  "android": {
+    "backgroundColor": "#070B12",
+    "allowMixedContent": false
+  }
+}

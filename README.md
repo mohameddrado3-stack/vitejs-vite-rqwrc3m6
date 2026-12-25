@@ -1,59 +1,76 @@
 # THE SHADE — الظل
 
-An Arabic-first cinematic light-and-shadow puzzle game. The project uses Vite and native ES modules instead of a single embedded HTML file.
+An Arabic-first cinematic light-and-shadow puzzle game, built with Vite and native JavaScript modules.
 
 ## Run locally
 
-Requirements: Node.js 20.19+ or 22.12+.
+Requirements: Node.js 22.12+.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Production build and preview:
+Production checks:
 
 ```bash
-npm run build
-npm run preview
-```
-
-Run gameplay logic tests:
-
-```bash
-npm test
 npm run check
 ```
+
+## Android app
+
+The project is packaged for Android with Capacitor 8.7.2. The Android wrapper is generated from the same web game during the Android workflow.
+
+```bash
+npm install
+npm run build
+npm run cap:add:android
+npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#070B12' --splashBackgroundColor '#070B12'
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+The APK is created at `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+Every push to `main` also runs the Android build workflow and publishes a debug APK release. Direct download:
+
+[Download the latest Android APK](https://github.com/mohameddrado3-stack/vitejs-vite-rqwrc3m6/releases/latest/download/the-shade-android.apk)
+
+The downloadable APK is debug-signed for direct testing and installation. It is not a production signing key or a Play Store release.
+
+## Mobile support
+
+- Responsive interface for phone and tablet layouts.
+- Touch D-pad and dedicated light-rotation buttons.
+- Safe-area spacing for edge-to-edge screens.
+- Reduced-motion and performance settings.
+- Installable web app manifest and offline cache for supported browsers.
+- The native Android build bundles the game locally and does not depend on a hosted game server.
 
 ## Source layout
 
 ```text
 index.html
-vite.config.js
+capacitor.config.json
+package.json
+assets/
+  logo.svg
+public/
+  cover.svg
+  icon.svg
+  manifest.webmanifest
+  sw.js
 src/
   main.js
+  platform/pwa.js
   styles/
-    base.css
-    world.css
-    panels.css
-    responsive.css
   ui/
-    shell.js
   game/
-    config.js
-    data/levels.js
-    engine.js
-    input/controls.js
-    logic/raycast.js
-    logic/solver.js
-    render/renderer.js
-    systems/audio.js
-    systems/particles.js
-    systems/progress.js
-    ui/ui.js
 tests/
-  raycast.test.js
-  solver.test.js
+.github/workflows/
+  quality.yml
+  android.yml
 ```
 
 ## Gameplay
@@ -65,10 +82,10 @@ tests/
 - Walls stop the character; violet blockers stop the beam.
 - Mirrors redirect the beam; lenses extend it by one cell.
 - Every sigil must be activated before the exit completes the chamber.
-- Progress and settings are stored locally in the browser.
+- Progress and settings are stored locally.
 
-## Architecture
+## Verification
 
-The engine coordinates state and gameplay. Ray calculations and the breadth-first puzzle solver are in logic modules. Canvas drawing and static-scene caching are in the renderer. Audio, particles, persistence, input, UI markup, and styles are separate modules for independent testing and future expansion.
+Automated tests cover ray projection, blockers, mirrors, lenses, board edges, and chamber solvability. GitHub Actions runs tests and a production Vite build, then packages Android in a separate workflow.
 
-Vite writes production output to dist/. Relative asset paths are configured for static hosting.
+Manual visual testing and performance measurements on physical Android devices are still required before calling the app production-ready.
