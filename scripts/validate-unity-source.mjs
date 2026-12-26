@@ -412,7 +412,9 @@ for (const relative of requiredFiles) {
         'ModelImporterAnimationType.Human',
         'clip.legacy',
         'children[3].timeScale = 1.22f',
-        'BuildTreeType.Simple1D'
+        'BlendTreeType.Simple1D',
+        'sprint != null ? sprint : run',
+        'if (sprint == null)'
       ];
       for (const token of required)
         if (!source.includes(token)) errors.push(relative + ': runtime VRM Animator controller generation is incomplete (' + token + ').');
