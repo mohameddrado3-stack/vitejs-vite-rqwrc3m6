@@ -85,6 +85,7 @@ namespace TheShade.Runtime
         {
             ReadTouchInput();
             RefreshLayout(false);
+            UpdateJoystickVisual();
 
             if (statusPulse > 0f)
             {
@@ -189,21 +190,21 @@ namespace TheShade.Runtime
 
             objectiveText = CreateText("Mission Objective", headerPanel.transform, font, 14, FontStyle.Bold, TextAnchor.MiddleCenter);
             RectTransform objectiveRect = objectiveText.rectTransform;
-            objectiveRect.anchorMin = new Vector2(0f, 0f);
-            objectiveRect.anchorMax = new Vector2(1f, 0f);
-            objectiveRect.pivot = new Vector2(0.5f, 0f);
-            objectiveRect.offsetMin = new Vector2(20f, 7f);
-            objectiveRect.offsetMax = new Vector2(-20f, 32f);
+            objectiveRect.anchorMin = new Vector2(0f, 1f);
+            objectiveRect.anchorMax = new Vector2(1f, 1f);
+            objectiveRect.pivot = new Vector2(0.5f, 1f);
+            objectiveRect.offsetMin = new Vector2(20f, -68f);
+            objectiveRect.offsetMax = new Vector2(-20f, -42f);
             objectiveText.text = "MISSION 01     •     RESTORE THE FIRST SUN-SEAL";
             objectiveText.color = new Color(0.53f, 0.73f, 0.73f, 1f);
 
             statusText = CreateText("Mission Status", headerPanel.transform, font, 17, FontStyle.Normal, TextAnchor.MiddleCenter);
             RectTransform statusRect = statusText.rectTransform;
-            statusRect.anchorMin = new Vector2(0f, 0f);
-            statusRect.anchorMax = new Vector2(1f, 0f);
-            statusRect.pivot = new Vector2(0.5f, 0f);
-            statusRect.offsetMin = new Vector2(18f, -19f);
-            statusRect.offsetMax = new Vector2(-18f, 8f);
+            statusRect.anchorMin = new Vector2(0f, 1f);
+            statusRect.anchorMax = new Vector2(1f, 1f);
+            statusRect.pivot = new Vector2(0.5f, 1f);
+            statusRect.offsetMin = new Vector2(18f, -105f);
+            statusRect.offsetMax = new Vector2(-18f, -72f);
             statusText.text = statusMessage;
             statusText.color = new Color(0.88f, 0.90f, 0.87f, 1f);
             statusText.resizeTextForBestFit = true;
@@ -474,6 +475,24 @@ namespace TheShade.Runtime
             SetButtonActive(lightLeftVisual, mobile);
             SetButtonActive(lightRightVisual, mobile);
             desktopHints.gameObject.SetActive(!mobile);
+        }
+
+        private void UpdateJoystickVisual()
+        {
+            if (!Application.isMobilePlatform || joystickBase == null || joystickHandle == null)
+                return;
+
+            float radius = GetJoystickRadius();
+            Vector2 center = movePointer >= 0 ? moveOrigin : idleJoystickCenter;
+            Vector2 handle = movePointer >= 0
+                ? Vector2.Lerp(center, movePosition, 0.82f)
+                : center;
+
+            float scale = Mathf.Max(0.01f, uiCanvas.scaleFactor);
+            joystickBase.rectTransform.anchoredPosition = center / scale;
+            joystickHandle.rectTransform.anchoredPosition = handle / scale;
+            joystickBase.rectTransform.sizeDelta = Vector2.one * (radius * 2f / scale);
+            joystickHandle.rectTransform.sizeDelta = Vector2.one * (radius * 0.64f / scale);
         }
 
         private void PlaceScreenRect(RectTransform rectTransform, Rect screenRect)
