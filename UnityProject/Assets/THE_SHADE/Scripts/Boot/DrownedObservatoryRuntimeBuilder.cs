@@ -493,10 +493,10 @@ namespace TheShade.Runtime
             npc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
 
             VrmNpcRuntimeLoader loader = npc.AddComponent<VrmNpcRuntimeLoader>();
-            SerializedNpcConfiguration.Configure(loader, streamingAssetsPath);
+            loader.Configure(streamingAssetsPath, 1.8f, yaw);
 
             StoryNpcInteraction interaction = npc.AddComponent<StoryNpcInteraction>();
-            SerializedNpcConfiguration.Configure(interaction, characterName, dialogue);
+            interaction.ConfigureDialogue(characterName, dialogue);
             interaction.Configure(playerMotor, hud);
         }
 
