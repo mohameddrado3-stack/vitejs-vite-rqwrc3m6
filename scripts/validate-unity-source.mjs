@@ -296,7 +296,10 @@ for (const relative of requiredFiles) {
         || !source.includes('StoryNpcInteraction')
         || source.includes('SerializedNpcConfiguration')
         || !source.includes('BuildExitRelic()')
-        || !source.includes('HandleRegionExit(ThirdPersonMotor motor)')))
+        || !source.includes('HandleRegionExit(ThirdPersonMotor motor)')
+        || !source.includes('bodyCollider.enabled = false')
+        || !source.includes('loader.NpcLoaded += _ =>')
+        || !source.includes('interaction.enabled = true')))
       errors.push(relative + ': NPC placement, dialogue, and first-seal recovery flow are incomplete.');
     if (relative.endsWith('VrmNpcRuntimeLoader.cs')
       && (!source.includes('canLoadVrm0X: true')
