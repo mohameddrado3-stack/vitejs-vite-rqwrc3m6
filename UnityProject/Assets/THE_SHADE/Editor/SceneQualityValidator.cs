@@ -127,8 +127,14 @@ namespace TheShade.EditorTools
                 if (layers == null || layers.intValue == 0) errors.Add(path + ": shadowCasterLayers is empty.");
                 if (light != null && light.objectReferenceValue is Light puzzleLight)
                 {
+                    if (puzzleLight.type != LightType.Directional)
+                        errors.Add(path + ": the geometric shadow receiver requires a Directional Light.");
                     if (puzzleLight.shadows == LightShadows.None || puzzleLight.shadowStrength <= 0.01f)
                         errors.Add(path + ": visible shadows are disabled on the puzzle light.");
+
+                    SerializedProperty casterMask = serializedReceiver.FindProperty("shadowCasterLayers");
+                    if (casterMask == null || casterMask.intValue == 0)
+                        errors.Add(path + ": shadow caster layer mask is empty.");
                     if (puzzleLight.type == LightType.Area)
                         errors.Add(path + ": area lights are unsupported by the geometric shadow sensor; use directional, point or spot light.");
                 }
