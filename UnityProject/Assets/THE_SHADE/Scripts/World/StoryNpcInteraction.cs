@@ -15,6 +15,7 @@ namespace TheShade.Runtime
         private MobileGameHUD hud;
         private Transform player;
         private bool subscribed;
+        private bool wasInRange;
 
         public void ConfigureDialogue(string name, string text)
         {
@@ -45,7 +46,17 @@ namespace TheShade.Runtime
 
             Vector3 offset = player.position - transform.position;
             offset.y = 0f;
-            if (offset.sqrMagnitude > interactionRadius * interactionRadius || offset.sqrMagnitude < 0.01f)
+            bool inRange = offset.sqrMagnitude <= interactionRadius * interactionRadius;
+
+            if (inRange != wasInRange && hud != null)
+            {
+                hud.SetStatus(inRange
+                    ? characterName.ToUpperInvariant() + " IN RANGE — PRESS F / USE TO SPEAK."
+                    : "OBJECTIVE: Restore the First Seal. Find the bronze console and align the obelisk shadow.");
+                wasInRange = inRange;
+            }
+
+            if (!inRange || offset.sqrMagnitude < 0.01f)
                 return;
 
             Quaternion target = Quaternion.LookRotation(offset.normalized, Vector3.up);
