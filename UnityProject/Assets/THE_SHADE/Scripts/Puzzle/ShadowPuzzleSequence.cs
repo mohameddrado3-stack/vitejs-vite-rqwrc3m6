@@ -75,7 +75,7 @@ namespace TheShade.Puzzle
             if (receivers != null)
             {
                 for (int i = 0; i < receivers.Count; i++)
-                    receivers[i]?.ResetReceiverState();
+                    receivers[i]?.ResetState();
             }
 
             if (exitAnimator != null)
