@@ -22,6 +22,7 @@ namespace TheShade.Runtime
         [SerializeField] private bool buildOnStart = true;
         [SerializeField] private GameObject[] importedAltarRuinsPrefabs;
         [SerializeField] private VrmHeroRuntimeLoader.HeroCharacterAsset selectedHero = VrmHeroRuntimeLoader.HeroCharacterAsset.Alloy;
+        [SerializeField] private RuntimeAnimatorController heroAnimatorController;
 
         private Transform worldRoot;
         private ThirdPersonMotor playerMotor;
@@ -318,6 +319,7 @@ namespace TheShade.Runtime
 
             VrmHeroRuntimeLoader heroLoader = playerRoot.AddComponent<VrmHeroRuntimeLoader>();
             heroLoader.SetSelectedCharacter(selectedHero);
+            heroLoader.SetAnimatorController(heroAnimatorController);
             heroLoader.SetAllowMissingAssetFallback(true);
             heroLoader.CharacterLoaded += _ => visual.SetActive(false);
 
