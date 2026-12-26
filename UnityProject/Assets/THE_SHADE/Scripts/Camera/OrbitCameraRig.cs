@@ -31,6 +31,19 @@ namespace TheShade.CameraSystem
         public float MinimumDistance => minimumDistance;
         public float MaximumDistance => 7f;
 
+        private void OnValidate()
+        {
+            minimumDistance = Mathf.Clamp(minimumDistance, 0.05f, 1f);
+            distance = Mathf.Clamp(distance, minimumDistance, MaximumDistance);
+            maximumPitch = Mathf.Max(minimumPitch + 1f, maximumPitch);
+            pitch = Mathf.Clamp(pitch, minimumPitch, maximumPitch);
+            positionDamping = Mathf.Max(0.01f, positionDamping);
+            rotationDamping = Mathf.Max(0.1f, rotationDamping);
+            collisionRadius = Mathf.Max(0.05f, collisionRadius);
+            collisionPadding = Mathf.Max(0f, collisionPadding);
+            overlapEscapeDistance = Mathf.Max(0.05f, overlapEscapeDistance);
+        }
+
         private void Awake()
         {
             if (controlledCamera == null)
