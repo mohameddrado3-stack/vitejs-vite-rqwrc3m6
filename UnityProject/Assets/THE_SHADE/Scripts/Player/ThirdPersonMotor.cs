@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using TheShade.CameraSystem;
 using TheShade.Input;
+using TheShade.Audio;
 
 namespace TheShade.Player
 {
@@ -32,6 +33,7 @@ namespace TheShade.Player
 
         private CharacterController characterController;
         private PlayerInputRouter input;
+        private FootstepAudio footstepAudio;
         private Vector3 verticalVelocity;
         private Vector3 horizontalVelocity;
         private float lastGroundedAt = float.NegativeInfinity;
@@ -63,6 +65,7 @@ namespace TheShade.Player
         {
             characterController = GetComponent<CharacterController>();
             input = GetComponent<PlayerInputRouter>();
+            footstepAudio = GetComponent<FootstepAudio>();
 
             if (animatorBridge == null)
                 animatorBridge = GetComponentInChildren<CharacterAnimatorBridge>();
@@ -173,6 +176,7 @@ namespace TheShade.Player
             characterController.Move((horizontalVelocity + verticalVelocity) * deltaTime);
 
             bool groundedAfterMove = characterController.isGrounded;
+            footstepAudio?.UpdateMovement(horizontalVelocity.magnitude, groundedAfterMove, deltaTime);
             if (!wasGrounded && groundedAfterMove)
                 animatorBridge?.TriggerLand();
 
@@ -205,6 +209,11 @@ namespace TheShade.Player
         public void ConfigureCameraRig(OrbitCameraRig rig)
         {
             cameraRig = rig;
+        }
+
+        public void ConfigureFootstepAudio(FootstepAudio audio)
+        {
+            footstepAudio = audio;
         }
 
         public void SetMovementEnabled(bool enabled)
