@@ -1,6 +1,6 @@
 # THE SHADE character files
 
-This folder is the runtime location for the selected VRM character. The runtime loader reads one configured file at a time through its `streamingAssetsRelativePath` field.
+This folder is the runtime location for the VRM character assets. The loader selects one character per player rig from an Inspector dropdown.
 
 ## Prepared character files
 
@@ -15,7 +15,7 @@ The prepared archive places them under:
 
 `Assets/StreamingAssets/Characters/`
 
-The existing loader default remains `Characters/Surya.vrm` until the primary hero choice is finalized. To test a supplied character, set the loader's `streamingAssetsRelativePath` field in the Inspector to one of the filenames above.
+The existing loader retains Surya as its default. In the `VrmHeroRuntimeLoader` component, choose one of `Surya`, `Alloy`, `Digital`, `Altered`, or `Xzander` from the `Selected Character` dropdown. The loader resolves the exact StreamingAssets file path internally, so the filename does not need to be typed manually.
 
 ## Structural inspection — 2026-12-26
 
@@ -32,9 +32,11 @@ All four have the required core Humanoid mappings, and every mesh primitive insp
 
 ## Unity setup
 
-THE SHADE uses UniVRM v0.131.4 and URP. These VRM 0.x files should go through the existing VRM 0.x migration path and `UrpVrm10MaterialDescriptorGenerator` so MToon materials are handled by the URP-compatible path.
+THE SHADE uses UniVRM v0.131.4 and URP. These VRM 0.x files use the runtime loader's VRM 0.x migration path and `UrpVrm10MaterialDescriptorGenerator` so MToon materials are handled through the URP-compatible path.
 
-The current runtime loader can load one configured character at a time. It normalizes the visible character bounds to the configured target height and connects the generated Humanoid Animator Controller, foot IK bridge, blink driver, and animation-event relay after import.
+The current `VrmHeroRuntimeLoader` has an Inspector enum for the selected file. It loads one configured character per player rig, normalizes visible bounds to the configured target height, and connects the generated Humanoid Animator Controller, foot IK bridge, blink driver, and animation-event relay after import.
+
+To have multiple visible characters in one scene, each character needs its own correctly configured character rig/instance; do not attach multiple VRM files to one player root.
 
 ## Important limitations
 
