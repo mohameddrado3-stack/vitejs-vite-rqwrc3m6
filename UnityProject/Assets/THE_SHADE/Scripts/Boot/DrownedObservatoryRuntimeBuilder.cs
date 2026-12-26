@@ -85,6 +85,8 @@ namespace TheShade.Runtime
             worldRoot.SetParent(transform, false);
 
             ConfigureAtmosphere();
+            if (GetComponent<PerformanceDiagnosticsOverlay>() == null)
+                gameObject.AddComponent<PerformanceDiagnosticsOverlay>();
             BuildEnvironment();
             BuildPuzzleLight();
             BuildShadowReceiver();
