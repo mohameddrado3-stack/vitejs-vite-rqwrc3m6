@@ -369,24 +369,36 @@ namespace TheShade.Runtime
 
         private void BuildInputAndHud()
         {
-            if (FindObjectOfType<EventSystem>() == null)
+            EventSystem eventSystem = FindObjectOfType<EventSystem>();
+            if (eventSystem == null)
             {
                 GameObject eventSystemObject = new GameObject("EventSystem");
-                eventSystemObject.AddComponent<EventSystem>();
-                InputSystemUIInputModule module = eventSystemObject.AddComponent<InputSystemUIInputModule>();
+                eventSystem = eventSystemObject.AddComponent<EventSystem>();
+            }
+
+            if (eventSystem.GetComponent<InputSystemUIInputModule>() == null)
+            {
+                InputSystemUIInputModule module = eventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
                 module.AssignDefaultActions();
             }
 
-            if (FindObjectOfType<GraphicRaycaster>() == null)
+            Canvas canvas = FindObjectOfType<Canvas>();
+            if (canvas == null)
             {
-                GameObject canvasObject = new GameObject("THE_SHADE_UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-                Canvas canvas = canvasObject.GetComponent<Canvas>();
+                GameObject canvasObject = new GameObject("THE_SHADE_UI", typeof(Canvas), typeof(CanvasScaler));
+                canvas = canvasObject.GetComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                scaler.referenceResolution = new Vector2(1920f, 1080f);
-                scaler.matchWidthOrHeight = 0.5f;
             }
+
+            if (canvas.GetComponent<GraphicRaycaster>() == null)
+                canvas.gameObject.AddComponent<GraphicRaycaster>();
+
+            CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler == null)
+                scaler = canvas.gameObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
 
             hud = gameObject.AddComponent<MobileGameHUD>();
             hud.Configure(Camera.main != null ? Camera.main.GetComponent<OrbitCameraRig>() : FindObjectOfType<OrbitCameraRig>());
