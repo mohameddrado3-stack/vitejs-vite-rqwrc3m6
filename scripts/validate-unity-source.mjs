@@ -105,6 +105,9 @@ const requiredFiles = [
   'Assets/THE_SHADE/Scripts/Player/CharacterAnimationEventRelay.cs',
   'Assets/THE_SHADE/Scripts/Performance/LandscapeOrientationLock.cs',
   'Assets/THE_SHADE/Scripts/Camera/OrbitCameraRig.cs',
+  'Assets/THE_SHADE/Scripts/Boot/DrownedObservatoryRuntimeBuilder.cs',
+  'Assets/THE_SHADE/Scripts/UI/MobileGameHUD.cs',
+  'Assets/THE_SHADE/Editor/DrownedObservatorySceneInstaller.cs',
   'Assets/THE_SHADE/Scripts/Puzzle/ShadowPuzzleReceiver.cs',
   'Assets/THE_SHADE/Editor/SceneQualityValidator.cs',
   'Assets/THE_SHADE/Editor/AndroidBuildGuard.cs',
@@ -144,6 +147,67 @@ for (const relative of requiredFiles) {
       errors.push(relative + ': runtime landscape orientation lock is incomplete.');
     if (relative.endsWith('OrbitCameraRig.cs') && !source.includes('TryResolveTransitionPath'))
       errors.push(relative + ': camera transition collision sweep is missing.');
+    if (relative.endsWith('DrownedObservatoryRuntimeBuilder.cs')) {
+      const required = [
+        'RuntimeInitializeOnLoadMethod',
+        'BuildPlayableRegion()',
+        'BuildEnvironment()',
+        'BuildPuzzleLight()',
+        'BuildShadowReceiver()',
+        'BuildPlayer()',
+        'BuildConsole()',
+        'BuildGate()',
+        'MobileGameHUD',
+        'ConfigureReceivers',
+        'ConvertImportedMaterials',
+        'TrySpawnImportedPrefab'
+      ];
+      for (const token of required)
+        if (!source.includes(token)) errors.push(relative + ': missing playable-region integration token ' + token);
+    }
+    if (relative.endsWith('MobileGameHUD.cs')) {
+      const required = [
+        'EnhancedTouchSupport.Enable()',
+        'Touch.activeTouches',
+        'MobileInputState.MoveAxis',
+        'MobileInputState.AddLookDelta',
+        'MobileInputState.PressJump()',
+        'MobileInputState.PressInteract()',
+        'MobileInputState.SetSprintHeld(true)',
+        'ApplyPinch()',
+        'private void OnGUI()'
+      ];
+      for (const token of required)
+        if (!source.includes(token)) errors.push(relative + ': missing multitouch HUD token ' + token);
+    }
+    if (relative.endsWith('DrownedObservatorySceneInstaller.cs')) {
+      const required = [
+        '[InitializeOnLoad]',
+        'Assets/Scenes/DrownedObservatory.unity',
+        'EditorBuildSettings.scenes',
+        'EnsureUrpConfigured()',
+        'Bind Imported Altar Ruins Prefabs',
+        'AssetDatabase.FindAssets("t:Prefab")'
+      ];
+      for (const token of required)
+        if (!source.includes(token)) errors.push(relative + ': missing scene installer token ' + token);
+    }
+    if (relative.endsWith('AndroidProjectConfigurator.cs')
+      && (!source.includes('BuildProfile.GetActiveBuildProfile()')
+        || !source.includes('s_GlobalPlayerSettings')
+        || !source.includes('m_PlayerSettings')
+        || !source.includes('activeInputHandler')))
+      errors.push(relative + ': Unity 6 active Build Profile Input System configuration is incomplete.');
+    if (relative.endsWith('ThirdPersonMotor.cs')
+      && (!source.includes('event Action InteractPressed')
+        || !source.includes('InteractPressed?.Invoke()')
+        || !source.includes('ConfigureCameraRig')))
+      errors.push(relative + ': player interaction and generated camera wiring are incomplete.');
+    if (relative.endsWith('ShadowPuzzleSequence.cs')
+      && (!source.includes('ConfigureReceivers')
+        || !source.includes('PuzzleSolved?.Invoke()')
+        || !source.includes('public bool IsSolved')))
+      errors.push(relative + ': runtime puzzle receiver binding and completion signal are incomplete.');
     if (relative.endsWith('ShadowPuzzleReceiver.cs') && !source.includes('ShadowCoverage > releaseShadowCoverage'))
       errors.push(relative + ': shadow receiver must release at or below its lower coverage threshold.');
     if (relative.endsWith('SceneQualityValidator.cs')
