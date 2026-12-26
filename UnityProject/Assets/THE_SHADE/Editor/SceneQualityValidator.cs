@@ -128,9 +128,33 @@ namespace TheShade.EditorTools
                 if (light != null && light.objectReferenceValue is Light puzzleLight)
                 {
                     if (puzzleLight.shadows == LightShadows.None || puzzleLight.shadowStrength <= 0.01f)
-                        warnings.Add(path + ": visible shadows are disabled on the puzzle light.");
+                        errors.Add(path + ": visible shadows are disabled on the puzzle light.");
                     if (puzzleLight.type == LightType.Area)
                         errors.Add(path + ": area lights are unsupported by the geometric shadow sensor; use directional, point or spot light.");
+                }
+            }
+
+            ShadowPuzzleSequence[] sequences = Object.FindObjectsByType<ShadowPuzzleSequence>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (sequences.Length == 0)
+                warnings.Add("No ShadowPuzzleSequence exists in the loaded scene.");
+
+            for (int i = 0; i < sequences.Length; i++)
+            {
+                SerializedObject sequenceObject = new SerializedObject(sequences[i]);
+                SerializedProperty sequenceReceivers = sequenceObject.FindProperty("receivers");
+                string sequencePath = GetHierarchyPath(sequences[i].transform);
+
+                if (sequenceReceivers == null || sequenceReceivers.arraySize == 0)
+                {
+                    errors.Add(sequencePath + ": puzzle sequence has no shadow receivers.");
+                    continue;
+                }
+
+                for (int receiverIndex = 0; receiverIndex < sequenceReceivers.arraySize; receiverIndex++)
+                {
+                    SerializedProperty receiverReference = sequenceReceivers.GetArrayElementAtIndex(receiverIndex);
+                    if (receiverReference.objectReferenceValue == null)
+                        errors.Add(sequencePath + ": puzzle receiver reference " + receiverIndex + " is empty.");
                 }
             }
 
