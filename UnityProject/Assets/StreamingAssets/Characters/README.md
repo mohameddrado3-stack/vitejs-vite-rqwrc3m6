@@ -1,26 +1,58 @@
 # THE SHADE character files
 
-Place the selected hero VRM file in this folder with the exact name:
+This folder is the runtime location for the selected VRM character. The runtime loader reads one configured file at a time through its `streamingAssetsRelativePath` field.
 
-`Surya.vrm`
+## Prepared character files
 
-The runtime loader reads:
+The user supplied four Broadside character archives on 2026-12-26. A project-path drop-in archive has been prepared with these exact runtime filenames:
 
-`Assets/StreamingAssets/Characters/Surya.vrm`
+- `Alloy.vrm` — Alloy #5450
+- `Digital.vrm` — Digital #3561
+- `Altered.vrm` — Altered #3170
+- `Xzander.vrm` — Xzander #6973
 
-## Supplied Surya file — inspected 2026-12-26
+The prepared archive places them under:
 
-The user supplied `Surya-Broadside-1127.zip`. Its VRM file was extracted and checked as a GLB 2.0 container carrying the VRM 0.x extension:
+`Assets/StreamingAssets/Characters/`
 
-- File size: 4,909,180 bytes.
-- 9,677 triangles, 54 Humanoid bones, 17 facial expressions.
-- 3 materials and 4 embedded images.
-- No animation clips are embedded; locomotion and interaction clips must be provided separately.
-- The archive README and embedded VRM metadata identify the license as CC0 1.0.
+The existing loader default remains `Characters/Surya.vrm` until the primary hero choice is finalized. To test a supplied character, set the loader's `streamingAssetsRelativePath` field in the Inspector to one of the filenames above.
 
-A project-path drop-in archive has been prepared for this conversation. The binary is **not yet committed to this Git branch**, and Unity Editor import, material appearance, deformation, and Android runtime loading have not yet been tested. Do not mark the character integrated until those checks pass.
+## Structural inspection — 2026-12-26
 
-Source: https://broadside2037.com/vrchat-avatars/anime-sweatband-surya-1127
-License: https://creativecommons.org/publicdomain/zero/1.0/
+All four supplied ZIP archives passed CRC integrity checks. Each extracted VRM was inspected as a GLB 2.0 container carrying the VRM 0.x extension.
 
-Never add a model or animation clip without recording its source, author, format, license, and import status.
+| Character | File bytes | Triangles | Humanoid bones | Facial expressions | Materials | Embedded images | Animation clips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Alloy #5450 | 6,322,696 | 11,739 | 54 | 17 | 3 | 4 | 0 |
+| Digital #3561 | 5,205,944 | 10,162 | 54 | 17 | 2 | 4 | 0 |
+| Altered #3170 | 5,458,228 | 9,793 | 54 | 17 | 3 | 4 | 0 |
+| Xzander #6973 | 5,613,532 | 10,001 | 54 | 17 | 3 | 4 | 0 |
+
+All four have the required core Humanoid mappings, and every mesh primitive inspected has joint and weight attributes for skinning. Exact SHA-256 hashes and source pages are recorded in `CharacterCatalog.json` inside the prepared drop-in archive.
+
+## Unity setup
+
+THE SHADE uses UniVRM v0.131.4 and URP. These VRM 0.x files should go through the existing VRM 0.x migration path and `UrpVrm10MaterialDescriptorGenerator` so MToon materials are handled by the URP-compatible path.
+
+The current runtime loader can load one configured character at a time. It normalizes the visible character bounds to the configured target height and connects the generated Humanoid Animator Controller, foot IK bridge, blink driver, and animation-event relay after import.
+
+## Important limitations
+
+- None of the four VRMs contains animation clips. Idle, walk, run, sprint, jump, fall, landing, and interaction clips must be imported and retargeted separately.
+- This archive does not create a Unity Scene, prefab, or Animator Controller.
+- The four files are staged in a project-path drop-in ZIP for this conversation; their binary contents are **not committed to this Git branch**.
+- Unity Editor import, URP material appearance, skin deformation, retargeted movement, Play Mode, and Android device loading have **not been tested here**.
+
+Do not mark a character fully integrated or production-approved until those tests pass.
+
+## Sources and license
+
+The supplied archive READMEs and embedded VRM metadata identify all four files as CC0 1.0:
+
+- Alloy: https://broadside2037.com/vrchat-avatars/anime-cyberpunk-helmet-alloy-5450
+- Digital: https://broadside2037.com/vrchat-avatars/anime-blonde-hair-digital-3561
+- Altered: https://broadside2037.com/vrchat-avatars/anime-cap-altered-3170
+- Xzander: https://broadside2037.com/vrchat-avatars/anime-sweatband-xzander-6973
+- CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Credit is appreciated by Broadside but is not required under CC0. Preserve the source and license records when redistributing the project.
