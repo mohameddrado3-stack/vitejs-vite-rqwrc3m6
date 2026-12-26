@@ -92,6 +92,7 @@ namespace TheShade.Runtime
             BuildGate();
             BuildExitRelic();
             BuildInputAndHud();
+            BuildStoryNpcs();
 
             if (playerMotor != null)
             {
@@ -449,6 +450,54 @@ namespace TheShade.Runtime
             volume.isTrigger = true;
             volume.size = new Vector3(4.5f, 3.2f, 3.2f);
             exitTrigger = exitVolume.AddComponent<RegionExitTrigger>();
+        }
+
+        private void BuildStoryNpcs()
+        {
+            CreateStoryNpc(
+                "NPC_Digital_Archivist",
+                "Characters/Digital.vrm",
+                "THE ARCHIVIST",
+                "The seal needs a measured shadow. Use the bronze console and turn the light ten degrees at a time.",
+                new Vector3(-7.8f, 0f, -4.6f),
+                38f);
+
+            CreateStoryNpc(
+                "NPC_Altered_Cartographer",
+                "Characters/Altered.vrm",
+                "THE CARTOGRAPHER",
+                "The obelisk casts the shape. The pale plate beyond it is where the shadow must land.",
+                new Vector3(11.2f, 0f, 5.8f),
+                -90f);
+
+            CreateStoryNpc(
+                "NPC_Xzander_Sentinel",
+                "Characters/Xzander.vrm",
+                "THE SENTINEL",
+                "The First Seal guards the route to the Ashen Citadel. Restore it, then cross the raised gate.",
+                new Vector3(-11.4f, 0f, 7.4f),
+                135f);
+        }
+
+        private void CreateStoryNpc(
+            string objectName,
+            string streamingAssetsPath,
+            string characterName,
+            string dialogue,
+            Vector3 position,
+            float yaw)
+        {
+            GameObject npc = new GameObject(objectName);
+            npc.transform.SetParent(worldRoot, false);
+            npc.transform.position = position;
+            npc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+            VrmNpcRuntimeLoader loader = npc.AddComponent<VrmNpcRuntimeLoader>();
+            SerializedNpcConfiguration.Configure(loader, streamingAssetsPath);
+
+            StoryNpcInteraction interaction = npc.AddComponent<StoryNpcInteraction>();
+            SerializedNpcConfiguration.Configure(interaction, characterName, dialogue);
+            interaction.Configure(playerMotor, hud);
         }
 
         private void BuildInputAndHud()
