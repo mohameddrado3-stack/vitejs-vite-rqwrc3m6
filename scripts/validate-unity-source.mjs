@@ -175,6 +175,8 @@ for (const relative of requiredFiles) {
         'MobileInputState.PressInteract()',
         'MobileInputState.SetSprintHeld(true)',
         'ApplyPinch()',
+        'eventSystem.GetComponent<InputSystemUIInputModule>()',
+        'canvas.GetComponent<GraphicRaycaster>()',
         'private void OnGUI()'
       ];
       for (const token of required)
@@ -187,7 +189,9 @@ for (const relative of requiredFiles) {
         'EditorBuildSettings.scenes',
         'EnsureUrpConfigured()',
         'Bind Imported Altar Ruins Prefabs',
-        'AssetDatabase.FindAssets("t:Prefab")'
+        'AssetDatabase.FindAssets("t:Prefab")',
+        'eventSystem.GetComponent<InputSystemUIInputModule>()',
+        'canvas.GetComponent<GraphicRaycaster>()'
       ];
       for (const token of required)
         if (!source.includes(token)) errors.push(relative + ': missing scene installer token ' + token);
