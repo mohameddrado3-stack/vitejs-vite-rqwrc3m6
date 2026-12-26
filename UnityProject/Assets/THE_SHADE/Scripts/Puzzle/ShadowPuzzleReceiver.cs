@@ -25,11 +25,14 @@ namespace TheShade.Puzzle
         public bool IsActive { get; private set; }
         public float ShadowCoverage { get; private set; }
 
-        public void Configure(Light light, BoxCollider region, LayerMask casterLayers)
+        public void Configure(Light light, BoxCollider region, LayerMask casterLayers, int gridSize = 9, float activateCoverage = 0.38f, float deactivateCoverage = 0.12f)
         {
             puzzleLight = light;
             receiverRegion = region;
             shadowCasterLayers = casterLayers;
+            sampleGrid = Mathf.Clamp(gridSize, 3, 15);
+            requiredShadowCoverage = Mathf.Clamp01(activateCoverage);
+            releaseShadowCoverage = Mathf.Clamp(deactivateCoverage, 0f, requiredShadowCoverage);
             nextSampleTime = 0f;
         }
 
