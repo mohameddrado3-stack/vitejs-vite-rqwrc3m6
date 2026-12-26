@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Build.Profile;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -134,6 +135,24 @@ namespace TheShade.EditorTools
                 buildScenes[existingIndex] = new EditorBuildSettingsScene(ScenePath, true);
 
             EditorBuildSettings.scenes = buildScenes.ToArray();
+
+            BuildProfile activeProfile = BuildProfile.GetActiveBuildProfile();
+            if (activeProfile != null && activeProfile.overrideGlobalScenes)
+            {
+                List<EditorBuildSettingsScene> profileScenes = activeProfile.scenes != null
+                    ? activeProfile.scenes.ToList()
+                    : new List<EditorBuildSettingsScene>();
+                int profileSceneIndex = profileScenes.FindIndex(scene => scene.path == ScenePath);
+
+                if (profileSceneIndex < 0)
+                    profileScenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+                else if (!profileScenes[profileSceneIndex].enabled)
+                    profileScenes[profileSceneIndex] = new EditorBuildSettingsScene(ScenePath, true);
+
+                activeProfile.scenes = profileScenes.ToArray();
+                EditorUtility.SetDirty(activeProfile);
+                AssetDatabase.SaveAssets();
+            }
         }
 
 
