@@ -27,13 +27,12 @@ All supplied Broadside characters use VRM 0.x. THE SHADE uses URP; route these m
 
 Runtime paths in the prepared drop-in package:
 
-- `Assets/StreamingAssets/Characters/Surya.vrm`
 - `Assets/StreamingAssets/Characters/Alloy.vrm`
 - `Assets/StreamingAssets/Characters/Digital.vrm`
 - `Assets/StreamingAssets/Characters/Altered.vrm`
 - `Assets/StreamingAssets/Characters/Xzander.vrm`
 
-The current `VrmHeroRuntimeLoader` exposes an Inspector enum named `Selected Character` with one option per character: Surya, Alloy, Digital, Altered, and Xzander. It resolves the StreamingAssets path internally and loads one configured VRM per player rig. Surya remains the default until the primary hero choice is finalized.
+The current `VrmHeroRuntimeLoader` exposes an Inspector enum named `Selected Character` with four bundled options: Alloy, Digital, Altered, and Xzander. It resolves the StreamingAssets path internally and loads one configured VRM per player rig. Alloy is the default. The loader now allows a VRM to appear even before an Animator Controller is assigned; in that case the model remains in its imported rest pose, with movement animation and animation-event footsteps inactive until clips and a controller are supplied.
 
 All four new files contain 54 mapped Humanoid bones, the required core humanoid bones, and skinned mesh primitives with joint/weight attributes. Each has 17 facial expression presets. None embeds animation clips. The Animator Controller must use separately sourced and retargeted Humanoid clips.
 
@@ -41,6 +40,6 @@ All four new files contain 54 mapped Humanoid bones, the required core humanoid 
 
 ZIP CRC, GLB 2.0 container, VRM 0.x extension, core Humanoid mapping, skin-joint/weight attributes, triangle counts, material/image counts, embedded animation count, and file SHA-256 were checked for the four new uploads. These are structural checks only. Unity Editor import, URP material appearance, skin deformation, animation retargeting, Play Mode, and Android StreamingAssets/device loading remain unverified.
 
-The four binaries are included in a prepared project-path drop-in ZIP for this conversation; they are **not yet committed to this Git branch**. Never mark them fully integrated or production-approved until Unity Editor and device checks pass.
+The four binaries are included in a prepared project-path drop-in ZIP for this conversation; they are **not yet committed to this Git branch**. The updated runtime loader source is committed to this branch. Never mark them fully integrated or production-approved until Unity Editor and device checks pass.
 
 Never add a model or animation clip without recording its source, author, format, license, and import status. Re-check license terms when changing distribution or use.
