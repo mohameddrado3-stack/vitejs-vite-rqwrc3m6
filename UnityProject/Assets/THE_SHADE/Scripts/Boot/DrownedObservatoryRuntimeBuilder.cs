@@ -27,6 +27,8 @@ namespace TheShade.Runtime
         private ThirdPersonMotor playerMotor;
         private Transform playerRoot;
         private Transform lightConsole;
+        private Transform astronomicalRing;
+        private Transform lightNeedle;
         private Light puzzleSun;
         private ShadowPuzzleReceiver receiver;
         private ShadowPuzzleSequence puzzleSequence;
@@ -176,7 +178,8 @@ namespace TheShade.Runtime
         private void BuildCentralLandmark(Material stone, Material trim, Material bronze)
         {
             CreateCylinder("Astronomical Instrument Base", new Vector3(0f, 0.28f, 1.2f), new Vector3(5.2f, 0.56f, 5.2f), stone, true);
-            CreateCylinder("Astronomical Instrument Ring", new Vector3(0f, 0.64f, 1.2f), new Vector3(4.6f, 0.18f, 4.6f), bronze, true);
+            GameObject movingRing = CreateCylinder("Astronomical Instrument Ring", new Vector3(0f, 0.64f, 1.2f), new Vector3(4.6f, 0.18f, 4.6f), bronze, true);
+            astronomicalRing = movingRing.transform;
             CreateCylinder("Instrument Inner Disk", new Vector3(0f, 0.77f, 1.2f), new Vector3(3.7f, 0.14f, 3.7f), trim, true);
             CreateBox("Central Gnomon Shaft", new Vector3(0f, 2.15f, 1.2f), new Vector3(0.48f, 2.8f, 0.48f), bronze, true);
             CreateBox("Central Gnomon Blade", new Vector3(0f, 3.20f, 1.2f), new Vector3(0.22f, 1.6f, 1.8f), trim, true);
@@ -361,6 +364,15 @@ namespace TheShade.Runtime
             consoleGlow.range = 8f;
             consoleGlow.shadows = LightShadows.None;
 
+            GameObject bearingNeedle = CreateBox(
+                "Console Bearing Needle",
+                console.transform.position + new Vector3(0f, 1.47f, 0f),
+                new Vector3(0.12f, 0.055f, 0.92f),
+                bronze,
+                false);
+            bearingNeedle.transform.SetParent(console.transform, true);
+            lightNeedle = bearingNeedle.transform;
+
             CreateBox("Console Step", console.transform.position + new Vector3(0f, 0.10f, -0.95f), new Vector3(2.2f, 0.2f, 0.72f), darkMaterial, true);
         }
 
@@ -458,6 +470,11 @@ namespace TheShade.Runtime
             Vector3 angles = puzzleSun.transform.eulerAngles;
             angles.y = nextYaw;
             puzzleSun.transform.rotation = Quaternion.Euler(angles);
+
+            if (lightNeedle != null)
+                lightNeedle.localRotation = Quaternion.Euler(0f, nextYaw, 0f);
+            if (astronomicalRing != null)
+                astronomicalRing.localRotation = Quaternion.Euler(0f, nextYaw * 0.35f, 0f);
 
             SetStatus("LIGHT " + Mathf.RoundToInt(nextYaw) + "°  •  Align the obelisk shadow with the first seal.");
         }
