@@ -15,7 +15,7 @@ The prepared archive places them under:
 
 `Assets/StreamingAssets/Characters/`
 
-The `VrmHeroRuntimeLoader` component now defaults to **Alloy** because that is the first of the four supplied models included in this bundle. Choose `Surya`, `Alloy`, `Digital`, `Altered`, or `Xzander` from the `Selected Character` dropdown. Surya remains an option in code but its VRM file is not included in this four-model bundle. The loader resolves the exact StreamingAssets file path internally, so the filename does not need to be typed manually.
+The `VrmHeroRuntimeLoader` component defaults to **Alloy** and exposes exactly four choices in its `Selected Character` dropdown: `Alloy`, `Digital`, `Altered`, and `Xzander`. The loader resolves the exact StreamingAssets file path internally, so the filename does not need to be typed manually.
 
 ## Structural inspection — 2026-12-26
 
@@ -34,7 +34,7 @@ All four have the required core Humanoid mappings, and every mesh primitive insp
 
 THE SHADE uses UniVRM v0.131.4 and URP. These VRM 0.x files use the runtime loader's VRM 0.x migration path and `UrpVrm10MaterialDescriptorGenerator` so MToon materials are handled through the URP-compatible path.
 
-The current `VrmHeroRuntimeLoader` has an Inspector enum for the selected file. It loads one configured character per player rig, normalizes visible bounds to the configured target height, and connects the generated Humanoid Animator Controller, foot IK bridge, blink driver, and animation-event relay after import.
+The current `VrmHeroRuntimeLoader` has an Inspector enum for selecting one of the four bundled characters. It loads one character per player rig and normalizes visible bounds to the configured target height. The model loads even when no Animator Controller is assigned; in that case it remains in its imported rest pose and does not animate. Once a Humanoid Animator Controller is assigned, the loader connects the foot IK bridge, blink driver, and animation-event relay.
 
 To have multiple visible characters in one scene, each character needs its own correctly configured character rig/instance; do not attach multiple VRM files to one player root.
 
