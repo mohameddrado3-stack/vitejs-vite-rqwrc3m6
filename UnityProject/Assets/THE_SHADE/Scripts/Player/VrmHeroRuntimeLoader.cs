@@ -28,6 +28,7 @@ namespace TheShade.Player
         [SerializeField, Min(1.2f)] private float targetVisualHeight = 1.8f;
         [SerializeField] private float modelYawOffset;
         [SerializeField] private bool loadOnStart = true;
+        [SerializeField] private bool allowMissingAssetFallback;
 
         [Header("Diagnostics")]
         [SerializeField] private bool logModelMeasurements = true;
@@ -44,6 +45,11 @@ namespace TheShade.Player
             if (isLoading || hasLoaded)
                 return;
             selectedCharacter = character;
+        }
+
+        public void SetAllowMissingAssetFallback(bool allowFallback)
+        {
+            allowMissingAssetFallback = allowFallback;
         }
 
         private void Awake()
@@ -98,10 +104,12 @@ namespace TheShade.Player
 
                 if (request.result != UnityWebRequest.Result.Success)
                 {
-                    Debug.LogError(
-                        "THE SHADE: could not load the hero VRM at '" + requestUri + "'. " + request.error
-                        + " Place the licensed .vrm file under Assets/StreamingAssets/" + relativePath + ".",
-                        this);
+                    string message = "THE SHADE: could not load the hero VRM at '" + requestUri + "'. " + request.error
+                        + " Place the licensed .vrm file under Assets/StreamingAssets/" + relativePath + ".";
+                    if (allowMissingAssetFallback)
+                        Debug.LogWarning(message + " The temporary hero visual will remain active.", this);
+                    else
+                        Debug.LogError(message, this);
                     isLoading = false;
                     yield break;
                 }
