@@ -25,6 +25,14 @@ namespace TheShade.Puzzle
         public bool IsActive { get; private set; }
         public float ShadowCoverage { get; private set; }
 
+        public void Configure(Light light, BoxCollider region, LayerMask casterLayers)
+        {
+            puzzleLight = light;
+            receiverRegion = region;
+            shadowCasterLayers = casterLayers;
+            nextSampleTime = 0f;
+        }
+
         private void Awake()
         {
             if (receiverRegion == null)
