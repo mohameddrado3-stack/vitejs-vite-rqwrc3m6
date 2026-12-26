@@ -15,7 +15,7 @@ The prepared archive places them under:
 
 `Assets/StreamingAssets/Characters/`
 
-The existing loader retains Surya as its default. In the `VrmHeroRuntimeLoader` component, choose one of `Surya`, `Alloy`, `Digital`, `Altered`, or `Xzander` from the `Selected Character` dropdown. The loader resolves the exact StreamingAssets file path internally, so the filename does not need to be typed manually.
+The `VrmHeroRuntimeLoader` component now defaults to **Alloy** because that is the first of the four supplied models included in this bundle. Choose `Surya`, `Alloy`, `Digital`, `Altered`, or `Xzander` from the `Selected Character` dropdown. Surya remains an option in code but its VRM file is not included in this four-model bundle. The loader resolves the exact StreamingAssets file path internally, so the filename does not need to be typed manually.
 
 ## Structural inspection — 2026-12-26
 
