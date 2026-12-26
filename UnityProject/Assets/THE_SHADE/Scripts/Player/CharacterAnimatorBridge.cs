@@ -28,8 +28,11 @@ namespace TheShade.Player
         [SerializeField, Min(0.1f)] private float footRayDistance = 0.8f;
         [SerializeField, Range(0f, 0.12f)] private float footHeightOffset = 0.035f;
         [SerializeField, Range(0f, 0.35f)] private float maximumFootCorrection = 0.24f;
+        [SerializeField, Range(0.04f, 0.3f)] private float ikWeightDamping = 0.12f;
 
         private readonly RaycastHit[] footRayHits = new RaycastHit[8];
+        private Transform characterRoot;
+        private float currentIkWeight;
         private bool grounded = true;
 
         private void Awake()
@@ -43,7 +46,14 @@ namespace TheShade.Player
 
         public void Configure(Animator value)
         {
+            Configure(value, value != null ? value.transform : null);
+        }
+
+        public void Configure(Animator value, Transform playerRoot)
+        {
             animator = value;
+            characterRoot = playerRoot;
+
             if (animator != null)
                 animator.applyRootMotion = false;
         }
@@ -109,9 +119,11 @@ namespace TheShade.Player
             if (animator == null || !animator.isHuman)
                 return;
 
-            float weight = enableFootPlacement && grounded ? footPlacementWeight : 0f;
-            ApplyFootPlacement(AvatarIKGoal.LeftFoot, HumanBodyBones.LeftFoot, weight);
-            ApplyFootPlacement(AvatarIKGoal.RightFoot, HumanBodyBones.RightFoot, weight);
+            float targetWeight = enableFootPlacement && grounded ? footPlacementWeight : 0f;
+            float blendSpeed = 1f / Mathf.Max(0.04f, ikWeightDamping);
+            currentIkWeight = Mathf.MoveTowards(currentIkWeight, targetWeight, Time.deltaTime * blendSpeed);
+            ApplyFootPlacement(AvatarIKGoal.LeftFoot, HumanBodyBones.LeftFoot, currentIkWeight);
+            ApplyFootPlacement(AvatarIKGoal.RightFoot, HumanBodyBones.RightFoot, currentIkWeight);
         }
 
         private void ApplyFootPlacement(AvatarIKGoal goal, HumanBodyBones bone, float weight)
@@ -136,7 +148,7 @@ namespace TheShade.Player
                 footGroundMask,
                 QueryTriggerInteraction.Ignore);
 
-            Transform characterRoot = transform.root;
+            Transform ignoredRoot = characterRoot != null ? characterRoot : transform;
             RaycastHit hit = default;
             bool hasGroundHit = false;
             float closestDistance = float.PositiveInfinity;
@@ -148,7 +160,7 @@ namespace TheShade.Player
                     continue;
 
                 Transform candidateTransform = candidate.transform;
-                if (candidateTransform == characterRoot || candidateTransform.IsChildOf(characterRoot))
+                if (candidateTransform == ignoredRoot || candidateTransform.IsChildOf(ignoredRoot))
                     continue;
 
                 if (footRayHits[i].distance >= closestDistance)
