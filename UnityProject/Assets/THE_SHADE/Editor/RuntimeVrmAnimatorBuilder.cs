@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
@@ -56,17 +58,23 @@ namespace TheShade.EditorTools
             if (walkThreshold >= runThreshold)
                 EditorGUILayout.HelpBox("Thresholds must increase: Walk < Run < Sprint.", MessageType.Error);
 
-            bool ready = idle != null && walk != null && run != null && sprint != null
+            if (GUILayout.Button("Auto-detect imported Humanoid locomotion clips", GUILayout.Height(30f)))
+                AutoDetectClips();
+
+            bool ready = idle != null && walk != null && run != null
                 && jumpStart != null && fallLoop != null && landing != null
                 && walkThreshold < runThreshold
                 && ValidateClip(idle, false) == null
                 && ValidateClip(walk, false) == null
                 && ValidateClip(run, false) == null
-                && ValidateClip(sprint, false) == null
+                && (sprint == null || ValidateClip(sprint, true) == null)
                 && ValidateClip(jumpStart, false) == null
                 && ValidateClip(fallLoop, false) == null
                 && ValidateClip(landing, false) == null
                 && (interaction == null || ValidateClip(interaction, true) == null);
+
+            if (sprint == null && run != null)
+                EditorGUILayout.HelpBox("No separate Sprint clip assigned. The Run clip will be time-scaled for the sprint state.", MessageType.Info);
 
             EditorGUILayout.Space(10f);
             EditorGUI.BeginDisabledGroup(!ready);
@@ -83,6 +91,9 @@ namespace TheShade.EditorTools
         private void GenerateAndAssign()
         {
             string validation = ValidateAllClips();
+            if (sprint == null)
+                sprint = run;
+
             if (!string.IsNullOrEmpty(validation) || walkThreshold >= runThreshold)
             {
                 EditorUtility.DisplayDialog(
@@ -143,16 +154,103 @@ namespace TheShade.EditorTools
             }
         }
 
+        private void AutoDetectClips()
+        {
+            List<AnimationClip> candidates = new List<AnimationClip>();
+            string[] guids = AssetDatabase.FindAssets("t:AnimationClip", new[] { "Assets" });
+
+            for (int i = 0; i < guids.Length; i++)
+            {
+                string assetPath = AssetDatabase.GUIDToAssetPath(guids[i]);
+                ModelImporter importer = AssetImporter.GetAtPath(assetPath) as ModelImporter;
+                if (importer != null && importer.animationType != ModelImporterAnimationType.Human)
+                    continue;
+
+                UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath(assetPath);
+                for (int assetIndex = 0; assetIndex < assets.Length; assetIndex++)
+                {
+                    AnimationClip clip = assets[assetIndex] as AnimationClip;
+                    if (clip == null || clip.legacy || clip.length <= 0.01f || candidates.Contains(clip))
+                        continue;
+
+                    string clipName = clip.name.ToLowerInvariant();
+                    if (ContainsAny(clipName, "attack", "punch", "sword", "weapon", "death", "hit", "slash", "block"))
+                        continue;
+
+                    candidates.Add(clip);
+                }
+            }
+
+            candidates = candidates
+                .OrderBy(clip => AssetDatabase.GetAssetPath(clip), StringComparer.OrdinalIgnoreCase)
+                .ThenBy(clip => clip.name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            idle = FindClip(candidates, name => ContainsAny(name, "idle", "stand", "breath"));
+            walk = FindClip(candidates, name =>
+                ContainsAny(name, "walk_forward", "walk_fwd", "walk")
+                && !ContainsAny(name, "back", "left", "right", "strafe", "crouch"));
+            run = FindClip(candidates, name =>
+                ContainsAny(name, "run_forward", "run_fwd", "run")
+                && !ContainsAny(name, "sprint", "climb", "back", "left", "right", "strafe"));
+            sprint = FindClip(candidates, name =>
+                ContainsAny(name, "sprint_forward", "sprint")
+                && !ContainsAny(name, "back", "left", "right", "strafe"));
+            jumpStart = FindClip(candidates, name =>
+                ContainsAny(name, "jump_start", "jumpstart", "jump_takeoff", "takeoff"));
+            if (jumpStart == null)
+                jumpStart = FindClip(candidates, name =>
+                    ContainsAny(name, "jump")
+                    && !ContainsAny(name, "loop", "air", "fall", "end", "land"));
+
+            fallLoop = FindClip(candidates, name =>
+                ContainsAny(name, "fall", "jump_loop", "jump_air", "in_air", "airborne"));
+            landing = FindClip(candidates, name =>
+                ContainsAny(name, "landing", "jump_end", "land"));
+
+            if (interaction == null)
+                interaction = FindClip(candidates, name =>
+                    ContainsAny(name, "interact", "inspect", "look_around", "wave", "gesture"));
+
+            int assigned = new[] { idle, walk, run, jumpStart, fallLoop, landing }.Count(clip => clip != null);
+            string sprintNote = sprint != null ? "Sprint found." : "Sprint will reuse Run at a faster playback rate.";
+            EditorUtility.DisplayDialog(
+                "THE SHADE — Animation Scan",
+                assigned + " of 6 required movement groups were detected. " + sprintNote
+                + "\n\nReview every selected clip before generating the controller. The scan ignores combat/weapon clips and excludes non-Humanoid FBX sources.",
+                "OK");
+        }
+
+        private static AnimationClip FindClip(List<AnimationClip> clips, Func<string, bool> predicate)
+        {
+            return clips.FirstOrDefault(clip => predicate(clip.name.ToLowerInvariant()));
+        }
+
+        private static bool ContainsAny(string value, params string[] tokens)
+        {
+            for (int i = 0; i < tokens.Length; i++)
+                if (value.Contains(tokens[i]))
+                    return true;
+            return false;
+        }
+
         private string ValidateAllClips()
         {
-            AnimationClip[] required = { idle, walk, run, sprint, jumpStart, fallLoop, landing };
-            string[] labels = { "Idle", "Walk", "Run", "Sprint", "Jump Start", "Fall Loop", "Landing" };
+            AnimationClip[] required = { idle, walk, run, jumpStart, fallLoop, landing };
+            string[] labels = { "Idle", "Walk", "Run", "Jump Start", "Fall Loop", "Landing" };
 
             for (int i = 0; i < required.Length; i++)
             {
                 string error = ValidateClip(required[i], false);
                 if (error != null)
                     return labels[i] + ": " + error;
+            }
+
+            if (sprint != null)
+            {
+                string error = ValidateClip(sprint, true);
+                if (error != null)
+                    return "Sprint: " + error;
             }
 
             if (interaction != null)
@@ -220,7 +318,14 @@ namespace TheShade.EditorTools
             locomotion.AddChild(idle, 0f);
             locomotion.AddChild(walk, walkThreshold);
             locomotion.AddChild(run, runThreshold);
-            locomotion.AddChild(sprint, 1f);
+            locomotion.AddChild(sprint != null ? sprint : run, 1f);
+
+            if (sprint == null)
+            {
+                ChildMotion[] children = locomotion.children;
+                children[3].timeScale = 1.22f;
+                locomotion.children = children;
+            }
 
             AnimatorState locomotionState = machine.AddState("Locomotion");
             locomotionState.motion = locomotion;
