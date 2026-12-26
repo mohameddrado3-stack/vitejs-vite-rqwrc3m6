@@ -62,15 +62,29 @@ namespace TheShade.Player
             isLoading = true;
             string relativePath = streamingAssetsRelativePath.Replace('\\', '/').TrimStart('/');
             string fullPath = Path.Combine(Application.streamingAssetsPath, relativePath).Replace('\\', '/');
+            string requestUri;
 
-            using (UnityWebRequest request = UnityWebRequest.Get(fullPath))
+            try
+            {
+                requestUri = fullPath.Contains("://") || fullPath.StartsWith("jar:", StringComparison.OrdinalIgnoreCase)
+                    ? fullPath
+                    : new Uri(fullPath).AbsoluteUri;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError("THE SHADE: invalid StreamingAssets path. " + exception.Message, this);
+                isLoading = false;
+                yield break;
+            }
+
+            using (UnityWebRequest request = UnityWebRequest.Get(requestUri))
             {
                 yield return request.SendWebRequest();
 
                 if (request.result != UnityWebRequest.Result.Success)
                 {
                     Debug.LogError(
-                        "THE SHADE: could not load the hero VRM at '" + fullPath + "'. " + request.error
+                        "THE SHADE: could not load the hero VRM at '" + requestUri + "'. " + request.error
                         + " Place the licensed .vrm file under Assets/StreamingAssets/" + relativePath + ".",
                         this);
                     isLoading = false;
