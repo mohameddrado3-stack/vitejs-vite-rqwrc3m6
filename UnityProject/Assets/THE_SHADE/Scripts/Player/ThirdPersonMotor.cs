@@ -42,6 +42,20 @@ namespace TheShade.Player
         public bool IsGrounded => characterController != null && characterController.isGrounded;
         public float CurrentSpeed => horizontalVelocity.magnitude;
 
+        private void OnValidate()
+        {
+            walkSpeed = Mathf.Max(0.1f, walkSpeed);
+            runSpeed = Mathf.Max(walkSpeed + 0.1f, runSpeed);
+            sprintSpeed = Mathf.Max(runSpeed + 0.1f, sprintSpeed);
+            acceleration = Mathf.Max(0.1f, acceleration);
+            deceleration = Mathf.Max(0.1f, deceleration);
+            turnRate = Mathf.Max(90f, turnRate);
+            characterHeight = Mathf.Max(1f, characterHeight);
+            characterRadius = Mathf.Clamp(characterRadius, 0.1f, characterHeight * 0.45f);
+            gravity = Mathf.Min(-1f, gravity);
+            jumpHeight = Mathf.Max(0f, jumpHeight);
+        }
+
         private void Awake()
         {
             characterController = GetComponent<CharacterController>();
