@@ -39,6 +39,7 @@ namespace TheShade.Runtime
         private Transform exitCore;
         private RegionExitTrigger exitTrigger;
         private AudioSource gameplaySfx;
+        private readonly List<VrmNpcRuntimeLoader> storyNpcLoaders = new List<VrmNpcRuntimeLoader>();
         private bool regionCompleted;
         private bool gateOpening;
         private bool built;
@@ -701,6 +702,9 @@ namespace TheShade.Runtime
                 "The First Seal guards the route to the Ashen Citadel. Restore it, then cross the raised gate.",
                 new Vector3(-11.4f, 0f, 7.4f),
                 135f);
+
+            if (storyNpcLoaders.Count > 0)
+                StartCoroutine(LoadStoryNpcAssetsSequentially());
         }
 
         private void CreateStoryNpc(
@@ -726,6 +730,7 @@ namespace TheShade.Runtime
             VrmNpcRuntimeLoader loader = npc.AddComponent<VrmNpcRuntimeLoader>();
             // The NPC root already owns its initial yaw and look-at behavior; avoid applying yaw twice to the VRM child.
             loader.Configure(streamingAssetsPath, 1.8f, 0f);
+            storyNpcLoaders.Add(loader);
 
             StoryNpcInteraction interaction = npc.AddComponent<StoryNpcInteraction>();
             interaction.ConfigureDialogue(characterName, dialogue);
@@ -737,6 +742,28 @@ namespace TheShade.Runtime
                 interaction.enabled = true;
                 interaction.Configure(playerMotor, hud);
             };
+        }
+
+        private System.Collections.IEnumerator LoadStoryNpcAssetsSequentially()
+        {
+            // Let the hero loader start first, then avoid overlapping large VRM conversions on Android.
+            yield return null;
+            while (heroLoader != null && heroLoader.IsLoading)
+                yield return null;
+
+            for (int i = 0; i < storyNpcLoaders.Count; i++)
+            {
+                VrmNpcRuntimeLoader loader = storyNpcLoaders[i];
+                if (loader == null || loader.IsLoaded)
+                    continue;
+
+                loader.LoadNpcNow();
+                while (loader != null && loader.IsLoading)
+                    yield return null;
+
+                // Give Unity one frame to release transient import data before the next model starts.
+                yield return null;
+            }
         }
 
         private void BuildInputAndHud()
