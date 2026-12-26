@@ -125,6 +125,44 @@ namespace TheShade.Runtime
             RenderSettings.fogDensity = 0.0065f;
             QualitySettings.shadowDistance = 55f;
             QualitySettings.shadowResolution = ShadowResolution.High;
+            ConfigurePostProcessing();
+        }
+
+        private void ConfigurePostProcessing()
+        {
+            GameObject volumeObject = new GameObject("THE_SHADE_Global_Post_Processing");
+            volumeObject.transform.SetParent(worldRoot, false);
+
+            Volume volume = volumeObject.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 10f;
+            volume.weight = 1f;
+
+            VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            profile.name = "THE_SHADE_Drowned_Observatory_Profile";
+
+            Bloom bloom = profile.Add<Bloom>(true);
+            bloom.threshold.value = 1.25f;
+            bloom.intensity.value = 0.26f;
+            bloom.scatter.value = 0.58f;
+            bloom.tint.value = new Color(0.72f, 0.86f, 1f, 1f);
+
+            Vignette vignette = profile.Add<Vignette>(true);
+            vignette.color.value = new Color(0.018f, 0.025f, 0.038f, 1f);
+            vignette.intensity.value = 0.16f;
+            vignette.smoothness.value = 0.68f;
+            vignette.rounded.value = false;
+
+            ColorAdjustments color = profile.Add<ColorAdjustments>(true);
+            color.postExposure.value = -0.12f;
+            color.contrast.value = 12f;
+            color.saturation.value = -8f;
+            color.colorFilter.value = new Color(0.88f, 0.92f, 1f, 1f);
+
+            Tonemapping tone = profile.Add<Tonemapping>(true);
+            tone.mode.value = TonemappingMode.ACES;
+
+            volume.profile = profile;
         }
 
         private void BuildEnvironment()
@@ -353,6 +391,11 @@ namespace TheShade.Runtime
             camera.backgroundColor = new Color(0.08f, 0.11f, 0.14f);
             camera.clearFlags = CameraClearFlags.SolidColor;
             cameraObject.AddComponent<AudioListener>();
+
+            UniversalAdditionalCameraData cameraData = cameraObject.AddComponent<UniversalAdditionalCameraData>();
+            cameraData.renderPostProcessing = true;
+            cameraData.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            cameraData.renderShadows = true;
 
             OrbitCameraRig cameraRig = cameraObject.AddComponent<OrbitCameraRig>();
             cameraRig.Configure(playerRoot.transform, camera);
