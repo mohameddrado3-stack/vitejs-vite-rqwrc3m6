@@ -47,6 +47,13 @@ namespace TheShade.Player
             selectedCharacter = character;
         }
 
+        public void SetAnimatorController(RuntimeAnimatorController controller)
+        {
+            if (isLoading || hasLoaded)
+                return;
+            animatorController = controller;
+        }
+
         public void SetAllowMissingAssetFallback(bool allowFallback)
         {
             allowMissingAssetFallback = allowFallback;
