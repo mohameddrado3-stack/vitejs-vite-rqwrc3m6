@@ -216,7 +216,11 @@ for (const relative of requiredFiles) {
         'MobileInputState.PressInteract()',
         'MobileInputState.SetSprintHeld(true)',
         'ApplyPinch()',
-        'private void OnGUI()'
+        'BuildVisualHierarchy()',
+        'CreateTouchButton(',
+        'UpdateJoystickVisual()',
+        'CanvasScaler',
+        'Screen.safeArea'
       ];
       for (const token of required)
         if (!source.includes(token)) errors.push(relative + ': missing multitouch HUD token ' + token);
