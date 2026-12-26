@@ -5,6 +5,11 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using TheShade.Runtime;
 
 namespace TheShade.EditorTools
@@ -24,7 +29,11 @@ namespace TheShade.EditorTools
         {
             EnsurePlayableSceneExists();
             if (File.Exists(ScenePath))
-                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            {
+                Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+                EnsureSceneSupportObjects(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
 
             EditorUtility.DisplayDialog(
                 "THE SHADE — Playable Region",
@@ -84,6 +93,8 @@ namespace TheShade.EditorTools
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
                 return;
 
+            EnsureUrpConfigured();
+
             if (!File.Exists(ScenePath))
             {
                 string directory = Path.GetDirectoryName(ScenePath);
@@ -93,6 +104,7 @@ namespace TheShade.EditorTools
                 Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 GameObject bootstrap = new GameObject("THE_SHADE_RuntimeBootstrap");
                 bootstrap.AddComponent<DrownedObservatoryRuntimeBuilder>();
+                EnsureSceneSupportObjects(scene);
                 EditorSceneManager.SaveScene(scene, ScenePath);
             }
 
@@ -104,6 +116,91 @@ namespace TheShade.EditorTools
                 buildScenes[existingIndex] = new EditorBuildSettingsScene(ScenePath, true);
 
             EditorBuildSettings.scenes = buildScenes.ToArray();
+        }
+
+
+        private static void EnsureUrpConfigured()
+        {
+            string[] existingGuids = AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset");
+            UniversalRenderPipelineAsset pipeline = null;
+
+            for (int i = 0; i < existingGuids.Length && pipeline == null; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(existingGuids[i]);
+                pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+            }
+
+            if (pipeline == null)
+            {
+                const string settingsFolder = "Assets/Settings";
+                if (!AssetDatabase.IsValidFolder(settingsFolder))
+                    AssetDatabase.CreateFolder("Assets", "Settings");
+
+                Selection.activeObject = AssetDatabase.LoadAssetAtPath<DefaultAsset>(settingsFolder);
+                EditorApplication.ExecuteMenuItem("Assets/Create/Rendering/URP Asset (with Universal Renderer)");
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+
+                string[] createdGuids = AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset");
+                for (int i = 0; i < createdGuids.Length && pipeline == null; i++)
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(createdGuids[i]);
+                    pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+                }
+
+                if (pipeline == null)
+                {
+                    Debug.LogError("THE SHADE could not create a URP Asset automatically. Run Assets > Create > Rendering > URP Asset (with Universal Renderer), then assign it in Project Settings > Graphics.");
+                    return;
+                }
+
+                pipeline.name = "THE_SHADE_URP_Android";
+                pipeline.renderScale = 0.9f;
+                pipeline.shadowDistance = 38f;
+                pipeline.msaaSampleCount = 2;
+                EditorUtility.SetDirty(pipeline);
+            }
+
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            AssetDatabase.SaveAssets();
+            Debug.Log("THE SHADE URP configured: " + pipeline.name);
+        }
+
+        private static void EnsureSceneSupportObjects(Scene scene)
+        {
+            if (!scene.IsValid() || !scene.isLoaded)
+                return;
+
+            bool hasEventSystem = false;
+            bool hasCanvas = false;
+            GameObject[] roots = scene.GetRootGameObjects();
+
+            for (int i = 0; i < roots.Length; i++)
+            {
+                hasEventSystem |= roots[i].GetComponentInChildren<EventSystem>(true) != null;
+                hasCanvas |= roots[i].GetComponentInChildren<Canvas>(true) != null;
+            }
+
+            if (!hasEventSystem)
+            {
+                GameObject eventSystem = new GameObject("EventSystem");
+                eventSystem.AddComponent<EventSystem>();
+                InputSystemUIInputModule module = eventSystem.AddComponent<InputSystemUIInputModule>();
+                module.AssignDefaultActions();
+                Undo.RegisterCreatedObjectUndo(eventSystem, "Create THE SHADE EventSystem");
+            }
+
+            if (!hasCanvas)
+            {
+                GameObject canvasObject = new GameObject("THE_SHADE_UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+                Canvas canvas = canvasObject.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.matchWidthOrHeight = 0.5f;
+                Undo.RegisterCreatedObjectUndo(canvasObject, "Create THE SHADE UI Canvas");
+            }
         }
 
         private static List<GameObject> FindAltarRuinsObjects()
