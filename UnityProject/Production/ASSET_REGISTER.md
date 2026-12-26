@@ -8,7 +8,7 @@
 | Altered #3170 anime character | Broadside; Vector Meldrew | VRM 0.x in GLB 2.0; 9,793 triangles; 54 Humanoid bones; 17 facial expressions; 3 materials; 4 embedded images; no animation clips | CC0 1.0, stated in supplied archive README and embedded VRM metadata | Alternate playable/NPC character candidate | User supplied 2026-12-26; ZIP CRC and GLB/VRM structural checks passed; drop-in package staged; binary not committed to Git branch; Unity import and animation tests pending |
 | Xzander #6973 anime character | Broadside; Vector Meldrew | VRM 0.x in GLB 2.0; 10,001 triangles; 54 Humanoid bones; 17 facial expressions; 3 materials; 4 embedded images; no animation clips | CC0 1.0, stated in supplied archive README and embedded VRM metadata | Alternate playable/NPC character candidate | User supplied 2026-12-26; ZIP CRC and GLB/VRM structural checks passed; drop-in package staged; binary not committed to Git branch; Unity import and animation tests pending |
 | Humanoid movement clips | Adobe Mixamo | FBX animation clips | Adobe FAQ states royalty-free use in video games | In-place locomotion, jump, fall, landing, interaction | Not yet downloaded/imported |
-| First-region environment | Proposed free Unity Asset Store / CC0 packs; see FREE_ENVIRONMENT_SHORTLIST.md | Modular 3D environment assets | Depends on selected pack | The Drowned Observatory | Research only; no pack selected, downloaded, or imported yet |
+| First-region environment | Proposed free Unity Asset Store packs; see FREE_ENVIRONMENT_SHORTLIST.md | Modular 3D environment assets | Depends on selected pack | The Drowned Observatory | Research only; no pack selected, downloaded, or imported yet |
 
 ## Source records
 
@@ -27,12 +27,13 @@ All supplied Broadside characters use VRM 0.x. THE SHADE uses URP; route these m
 
 Runtime paths in the prepared drop-in package:
 
+- `Assets/StreamingAssets/Characters/Surya.vrm`
 - `Assets/StreamingAssets/Characters/Alloy.vrm`
 - `Assets/StreamingAssets/Characters/Digital.vrm`
 - `Assets/StreamingAssets/Characters/Altered.vrm`
 - `Assets/StreamingAssets/Characters/Xzander.vrm`
 
-The current `VrmHeroRuntimeLoader` has a configurable `streamingAssetsRelativePath` field and loads one configured VRM at a time. Select one of the paths above in the Inspector. The existing default remains `Characters/Surya.vrm` until the primary hero choice is finalized.
+The current `VrmHeroRuntimeLoader` exposes an Inspector enum named `Selected Character` with one option per character: Surya, Alloy, Digital, Altered, and Xzander. It resolves the StreamingAssets path internally and loads one configured VRM per player rig. Surya remains the default until the primary hero choice is finalized.
 
 All four new files contain 54 mapped Humanoid bones, the required core humanoid bones, and skinned mesh primitives with joint/weight attributes. Each has 17 facial expression presets. None embeds animation clips. The Animator Controller must use separately sourced and retargeted Humanoid clips.
 
