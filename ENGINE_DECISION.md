@@ -1,90 +1,97 @@
 # THE SHADE — Engine & Production Decision
 
 **Decision date:** 2026-12-25  
-**Target:** Android-first, third-person dark-fantasy action-adventure with the original light/shadow puzzle identity.  
-**Reference:** MU: Dark Awakening for visual presentation, camera feel, environment density, character presentation, and production ambition. This is inspiration for quality and genre presentation, not a copy of its assets, names, maps, characters, or proprietary design.
+**Target:** Android-first third-person dark-fantasy puzzle adventure.  
+**Reference:** MU: Dark Awakening for camera feel, environment density, character presentation and visual ambition. This is a quality reference, not a source of copied assets, maps, characters or proprietary content.
 
 ## 1. Repository audit
 
-The current Babylon.js code is a technical 3D proof of concept, not a MU-level game foundation:
+The original Babylon.js project is a technical proof of concept, not a production-quality foundation:
 
-- `CharacterController.js` constructs the player from primitive cylinders, spheres, and boxes. There is no imported production character, skeletal rig, skin weights, or authored animation set.
-- `WorldBuilder.js` generates the environment from primitive geometry at runtime. There are no authored modular environment kits, detailed meshes, sculpted terrain, PBR texture sets, decals, or art-directed scene composition.
-- `ShadowPuzzle.js` uses a fixed 2D ground-plane projection with a fixed reach. The visual directional-light shadow map is a separate rendering system, so the visible shadow is not yet the authoritative puzzle simulation.
-- The levels are small fixed arenas, not a streamed or traversable world.
-- The current CI proves that JavaScript tests and the web/Android package compile. It does not prove visual fidelity, frame rate, thermal stability, touch feel, or device compatibility on a real phone.
-
-This is why adding more procedural primitives or increasing a JavaScript engine version would not solve the quality gap.
+- The player is assembled from primitive shapes, without a production rig or authored animation set.
+- The world is assembled from procedural primitive geometry, without modular authored environment kits, detailed meshes, sculpted terrain or complete PBR material sets.
+- The original puzzle logic uses a simplified fixed-plane projection, separate from the actual rendered shadow map.
+- Levels are small fixed arenas rather than a designed, traversable region.
+- Web build success does not prove visual fidelity, Android frame rate, thermal stability, touch quality or physical-device compatibility.
 
 ## 2. Engine decision
 
-### Selected: Unity 6.7 LTS (6000.7), URP
+### Selected: Unity 6.7 LTS (6000.7) + URP 17.7.0
 
-Reasons:
-- Unity 6.7 is the current LTS line on the decision date. Unity recommends LTS for production and live-service projects, and its 6.7 release has a two-year LTS support commitment.
-- Universal Render Pipeline supports Android and is designed to scale rendering features to different device capabilities.
-- Unity has a mature Android build pipeline, scene editor, animation/Animator workflow, physics, asset import workflow, profiling tools, and a large mobile-game asset ecosystem.
-- URP offers the more practical balance between authored 3D quality, Android reach, performance tiers, iteration speed, and the available implementation workflow for this project.
+Unity is the production target for the Android-first authored 3D workflow. URP provides the mobile-focused rendering path. Current project dependencies are declared in UnityProject/Packages/manifest.json.
 
-The project must not rely on one fixed graphics setting for all Android hardware. It needs defined Low / Medium / High profiles and on-device profiling.
+The project uses:
+- Unity 6.7 LTS / Editor 6000.7.0f1.
+- URP 17.7.0.
+- Input System 1.20.2.
+- uGUI 2.7.0.
+- C# for gameplay and runtime systems.
+- Blender and a PBR workflow for authored 3D content.
+
+The target has Low / Balanced / High graphics profiles. A single quality level is not appropriate for the broad Android device range.
 
 ### Why not Unreal as the default
 
-Unreal is capable of high-end 3D graphics and remains a valid alternative for high-spec targets. However, Epic documents separate mobile rendering paths, unsupported desktop post-processing features, and performance tiers whose cost varies by device. For this Android-first target and the need to scale across a broad device range, Unity URP is the more practical production choice. Reconsider Unreal only if the target becomes a narrow, high-end device segment and the required editor/build environment is available.
+Unreal remains capable of high-end visuals, but its mobile rendering path and hardware tiers need to be treated separately from its desktop/high-end presentation. For this Android-first project and required broad device scaling, Unity URP is the practical default. Reconsider only if the target becomes a narrow high-end segment and a full Unreal Editor/build workflow is available.
 
-### Why not Godot as the default
+### Why not Godot or Babylon.js
 
-Godot is a valid open-source 3D engine with mobile and compatibility renderers. It could build the game, but the project would require more custom work for the desired high-end mobile art/animation workflow and third-party production pipeline. It is not the best fit for the specific target when Unity's mobile ecosystem and asset pipeline are available.
-
-### Why not keep Babylon.js
-
-Babylon.js is a capable browser-based 3D engine, but this project needs an editor-led asset pipeline, real character rigs and animation authoring, scene composition, platform profiling, and native Android production workflows. The current web/Capacitor approach is not the right final production foundation.
+Godot can build 3D mobile games but would require more custom pipeline work for the selected character, animation and asset-import workflow. Babylon.js remains a legacy browser prototype, not the final authored 3D production base.
 
 ## 3. Language and content pipeline
 
-| Area | Selected technology | Role |
+| Area | Technology | Responsibility |
 |---|---|---|
-| Main gameplay and systems | C# | Character control, world logic, quests, puzzle state, UI orchestration, save data |
-| Rendering customization | URP + Shader Graph; HLSL only when needed | Materials, lighting effects, shadow/puzzle visualization, selected VFX |
-| Android-specific integration | Kotlin/Java only when required | OS-level integrations, notifications, billing or platform APIs; not the main game logic |
-| 3D modeling and rigging | Blender | Characters, environment meshes, UVs, rigs, animations, export |
-| Texture authoring | PBR workflow | Base color, normal, roughness/smoothness, AO and masks |
-| Optional online services | Decide separately after the offline vertical slice | Accounts, persistence, matchmaking or authoritative multiplayer services |
+| Main gameplay | C# | Movement, camera, world, puzzle, UI orchestration, save system |
+| Rendering | URP + Shader Graph; HLSL only when justified | Materials, lighting effects, shadow visualization and selected VFX |
+| Android integration | Kotlin/Java only when required | OS-level integrations, not core gameplay |
+| Modeling and rigging | Blender | Character, props, environment meshes, UVs, rigs and animation |
+| Texture authoring | PBR workflow | Base colour, normal, metallic/smoothness, AO and packed masks |
+| Online services | Deferred | Decide only after the offline vertical slice is validated |
 
-C++ is not selected for the first implementation. It should only be introduced if profiling proves a native plugin or engine-level extension is necessary.
+C++ is not part of the first implementation. It should be considered only if profiling proves a native plug-in or engine-level extension is necessary.
 
-## 4. Target visual and gameplay pipeline
+## 4. Runtime foundation currently added
 
-The production scene must be assembled from authored assets, not primitive stand-ins:
+- Third-person motor with acceleration, braking, turn smoothing, walk/run/sprint, buffered jump and coyote-time jump.
+- Mobile joystick with a radial dead zone, screen-normalized camera drag, pinch zoom, sprint/jump/interact actions and safe-area fitting.
+- Orbit camera with collision checks, smoothed LateUpdate follow and adjustable distance.
+- Geometric shadow receiver with activation/release thresholds and time stability.
+- Additive world-region streaming by full scene path with bounded concurrent operations.
+- Low / Balanced / High URP profiles and a conservative device recommendation baseline.
+- Local save service with a temporary file and backup recovery.
+- Surface-aware footsteps intended to be triggered by animation events.
+- Editor Android setup, Android build guard, asset-import audit and scene/player validation tools.
 
-1. **Player character:** detailed humanoid model, proper rig, weighted skin, authored idle/walk/run/turn/jump/land/interact animation clips, Animator Controller, layered animation where needed.
-2. **Camera:** third-person follow camera with damping, collision avoidance, adjustable distance, touch orbit and pinch zoom.
-3. **World:** modular environment kit, terrain/ground treatment, landmark silhouettes, architecture, props, decals, fog, art-directed lighting, and authored set dressing.
-4. **Materials:** physically based materials with consistent roughness/normal detail, controlled reflection response, and baked lighting for static environment elements where appropriate.
-5. **Lighting and shadow puzzle:** define one authoritative light/shadow model so the visible shadow and puzzle result cannot disagree. The mechanic must be tested against real 3D geometry and occluders.
-6. **VFX and audio:** authored particles, light shafts/glows, contextual ambient loops, footsteps and interaction feedback, all budgeted for mobile.
-7. **Android controls:** virtual joystick, action buttons, camera drag/pinch, safe-area layout, haptics where supported, and input remapping.
-8. **Performance:** LOD groups, occlusion culling, GPU instancing, texture compression, controlled shadow distance/resolution, reduced render scale on weak devices, and memory profiling.
+## 5. Production content requirements
 
-## 5. Delivery gates
+1. Original detailed humanoid character with proper rig, skin weights and authored idle/walk/run/sprint/turn/jump/land/interact clips.
+2. Third-person camera with collision avoidance, damping, adjustable distance, touch orbit and pinch zoom.
+3. One cohesive first region built from authored modular architecture, terrain, landmarks, set dressing, decals, fog and controlled lighting.
+4. PBR materials with consistent texture density and mobile-appropriate compression.
+5. One authoritative light/shadow model so puzzle sensing and visible shadows agree geometrically.
+6. Original particles, ambient audio, footsteps and contextual feedback.
+7. Android touch controls that respect safe areas.
+8. LODs, culling, instancing, compressed textures, controlled shadow range, render scaling and device profiling.
 
-Do not publish a new APK until every relevant gate passes:
+## 6. Delivery gates
 
+Do not call the game finished or publish a new APK until:
 - Unity Editor opens the project without import or compile errors.
-- The first authored environment and rigged player are imported and visibly verified in the Editor.
-- Character movement, camera, animation transitions, collision, and the real shadow puzzle work in Play Mode.
-- Android development build installs and starts on a physical target device.
-- Frame pacing, thermal behavior, memory, GPU time, and touch controls are checked on the weakest agreed target device.
-- The APK's commit SHA and build logs are recorded with the release.
+- The authored character and first environment are imported and visually verified.
+- Movement, animation transitions, camera collision, physics and the shadow puzzle work in Play Mode.
+- An Android Release build installs and starts on a physical target device.
+- Frame pacing, thermal behaviour, memory, GPU time and touch controls are checked on the weakest agreed target phone.
+- APK size, commit SHA and Unity Build Report are recorded with the release.
 
-A successful source-code build alone is not visual QA.
+## 7. Current status
 
-## 6. Honest current status
+- Engine decision: complete — Unity 6.7 LTS + URP + C#.
+- Unity foundation: started and expanded in UnityProject/.
+- Runtime systems and production/editor tools: source added, not compiled in Unity Editor here.
+- Production art assets: not yet imported.
+- Authored playable scenes and Animator Controller: not yet created.
+- Unity Editor compile verification: not yet performed in this runtime.
+- Android Unity APK: not yet built or device-tested.
 
-- Engine decision: **complete** — Unity 6.7 LTS + URP + C#.
-- Babylon.js proof of concept: retained for reference, not the final foundation.
-- Unity project migration: **not yet completed**.
-- Imported production character/environment assets: **not yet present**.
-- Unity Android APK: **not yet built or device-tested**.
-
-No claim of a finished MU-level game is made at this stage.
+The Babylon.js prototype remains in src/ only as a reference. No claim is made that the current project already matches MU: Dark Awakening.

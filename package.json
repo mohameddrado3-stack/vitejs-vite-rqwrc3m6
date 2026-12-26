@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "check": "npm run test && npm run build",
+    "check:unity-source": "node scripts/validate-unity-source.mjs",
+    "check": "npm run test && npm run check:unity-source && npm run build",
     "cap:add:android": "cap add android",
     "cap:sync:android": "npm run build && cap sync android",
     "android:debug": "npm run build && cap sync android && cd android && ./gradlew assembleDebug"
