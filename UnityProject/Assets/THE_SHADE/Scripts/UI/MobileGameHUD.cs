@@ -38,6 +38,12 @@ namespace TheShade.Runtime
         private Text statusText;
         private Text objectiveText;
         private Text desktopHints;
+        private Text shadowProgressLabel;
+        private Text shadowProgressValue;
+        private Image shadowProgressTrack;
+        private Image shadowProgressFill;
+        private float lastShadowProgress = -1f;
+        private bool lastShadowActive;
         private Image joystickBase;
         private Image joystickHandle;
         private TouchButtonVisual jumpVisual;
@@ -69,6 +75,32 @@ namespace TheShade.Runtime
             if (statusText != null)
                 statusText.text = statusMessage;
             statusPulse = 0.32f;
+        }
+
+        public void SetShadowProgress(float coverage, float requiredCoverage, bool active)
+        {
+            float normalized = requiredCoverage > 0.001f
+                ? Mathf.Clamp01(coverage / requiredCoverage)
+                : 0f;
+
+            if (Mathf.Abs(normalized - lastShadowProgress) < 0.008f && active == lastShadowActive)
+                return;
+
+            lastShadowProgress = normalized;
+            lastShadowActive = active;
+
+            if (shadowProgressFill != null)
+            {
+                shadowProgressFill.fillAmount = normalized;
+                shadowProgressFill.color = active
+                    ? new Color(1f, 0.68f, 0.25f, 1f)
+                    : Color.Lerp(new Color(0.10f, 0.35f, 0.43f, 1f), new Color(0.18f, 0.78f, 0.88f, 1f), normalized);
+            }
+
+            if (shadowProgressLabel != null)
+                shadowProgressLabel.text = active ? "FIRST SEAL CHARGED" : "SHADOW ALIGNMENT";
+            if (shadowProgressValue != null)
+                shadowProgressValue.text = Mathf.RoundToInt(normalized * 100f) + "%";
         }
 
         private void Awake()
@@ -167,7 +199,7 @@ namespace TheShade.Runtime
             panelRect.anchorMin = new Vector2(0.5f, 1f);
             panelRect.anchorMax = new Vector2(0.5f, 1f);
             panelRect.pivot = new Vector2(0.5f, 1f);
-            panelRect.sizeDelta = new Vector2(850f, 112f);
+            panelRect.sizeDelta = new Vector2(850f, 142f);
             panelRect.anchoredPosition = new Vector2(0f, -16f);
 
             Outline panelOutline = headerPanel.gameObject.AddComponent<Outline>();
@@ -194,7 +226,7 @@ namespace TheShade.Runtime
             objectiveRect.anchorMax = new Vector2(1f, 1f);
             objectiveRect.pivot = new Vector2(0.5f, 1f);
             objectiveRect.offsetMin = new Vector2(20f, -68f);
-            objectiveRect.offsetMax = new Vector2(-20f, -42f);
+            objectiveRect.offsetMax = new Vector2(-20f, -43f);
             objectiveText.text = "MISSION 01     •     RESTORE THE FIRST SUN-SEAL";
             objectiveText.color = new Color(0.53f, 0.73f, 0.73f, 1f);
 
@@ -203,13 +235,54 @@ namespace TheShade.Runtime
             statusRect.anchorMin = new Vector2(0f, 1f);
             statusRect.anchorMax = new Vector2(1f, 1f);
             statusRect.pivot = new Vector2(0.5f, 1f);
-            statusRect.offsetMin = new Vector2(18f, -105f);
+            statusRect.offsetMin = new Vector2(18f, -101f);
             statusRect.offsetMax = new Vector2(-18f, -72f);
             statusText.text = statusMessage;
             statusText.color = new Color(0.88f, 0.90f, 0.87f, 1f);
             statusText.resizeTextForBestFit = true;
             statusText.resizeTextMinSize = 12;
             statusText.resizeTextMaxSize = 18;
+
+            shadowProgressLabel = CreateText("Shadow Progress Label", headerPanel.transform, font, 11, FontStyle.Bold, TextAnchor.MiddleLeft);
+            RectTransform progressLabelRect = shadowProgressLabel.rectTransform;
+            progressLabelRect.anchorMin = new Vector2(0f, 0f);
+            progressLabelRect.anchorMax = new Vector2(0f, 0f);
+            progressLabelRect.pivot = new Vector2(0f, 0f);
+            progressLabelRect.sizeDelta = new Vector2(170f, 18f);
+            progressLabelRect.anchoredPosition = new Vector2(18f, 5f);
+            shadowProgressLabel.text = "SHADOW ALIGNMENT";
+            shadowProgressLabel.color = new Color(0.58f, 0.73f, 0.74f, 1f);
+
+            shadowProgressValue = CreateText("Shadow Progress Value", headerPanel.transform, font, 11, FontStyle.Bold, TextAnchor.MiddleRight);
+            RectTransform progressValueRect = shadowProgressValue.rectTransform;
+            progressValueRect.anchorMin = new Vector2(1f, 0f);
+            progressValueRect.anchorMax = new Vector2(1f, 0f);
+            progressValueRect.pivot = new Vector2(1f, 0f);
+            progressValueRect.sizeDelta = new Vector2(70f, 18f);
+            progressValueRect.anchoredPosition = new Vector2(-18f, 5f);
+            shadowProgressValue.text = "0%";
+            shadowProgressValue.color = new Color(0.85f, 0.90f, 0.88f, 1f);
+
+            shadowProgressTrack = CreateImage("Shadow Progress Track", roundedPanelSprite, new Color(0.018f, 0.035f, 0.042f, 0.95f), true);
+            shadowProgressTrack.transform.SetParent(headerPanel.transform, false);
+            RectTransform trackRect = shadowProgressTrack.rectTransform;
+            trackRect.anchorMin = new Vector2(0.5f, 0f);
+            trackRect.anchorMax = new Vector2(0.5f, 0f);
+            trackRect.pivot = new Vector2(0.5f, 0f);
+            trackRect.sizeDelta = new Vector2(430f, 9f);
+            trackRect.anchoredPosition = new Vector2(0f, 10f);
+
+            shadowProgressFill = CreateImage("Shadow Progress Fill", circleSprite, new Color(0.15f, 0.62f, 0.72f, 1f), false);
+            shadowProgressFill.transform.SetParent(shadowProgressTrack.transform, false);
+            shadowProgressFill.type = Image.Type.Filled;
+            shadowProgressFill.fillMethod = Image.FillMethod.Horizontal;
+            shadowProgressFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            shadowProgressFill.fillAmount = 0f;
+            RectTransform fillRect = shadowProgressFill.rectTransform;
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
 
             desktopHints = CreateText("Desktop Controls", canvasRect, font, 15, FontStyle.Bold, TextAnchor.MiddleCenter);
             RectTransform desktopRect = desktopHints.rectTransform;
