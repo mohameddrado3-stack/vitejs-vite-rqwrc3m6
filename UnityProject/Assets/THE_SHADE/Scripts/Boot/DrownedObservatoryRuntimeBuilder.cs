@@ -303,6 +303,8 @@ namespace TheShade.Runtime
 
             PlayerInputRouter input = playerRoot.AddComponent<PlayerInputRouter>();
             playerMotor = playerRoot.AddComponent<ThirdPersonMotor>();
+            FootstepAudio footsteps = playerRoot.AddComponent<FootstepAudio>();
+            playerMotor.ConfigureFootstepAudio(footsteps);
 
             Material cloth = CreateMaterial(new Color(0.10f, 0.13f, 0.16f), 0.05f, 0.32f);
             Material armor = CreateMaterial(new Color(0.31f, 0.34f, 0.35f), 0.48f, 0.50f);
