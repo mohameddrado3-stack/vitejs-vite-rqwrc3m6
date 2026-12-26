@@ -108,6 +108,7 @@ const requiredFiles = [
   'Assets/THE_SHADE/Scripts/Boot/DrownedObservatoryRuntimeBuilder.cs',
   'Assets/THE_SHADE/Scripts/UI/MobileGameHUD.cs',
   'Assets/THE_SHADE/Editor/DrownedObservatorySceneInstaller.cs',
+  'Assets/THE_SHADE/Editor/AltarRuinsTexturePostprocessor.cs',
   'Assets/THE_SHADE/Scripts/Puzzle/ShadowPuzzleReceiver.cs',
   'Assets/THE_SHADE/Editor/SceneQualityValidator.cs',
   'Assets/THE_SHADE/Editor/AndroidBuildGuard.cs',
@@ -167,6 +168,33 @@ for (const relative of requiredFiles) {
       for (const token of required)
         if (!source.includes(token)) errors.push(relative + ': missing playable-region integration token ' + token);
     }
+    if (relative.endsWith('AltarRuinsTexturePostprocessor.cs')
+      && (!source.includes('ASTC_6x6')
+        || !source.includes('ASTC_8x8')
+        || !source.includes('streamingMipmaps = true')
+        || !source.includes('SetPlatformTextureSettings(android)')
+        || !source.includes('maxTextureSize = Mathf.Min(android.maxTextureSize')))
+      errors.push(relative + ': Android texture import policy must preserve desktop sources and apply ASTC/streaming limits only to Android.');
+    if (relative.endsWith('MobileInputState.cs')
+      && (!source.includes('RotateLight(int step)')
+        || !source.includes('ConsumeLightRotation()')))
+      errors.push(relative + ': mobile input state must provide buffered light rotation.');
+    if (relative.endsWith('PlayerInputRouter.cs')
+      && (!source.includes('keyboard.qKey.wasPressedThisFrame')
+        || !source.includes('keyboard.eKey.wasPressedThisFrame')
+        || !source.includes('keyboard.fKey.wasPressedThisFrame')
+        || !source.includes('ConsumeLightRotation()')))
+      errors.push(relative + ': desktop light controls Q/E and F interaction are not wired.');
+    if (relative.endsWith('ThirdPersonMotor.cs')
+      && (!source.includes('event Action<int> LightRotationRequested')
+        || !source.includes('LightRotationRequested?.Invoke(lightRotationStep)')))
+      errors.push(relative + ': player motor must forward light rotation input to the active puzzle.');
+    if (relative.endsWith('DrownedObservatoryRuntimeBuilder.cs')
+      && (!source.includes('playerMotor.LightRotationRequested += RotatePuzzleLight')
+        || !source.includes('lightNeedle.localRotation')
+        || !source.includes('HandlePuzzleSolved()')
+        || !source.includes('OBJECTIVE: Restore the First Seal')))
+      errors.push(relative + ': first-seal light controls, console feedback or mission objective are not connected.');
     if (relative.endsWith('MobileGameHUD.cs')) {
       const required = [
         'EnhancedTouchSupport.Enable()',
