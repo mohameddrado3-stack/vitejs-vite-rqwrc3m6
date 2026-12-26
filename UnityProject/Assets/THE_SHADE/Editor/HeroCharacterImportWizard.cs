@@ -174,7 +174,7 @@ namespace TheShade.EditorTools
                 CharacterAnimatorBridge bridge = animator.GetComponent<CharacterAnimatorBridge>();
                 if (bridge == null)
                     bridge = animator.gameObject.AddComponent<CharacterAnimatorBridge>();
-                bridge.Configure(animator);
+                bridge.Configure(animator, playerRoot.transform);
 
                 FootstepAudio footsteps = playerRoot.AddComponent<FootstepAudio>();
                 footsteps.Configure(animator);
