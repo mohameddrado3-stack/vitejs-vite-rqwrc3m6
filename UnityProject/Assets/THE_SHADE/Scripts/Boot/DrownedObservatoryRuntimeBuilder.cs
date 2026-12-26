@@ -506,6 +506,12 @@ namespace TheShade.Runtime
             npc.transform.position = position;
             npc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
 
+            CapsuleCollider bodyCollider = npc.AddComponent<CapsuleCollider>();
+            bodyCollider.height = 1.8f;
+            bodyCollider.radius = 0.32f;
+            bodyCollider.center = new Vector3(0f, 0.9f, 0f);
+            bodyCollider.direction = 1;
+
             VrmNpcRuntimeLoader loader = npc.AddComponent<VrmNpcRuntimeLoader>();
             // The NPC root already owns its initial yaw and look-at behavior; avoid applying yaw twice to the VRM child.
             loader.Configure(streamingAssetsPath, 1.8f, 0f);
