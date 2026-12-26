@@ -31,7 +31,14 @@ namespace TheShade.EditorTools
             if (File.Exists(ScenePath))
             {
                 Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+                if (Object.FindObjectOfType<DrownedObservatoryRuntimeBuilder>() == null)
+                {
+                    GameObject bootstrap = new GameObject("THE_SHADE_RuntimeBootstrap");
+                    bootstrap.AddComponent<DrownedObservatoryRuntimeBuilder>();
+                    Undo.RegisterCreatedObjectUndo(bootstrap, "Repair THE SHADE Runtime Bootstrap");
+                }
                 EnsureSceneSupportObjects(scene);
+                EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
             }
 
