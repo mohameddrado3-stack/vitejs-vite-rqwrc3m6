@@ -108,6 +108,7 @@ namespace TheShade.Runtime
             Material paleStone = CreateMaterial(new Color(0.57f, 0.54f, 0.46f), 0.10f, 0.43f);
             Material bronze = CreateMaterial(new Color(0.36f, 0.23f, 0.12f), 0.72f, 0.56f);
             Material crystal = CreateMaterial(new Color(0.16f, 0.40f, 0.44f), 0.28f, 0.72f, new Color(0.05f, 0.28f, 0.34f));
+            darkMaterial = darkStone;
 
             CreateBox("Courtyard Foundation", new Vector3(0f, -0.48f, 0f), new Vector3(40f, 0.96f, 44f), ground, true);
             CreateBox("Entry Causeway", new Vector3(0f, -0.10f, -18f), new Vector3(12f, 0.55f, 8f), weatheredStone, true);
@@ -236,7 +237,7 @@ namespace TheShade.Runtime
                 return;
 
             LayerMask casterMask = 1 << ShadowCasterLayer;
-            receiver.Configure(puzzleSun, receiver.GetComponent<BoxCollider>(), casterMask);
+            receiver.Configure(puzzleSun, receiver.GetComponent<BoxCollider>(), casterMask, 9, 0.28f, 0.12f);
 
             GameObject shadowCaster = CreateBox(
                 "Alignment Obelisk — Shadow Caster",
@@ -343,7 +344,8 @@ namespace TheShade.Runtime
             for (int i = 0; i < 7; i++)
             {
                 float x = -2.0f + i * 0.66f;
-                CreateBox("Gate Vertical Bar " + i, new Vector3(x, 2.15f, 16.72f), new Vector3(0.10f, 4.15f, 0.12f), darkMaterial, false);
+                GameObject bar = CreateBox("Gate Vertical Bar " + i, new Vector3(x, 2.15f, 16.72f), new Vector3(0.10f, 4.15f, 0.12f), darkMaterial, false);
+                bar.transform.SetParent(gateBarrier.transform, true);
             }
         }
 
