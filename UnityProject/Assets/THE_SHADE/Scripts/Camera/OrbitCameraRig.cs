@@ -220,6 +220,14 @@ namespace TheShade.CameraSystem
                 || (target != null && candidate.IsChildOf(target));
         }
 
+        public void Configure(Transform targetTransform, Camera camera)
+        {
+            controlledCamera = camera;
+            SetTarget(targetTransform);
+            if (controlledCamera != null)
+                yaw = controlledCamera.transform.eulerAngles.y;
+        }
+
         public void SetTarget(Transform value)
         {
             target = value;
