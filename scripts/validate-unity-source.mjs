@@ -102,6 +102,8 @@ const requiredFiles = [
   'Assets/THE_SHADE/Editor/HeroCharacterImportWizard.cs',
   'Assets/THE_SHADE/Scripts/Player/CharacterAnimatorBridge.cs',
   'Assets/THE_SHADE/Scripts/Player/Vrm10BlinkDriver.cs',
+  'Assets/THE_SHADE/Scripts/Performance/LandscapeOrientationLock.cs',
+  'Assets/THE_SHADE/Scripts/Camera/OrbitCameraRig.cs',
   'Assets/THE_SHADE/Editor/AndroidBuildGuard.cs',
   'Assets/THE_SHADE/Editor/AndroidProjectConfigurator.cs'
 ];
@@ -129,6 +131,18 @@ for (const relative of requiredFiles) {
     if (relative.endsWith('Vrm10BlinkDriver.cs')
       && (!source.includes('ExpressionPreset.blink') || !source.includes('SetWeight') || !source.includes('OnDisable')))
       errors.push(relative + ': natural VRM blink expression driver is incomplete.');
+    if (relative.endsWith('LandscapeOrientationLock.cs')
+      && (!source.includes('RuntimeInitializeOnLoadMethod') || !source.includes('ScreenOrientation.AutoRotation')
+        || !source.includes('Screen.autorotateToPortrait = false')))
+      errors.push(relative + ': runtime landscape orientation lock is incomplete.');
+    if (relative.endsWith('OrbitCameraRig.cs') && !source.includes('TryResolveTransitionPath'))
+      errors.push(relative + ': camera transition collision sweep is missing.');
+    if (relative.endsWith('VrmHeroRuntimeLoader.cs')
+      && (!source.includes('new Uri(fullPath).AbsoluteUri') || !source.includes('StartsWith("jar:"')))
+      errors.push(relative + ': StreamingAssets URI handling is incomplete for Android/editor paths.');
+    if (relative.endsWith('CharacterAnimatorBridge.cs')
+      && (!source.includes('Transform characterRoot') || !source.includes('currentIkWeight')))
+      errors.push(relative + ': foot IK must ignore only the player hierarchy and blend its weight smoothly.');
   } catch {
     errors.push('Required production file is missing: ' + relative);
   }
