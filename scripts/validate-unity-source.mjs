@@ -252,6 +252,21 @@ for (const relative of requiredFiles) {
       for (const token of required)
         if (!source.includes(token)) errors.push(relative + ': Android Release readiness gate is incomplete (' + token + ').');
     }
+    if (relative.endsWith('DrownedObservatorySceneInstaller.cs')
+      && (!source.includes('BuildProfile.GetActiveBuildProfile()')
+        || !source.includes('activeProfile.overrideGlobalScenes')
+        || !source.includes('activeProfile.scenes = profileScenes.ToArray()')))
+      errors.push(relative + ': first-region scene must be added to active Build Profile overrides when enabled.');
+    if (relative.endsWith('AndroidReleaseReadinessGate.cs')
+      && (!source.includes('profile.GetScenesForBuild()')
+        || !source.includes('HasAssignedHeroAnimatorController()')
+        || !source.includes('heroAnimatorController')))
+      errors.push(relative + ': release gate must inspect active-profile scenes and the actual hero controller assignment.');
+    if (relative.endsWith('VrmNpcRuntimeLoader.cs')
+      && (!source.includes('ProceduralHumanoidMotion')
+        || !source.includes('idleMotion.Configure(npcAnimator, null)')
+        || !source.includes('npcAnimator.avatar.isValid')))
+      errors.push(relative + ': loaded story NPCs must receive a safe Humanoid idle fallback.');
     if (relative.endsWith('DrownedObservatorySceneInstaller.cs')) {
       const required = [
         '[InitializeOnLoad]',
@@ -267,11 +282,12 @@ for (const relative of requiredFiles) {
         if (!source.includes(token)) errors.push(relative + ': missing scene installer token ' + token);
     }
     if (relative.endsWith('AndroidProjectConfigurator.cs')
-      && (!source.includes('BuildProfile.GetActiveBuildProfile()')
-        || !source.includes('s_GlobalPlayerSettings')
-        || !source.includes('m_PlayerSettings')
-        || !source.includes('activeInputHandler')))
-      errors.push(relative + ': Unity 6 active Build Profile Input System configuration is incomplete.');
+      && (!source.includes('BuildProfile.GetActiveComponent<PlayerSettings>()')
+        || !source.includes('activeInputHandler.intValue = 1')
+        || source.includes('s_GlobalPlayerSettings')
+        || source.includes('m_PlayerSettings')
+        || source.includes('System.Reflection')))
+      errors.push(relative + ': Unity 6 Input System configuration must use the public active Build Profile PlayerSettings API.');
     if (relative.endsWith('ThirdPersonMotor.cs')
       && (!source.includes('event Action InteractPressed')
         || !source.includes('InteractPressed?.Invoke()')
