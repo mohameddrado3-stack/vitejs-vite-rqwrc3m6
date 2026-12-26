@@ -6,6 +6,7 @@ using UniVRM10;
 using UnityEngine;
 using UnityEngine.Networking;
 using TheShade.Audio;
+using TheShade.Animation;
 
 namespace TheShade.Player
 {
@@ -239,6 +240,10 @@ namespace TheShade.Player
 
             if (hasAnimationController)
             {
+                ProceduralHumanoidMotion fallbackMotion = animator.GetComponent<ProceduralHumanoidMotion>();
+                if (fallbackMotion != null)
+                    fallbackMotion.enabled = false;
+
                 CharacterAnimatorBridge bridge = animator.GetComponent<CharacterAnimatorBridge>();
                 if (bridge == null)
                     bridge = animator.gameObject.AddComponent<CharacterAnimatorBridge>();
@@ -249,6 +254,13 @@ namespace TheShade.Player
                 if (eventRelay == null)
                     eventRelay = animator.gameObject.AddComponent<CharacterAnimationEventRelay>();
                 eventRelay.Configure(footsteps);
+            }
+            else
+            {
+                ProceduralHumanoidMotion fallbackMotion = animator.GetComponent<ProceduralHumanoidMotion>();
+                if (fallbackMotion == null)
+                    fallbackMotion = animator.gameObject.AddComponent<ProceduralHumanoidMotion>();
+                fallbackMotion.Configure(animator, motor);
             }
 
             if (logModelMeasurements)
