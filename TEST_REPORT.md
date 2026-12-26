@@ -2,7 +2,7 @@
 
 **Last verified:** 2026-12-26  
 **Unity development branch:** `unity-foundation`  
-**Latest CI-verified source head before the character-installer patch:** `17dcc69d8b9fc144254babd4cc65f5bcaaffc5ed`
+**Latest CI-verified Unity source head:** `b4d514d807ac917fa83a716e07de0d0f59086ed5`
 
 ## 1. Legacy browser prototype
 
@@ -26,10 +26,10 @@ The generated `.unity` scene is created by the Editor installer when Unity opens
 
 The latest completed GitHub Actions run:
 - Workflow: Quality checks
-- Run ID: **51952810224**
+- Run ID: **51955906754**
 - Conclusion: **success**
-- Commit: `17dcc69d8b9fc144254babd4cc65f5bcaaffc5ed`
-- Result: https://github.com/mohameddrado3-stack/vitejs-vite-rqwrc3m6/actions/runs/51952810224
+- Commit: `b4d514d807ac917fa83a716e07de0d0f59086ed5`
+- Result: https://github.com/mohameddrado3-stack/vitejs-vite-rqwrc3m6/actions/runs/51955906754
 
 The completed job passed dependency installation and the combined quality command:
 1. `npm test` — four legacy Node tests passed.
@@ -100,3 +100,6 @@ A Unity Editor utility, `CharacterPackInstaller.cs`, now provides a controlled p
 - The Android Release readiness gate now checks the four installed files for valid GLB-based VRM structure, not just file existence.
 
 **Asset status remains unchanged:** the four VRM binaries are not committed in this branch because the original ZIP attachments are not available in the current development workspace. The Editor installer is committed as tooling; it does not create or substitute character models. The four original archives must still be imported, then visually checked in Unity.
+
+
+**Character ZIP installer verification:** the Unity source audit and full repository quality workflow passed after the installer/release-gate patch on commit `b4d514d807ac917fa83a716e07de0d0f59086ed5` (run `51955906754`). This is still source-level CI, not a Unity Editor compile or VRM rendering test.
