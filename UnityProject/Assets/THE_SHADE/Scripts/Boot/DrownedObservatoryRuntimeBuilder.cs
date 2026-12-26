@@ -138,14 +138,16 @@ namespace TheShade.Runtime
             Volume volume = volumeObject.AddComponent<Volume>();
             volume.isGlobal = true;
             volume.priority = 10f;
-            volume.weight = 1f;
+            volume.weight = constrainedDevice ? 0.68f : 1f;
 
             VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
             profile.name = "THE_SHADE_Drowned_Observatory_Profile";
 
             Bloom bloom = profile.Add<Bloom>(true);
             bloom.threshold.value = 1.25f;
-            bloom.intensity.value = 0.26f;
+            bool constrainedDevice = (SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 4000)
+                || (SystemInfo.processorCount > 0 && SystemInfo.processorCount <= 4);
+            bloom.intensity.value = constrainedDevice ? 0.13f : 0.26f;
             bloom.scatter.value = 0.58f;
             bloom.tint.value = new Color(0.72f, 0.86f, 1f, 1f);
 
@@ -396,7 +398,11 @@ namespace TheShade.Runtime
 
             UniversalAdditionalCameraData cameraData = cameraObject.AddComponent<UniversalAdditionalCameraData>();
             cameraData.renderPostProcessing = true;
-            cameraData.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            bool constrainedCamera = (SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 4000)
+                || (SystemInfo.processorCount > 0 && SystemInfo.processorCount <= 4);
+            cameraData.antialiasing = constrainedCamera
+                ? AntialiasingMode.None
+                : AntialiasingMode.FastApproximateAntialiasing;
             cameraData.renderShadows = true;
 
             OrbitCameraRig cameraRig = cameraObject.AddComponent<OrbitCameraRig>();
