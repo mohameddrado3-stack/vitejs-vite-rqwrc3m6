@@ -9,6 +9,7 @@ using UnityEngine.UI;
 using TheShade.CameraSystem;
 using TheShade.Input;
 using TheShade.Player;
+using TheShade.World;
 using TheShade.Puzzle;
 using TheShade.Performance;
 
@@ -88,6 +89,7 @@ namespace TheShade.Runtime
             if (GetComponent<PerformanceDiagnosticsOverlay>() == null)
                 gameObject.AddComponent<PerformanceDiagnosticsOverlay>();
             BuildEnvironment();
+            BuildAtmosphericSetDressing();
             BuildPuzzleLight();
             BuildShadowReceiver();
             BuildPlayer();
@@ -201,6 +203,132 @@ namespace TheShade.Runtime
             CreateBox("Observatory Approach", new Vector3(0f, 0.04f, 7.8f), new Vector3(9f, 0.12f, 7.2f), darkStone, true);
             CreateBox("Central Courtyard Inlay", new Vector3(0f, 0.025f, -1.2f), new Vector3(17f, 0.08f, 14f), weatheredStone, false);
             CreateBox("Central Inlay Inner", new Vector3(0f, 0.08f, -1.2f), new Vector3(10f, 0.05f, 8f), darkStone, false);
+        }
+
+        private void BuildAtmosphericSetDressing()
+        {
+            Material darkIron = CreateMaterial(new Color(0.14f, 0.17f, 0.19f), 0.68f, 0.46f);
+            Material emberGlass = CreateMaterial(
+                new Color(0.85f, 0.31f, 0.11f),
+                0.05f,
+                0.22f,
+                new Color(1f, 0.18f, 0.035f));
+
+            CreateTorch("West Entrance Brazier", new Vector3(-15.6f, 2.15f, -7f), darkIron, emberGlass, 0.12f);
+            CreateTorch("East Entrance Brazier", new Vector3(15.6f, 2.15f, -7f), darkIron, emberGlass, 0.39f);
+            CreateTorch("West Cloister Brazier", new Vector3(15.2f, 2.05f, 7.8f), darkIron, emberGlass, 0.64f);
+            CreateTorch("East Cloister Brazier", new Vector3(-15.2f, 2.05f, 7.8f), darkIron, emberGlass, 0.88f);
+
+            BuildDustField();
+        }
+
+        private void CreateTorch(string objectName, Vector3 position, Material iron, Material ember, float phase)
+        {
+            CreateBox(
+                objectName + " Wall Bracket",
+                position + new Vector3(0f, -0.25f, 0.18f),
+                new Vector3(0.22f, 0.36f, 0.62f),
+                iron,
+                true);
+
+            CreateCylinder(
+                objectName + " Bowl",
+                position + new Vector3(0f, 0.22f, 0f),
+                new Vector3(0.48f, 0.16f, 0.48f),
+                iron,
+                false);
+
+            CreateSphere(
+                objectName + " Ember Core",
+                position + new Vector3(0f, 0.62f, 0f),
+                0.24f,
+                ember,
+                false);
+
+            GameObject lightObject = new GameObject(objectName + " Flickering Light");
+            lightObject.transform.SetParent(worldRoot, false);
+            lightObject.transform.position = position + new Vector3(0f, 0.70f, 0f);
+
+            Light pointLight = lightObject.AddComponent<Light>();
+            pointLight.type = LightType.Point;
+            pointLight.color = new Color(1f, 0.48f, 0.27f);
+            pointLight.intensity = 1.15f;
+            pointLight.range = 7.5f;
+            pointLight.shadows = LightShadows.None;
+            pointLight.renderMode = LightRenderMode.Auto;
+
+            LightFlicker flicker = lightObject.AddComponent<LightFlicker>();
+            flicker.Configure(pointLight, 1.15f, 0.10f, 2.4f, phase);
+        }
+
+        private void BuildDustField()
+        {
+            GameObject dustObject = new GameObject("Observatory Floating Dust");
+            dustObject.transform.SetParent(worldRoot, false);
+            dustObject.transform.position = new Vector3(0f, 2.8f, 0f);
+
+            ParticleSystem particles = dustObject.AddComponent<ParticleSystem>();
+            ParticleSystem.MainModule main = particles.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.duration = 12f;
+            main.maxParticles = 90;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(6f, 10f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.015f, 0.055f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.018f, 0.045f);
+            main.startColor = new Color(0.72f, 0.82f, 0.82f, 0.30f);
+
+            ParticleSystem.EmissionModule emission = particles.emission;
+            emission.rateOverTime = 11f;
+
+            ParticleSystem.ShapeModule shape = particles.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(30f, 4.4f, 34f);
+
+            ParticleSystem.NoiseModule noise = particles.noise;
+            noise.enabled = true;
+            noise.strength = 0.12f;
+            noise.frequency = 0.22f;
+            noise.scrollSpeed = new ParticleSystem.MinMaxCurve(0.08f);
+
+            ParticleSystem.ColorOverLifetimeModule colorOverLifetime = particles.colorOverLifetime;
+            colorOverLifetime.enabled = true;
+            Gradient gradient = new Gradient();
+            gradient.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(new Color(0.55f, 0.74f, 0.78f), 0f),
+                    new GradientColorKey(new Color(0.82f, 0.86f, 0.78f), 0.55f),
+                    new GradientColorKey(new Color(0.48f, 0.66f, 0.72f), 1f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(0f, 0f),
+                    new GradientAlphaKey(0.28f, 0.20f),
+                    new GradientAlphaKey(0.18f, 0.72f),
+                    new GradientAlphaKey(0f, 1f)
+                });
+            colorOverLifetime.color = new ParticleSystem.MinMaxGradient(gradient);
+
+            ParticleSystemRenderer renderer = particles.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+
+            Shader particleShader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (particleShader == null)
+                particleShader = Shader.Find("Particles/Standard Unlit");
+            if (particleShader != null)
+            {
+                Material particleMaterial = new Material(particleShader)
+                {
+                    name = "THE_SHADE_Dust_Particle_Material"
+                };
+                renderer.sharedMaterial = particleMaterial;
+            }
+
+            particles.Play();
         }
 
         private void BuildPerimeter(Material darkStone, Material weatheredStone)
