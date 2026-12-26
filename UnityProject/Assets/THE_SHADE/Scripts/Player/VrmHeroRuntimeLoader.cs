@@ -231,6 +231,12 @@ namespace TheShade.Player
             animator.runtimeAnimatorController = animatorController;
             animator.applyRootMotion = false;
 
+            FootstepAudio footsteps = GetComponent<FootstepAudio>();
+            if (footsteps == null)
+                footsteps = gameObject.AddComponent<FootstepAudio>();
+            footsteps.Configure(animator);
+            motor.ConfigureFootstepAudio(footsteps);
+
             if (hasAnimationController)
             {
                 CharacterAnimatorBridge bridge = animator.GetComponent<CharacterAnimatorBridge>();
@@ -238,12 +244,6 @@ namespace TheShade.Player
                     bridge = animator.gameObject.AddComponent<CharacterAnimatorBridge>();
                 bridge.Configure(animator, transform);
                 motor.ConfigureAnimatorBridge(bridge);
-
-                FootstepAudio footsteps = GetComponent<FootstepAudio>();
-                if (footsteps == null)
-                    footsteps = gameObject.AddComponent<FootstepAudio>();
-                footsteps.Configure(animator);
-                motor.ConfigureFootstepAudio(footsteps);
 
                 CharacterAnimationEventRelay eventRelay = animator.GetComponent<CharacterAnimationEventRelay>();
                 if (eventRelay == null)
