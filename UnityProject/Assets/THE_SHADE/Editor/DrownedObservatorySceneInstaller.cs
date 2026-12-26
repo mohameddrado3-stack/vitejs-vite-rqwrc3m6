@@ -91,7 +91,10 @@ namespace TheShade.EditorTools
         private static void EnsurePlayableSceneExists()
         {
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                EditorApplication.delayCall += EnsurePlayableSceneExists;
                 return;
+            }
 
             EnsureUrpConfigured();
             AndroidProjectConfigurator.EnableInputSystemBackend();
