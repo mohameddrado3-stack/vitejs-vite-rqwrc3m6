@@ -164,6 +164,7 @@ namespace TheShade.Audio
 
             lastClip = clip;
             lastPlaybackTime = Time.time;
+            distanceSinceStep = 0f;
             source.pitch = UnityEngine.Random.Range(minimumPitch, maximumPitch);
             source.PlayOneShot(clip, volume * surfaceVolume);
         }
