@@ -68,6 +68,9 @@ The following systems have since been added or expanded on `unity-foundation`:
 - The mission HUD is now a responsive Unity Canvas UI with safe-area-aware touch controls, live joystick handle movement, camera drag/pinch, jump, sprint, interact and light rotation buttons, plus a shadow-alignment progress bar.
 - The shadow receiver now samples a regular grid along the actual Directional Light vector, computes blocked-ray coverage, and applies separate activation/release thresholds with a stability interval.
 - The receiver's inlay emission and accent point light respond to measured shadow coverage; the seal glows gold when activated.
+- The shadow progress indicator in the Canvas mission panel displays measured coverage as a percentage and changes to a gold charged state after the receiver activates.
+- The player and story NPCs receive a subtle procedural Humanoid fallback pose when no real Animator Controller is assigned. The fallback stops applying as soon as a controller is present.
+- The Canvas HUD handles safe-area-aware control placement, live joystick feedback and finger promotion when a pinch gesture loses one finger.
 - The fallback region uses generated tiled stone albedo/normal maps, a small warm torch-light set with no cast shadows, a bounded dust field (maximum 90 particles), and a restrained URP color grade, bloom and vignette.
 - Alloy receives a procedural idle/locomotion pose only when no real Animator Controller is assigned; the three story NPCs receive a subtle idle fallback. The procedural component yields immediately to a real Animator Controller.
 - A development-only diagnostics overlay reports FPS, frame time, allocated memory, GPU name and resolution.
