@@ -345,10 +345,10 @@ for (const relative of requiredFiles) {
         || !source.includes('EditorApplication.delayCall += EnsurePlayableSceneExists;')))
       errors.push(relative + ': scene bootstrap must retry after imports and register the generated scene for builds.');
     if (relative.endsWith('AndroidProjectConfigurator.cs')
-      && (!source.includes('typeof(BuildProfile)')
-        || !source.includes('BuildProfile.GetActiveBuildProfile()')
-        || !source.includes('activeInputHandler.intValue = 1')))
-      errors.push(relative + ': Input System backend must be enabled for Unity 6 and the active Build Profile.');
+      && (!source.includes('BuildProfile.GetActiveComponent<PlayerSettings>()')
+        || !source.includes('activeInputHandler.intValue = 1')
+        || source.includes('System.Reflection')))
+      errors.push(relative + ': Input System backend must be enabled through the public Unity 6 active PlayerSettings API.');
 
     if (relative.endsWith('DrownedObservatoryRuntimeBuilder.cs')
       && (!source.includes('BuildStoryNpcs()')
