@@ -1,3 +1,10 @@
+
+    if (relative.endsWith('DrownedObservatoryRuntimeBuilder.cs')
+      && (!source.includes('Quaternion.Euler(18f, 50f, 0f)')
+        || !source.includes('hud.SetShadowProgress(receiver.ShadowCoverage, receiver.RequiredShadowCoverage, receiver.IsActive)')
+        || !source.includes('lightNeedle.localRotation = Quaternion.Euler(0f, initialLightYaw, 0f)')
+        || !source.includes('triggerBody.isKinematic = true')))
+      errors.push(relative + ': first mission must start unsolved, show live shadow progress, align the console dial, and use a reliable exit trigger.');
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -275,6 +282,14 @@ for (const relative of requiredFiles) {
         || !source.includes('PuzzleSolved?.Invoke()')
         || !source.includes('public bool IsSolved')))
       errors.push(relative + ': runtime puzzle receiver binding and completion signal are incomplete.');
+    if (relative.endsWith('ShadowPuzzleSequence.cs')
+      && (!source.includes('receivers[i]?.ResetState()')
+        || source.includes('ResetReceiverState')))
+      errors.push(relative + ': puzzle reset must call the receiver ResetState API, not a stale method name.');
+    if (relative.endsWith('ShadowPuzzleReceiver.cs')
+      && !source.includes('public void ResetState()'))
+      errors.push(relative + ': the receiver reset API required by ShadowPuzzleSequence is missing.');
+
     if (relative.endsWith('ShadowPuzzleReceiver.cs')
       && (!source.includes('ShadowCoverage <= releaseShadowCoverage')
         || !source.includes('-puzzleLight.transform.forward')
