@@ -103,3 +103,14 @@ A Unity Editor utility, `CharacterPackInstaller.cs`, now provides a controlled p
 
 
 **Character ZIP installer verification:** the Unity source audit and full repository quality workflow passed after the installer/release-gate patch on commit `b4d514d807ac917fa83a716e07de0d0f59086ed5` (run `51955906754`). This is still source-level CI, not a Unity Editor compile or VRM rendering test.
+
+
+## 9. Fifth character runtime wiring
+
+- Surya (Broadside #1127) is loaded from `Characters/Optional/Surya.vrm` as **The Stargazer**, an optional lore NPC placed in the western gallery of the Drowned Observatory.
+- The existing sequential VRM load queue is reused, so Surya loads after the hero and other story NPCs rather than starting another large conversion concurrently.
+- Her NPC interaction/collider is enabled only after the VRM has loaded successfully, matching the existing safe behavior for the other story NPCs.
+- The source audit now requires the Surya NPC name, StreamingAssets path and dialogue identity.
+- The four primary characters remain unchanged: Alloy (player), Digital (Archivist), Altered (Cartographer), Xzander (Sentinel).
+
+Surya's VRM binary is included in the prepared Unity project download bundle, not committed to GitHub. Import the matching `Optional/Surya.vrm` with the project bundle for this role to appear. All five source VRMs passed structural validation, but still require Unity rendering and Play Mode checks.

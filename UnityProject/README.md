@@ -21,7 +21,7 @@ This is the Unity migration target. It is separate from the legacy Babylon.js br
 6. The AltarRuinsTexturePostprocessor applies Android-only ASTC 6x6/8x8 overrides, capped texture sizes and streamed mipmaps for matching package paths. Desktop source-resolution settings are preserved. Inspect its results after import.
 7. Run **THE SHADE → Setup → Apply Android Production Defaults**, then run the asset and scene validators before a test build.
 8. Use **THE SHADE → Character → Install VRM Character ZIP** to install the original character archives. Install each one-file archive into its named slot, or select a combined archive whose VRM entry paths identify the four characters. Then run **THE SHADE → Character → Validate Installed VRM Pack**.
-9. Alloy is the playable Warden. Digital, Altered and Xzander are loaded as separate NPCs with proximity dialogue. Without real animation clips, VRM models remain in their imported rest pose with blinking.
+9. Alloy is the playable Warden. Digital, Altered and Xzander are loaded as story NPCs with proximity dialogue. Surya joins them as the optional Stargazer NPC from `Characters/Optional/Surya.vrm`. Without real animation clips, VRM models remain in their imported rest pose with blinking.
 10. Import licensed Humanoid movement clips, then use **THE SHADE → Character → Build Runtime VRM Animator Controller**. The generated controller is assigned to the open Drowned Observatory builder and used by the runtime VRM hero loader.
 
 ## First mission and story
@@ -34,6 +34,7 @@ The first-region NPCs:
 - Digital — the Archivist
 - Altered — the Cartographer
 - Xzander — the Sentinel
+- Surya — the Stargazer (optional lore NPC)
 
 Use the mobile HUD to move, look, zoom, jump, sprint, interact and rotate light. Desktop controls are shown in-game for Editor testing.
 

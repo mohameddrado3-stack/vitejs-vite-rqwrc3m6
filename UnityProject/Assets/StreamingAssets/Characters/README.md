@@ -22,4 +22,6 @@ The installer reads only VRM entries. It does not extract arbitrary paths from t
 
 The supplied models contain Humanoid skeletons and facial expressions, but no movement animation clips. They can load and blink without a locomotion Animator Controller; real walk/run/jump animation still requires licensed Humanoid clips and the Animator workflow documented in `Production/CHARACTER_ANIMATION_PIPELINE.md`.
 
-The four model binaries are intentionally not committed in this branch yet. Import them from the original archives using the Editor installer above. The Android Release gate rejects missing or malformed character files.
+Surya's additional VRM is stored at `Optional/Surya.vrm` and is loaded as **The Stargazer**, an optional lore NPC in the western observatory gallery. It uses the same sequential runtime loader and only becomes interactive after the VRM loads successfully.
+
+The four primary model binaries are intentionally not committed to this branch yet. Import them from the original archives using the Editor installer above. Surya is supplied as a separate optional model in the prepared project bundle. The Android Release gate rejects missing or malformed primary character files.

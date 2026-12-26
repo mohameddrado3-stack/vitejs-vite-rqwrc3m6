@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "characters": [
+    {
+      "id": "surya",
+      "displayName": "Surya",
+      "broadsideId": 1127,
+      "fileName": "Surya.vrm",
+      "relativePath": "Characters/Optional/Surya.vrm",
+      "role": "The Stargazer — optional story NPC",
+      "byteLength": 4909180,
+      "sha256": "b46cd196bef90e8130bc8efcae7729258b25cfd04e75995b41594694d2415014",
+      "humanoidBoneCount": 54,
+      "expressionCount": 17,
+      "vertexCount": 18852,
+      "triangleCount": 9677,
+      "materialCount": 3,
+      "embeddedImageCount": 4,
+      "animationClipCount": 0,
+      "format": "GLB 2.0 / VRM 0.x",
+      "license": "CC0 1.0 (as stated in the source archive README)"
+    }
+  ]
+}

@@ -705,6 +705,14 @@ namespace TheShade.Runtime
                 new Vector3(-11.4f, 0f, 7.4f),
                 135f);
 
+            CreateStoryNpc(
+                "NPC_Surya_Stargazer",
+                "Characters/Optional/Surya.vrm",
+                "THE STARGAZER",
+                "The eclipse has hidden the constellations, not erased them. Align the bronze needle and the first star-mark will answer.",
+                new Vector3(-14.2f, 0f, 2.2f),
+                65f);
+
             if (storyNpcLoaders.Count > 0)
                 StartCoroutine(LoadStoryNpcAssetsSequentially());
         }
