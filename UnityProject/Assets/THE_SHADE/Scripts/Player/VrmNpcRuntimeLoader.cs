@@ -23,6 +23,7 @@ namespace TheShade.Player
         private bool loaded;
 
         public bool IsLoaded => loaded;
+        public bool IsLoading => loading;
         public event Action<GameObject> NpcLoaded;
 
         public void Configure(string relativePath, float height, float yaw)
@@ -33,6 +34,7 @@ namespace TheShade.Player
             streamingAssetsRelativePath = relativePath;
             targetHeight = Mathf.Max(1.2f, height);
             yawOffset = yaw;
+            loadOnStart = false;
         }
 
         private void Awake()
@@ -44,6 +46,12 @@ namespace TheShade.Player
         private void Start()
         {
             if (loadOnStart)
+                StartCoroutine(LoadNpc());
+        }
+
+        public void LoadNpcNow()
+        {
+            if (!loading && !loaded)
                 StartCoroutine(LoadNpc());
         }
 
