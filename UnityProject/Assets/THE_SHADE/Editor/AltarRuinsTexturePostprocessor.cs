@@ -47,7 +47,6 @@ namespace TheShade.EditorTools
             importer.streamingMipmaps = true;
             importer.filterMode = FilterMode.Trilinear;
             importer.anisoLevel = largeArchitecturalSurface ? 8 : 4;
-            importer.maxTextureSize = Mathf.Min(importer.maxTextureSize, maxSize);
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
             importer.compressionQuality = 82;
 
