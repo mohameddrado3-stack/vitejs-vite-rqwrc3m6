@@ -102,6 +102,8 @@ namespace TheShade.Runtime
             Rect jump = GetJumpRect();
             Rect interact = GetInteractRect();
             Rect sprint = GetSprintRect();
+            Rect rotateLeft = GetLightRotateLeftRect();
+            Rect rotateRight = GetLightRotateRightRect();
 
             if (jump.Contains(position))
             {
@@ -119,6 +121,18 @@ namespace TheShade.Runtime
             {
                 sprintPointer = id;
                 MobileInputState.SetSprintHeld(true);
+                return;
+            }
+
+            if (rotateLeft.Contains(position))
+            {
+                MobileInputState.RotateLight(-1);
+                return;
+            }
+
+            if (rotateRight.Contains(position))
+            {
+                MobileInputState.RotateLight(1);
                 return;
             }
 
@@ -198,6 +212,18 @@ namespace TheShade.Runtime
             return new Rect(Screen.width - size - 42f, size * 1.8f, size, size);
         }
 
+        private Rect GetLightRotateLeftRect()
+        {
+            float size = GetButtonSize() * 0.72f;
+            return new Rect(Screen.width - size * 2f - 34f, Screen.height * 0.52f, size, size);
+        }
+
+        private Rect GetLightRotateRightRect()
+        {
+            float size = GetButtonSize() * 0.72f;
+            return new Rect(Screen.width - size - 22f, Screen.height * 0.52f, size, size);
+        }
+
         private float GetButtonSize()
         {
             return Mathf.Clamp(Screen.height * 0.125f, 76f, 132f);
@@ -217,12 +243,22 @@ namespace TheShade.Runtime
             DrawCircle(new Rect(center.x - radius, Screen.height - center.y - radius, radius * 2f, radius * 2f), new Color(0.12f, 0.18f, 0.22f, 0.48f));
             DrawCircle(new Rect(handle.x - radius * 0.34f, Screen.height - handle.y - radius * 0.34f, radius * 0.68f, radius * 0.68f), new Color(0.78f, 0.84f, 0.82f, 0.82f));
 
-            DrawButton(GetJumpRect(), "JUMP", new Color(0.74f, 0.43f, 0.22f, 0.82f));
-            DrawButton(GetInteractRect(), "USE", new Color(0.62f, 0.69f, 0.55f, 0.82f));
-            DrawButton(GetSprintRect(), "RUN", new Color(0.33f, 0.48f, 0.56f, 0.82f));
-
-            GUI.Label(new Rect(18f, Screen.height - 42f, 330f, 28f), "MOVE", statusStyle);
-            GUI.Label(new Rect(Screen.width - 340f, Screen.height - 42f, 320f, 28f), "DRAG TO LOOK  •  PINCH TO ZOOM", statusStyle);
+            if (Application.isMobilePlatform || Input.touchSupported)
+            {
+                DrawButton(GetJumpRect(), "JUMP", new Color(0.74f, 0.43f, 0.22f, 0.82f));
+                DrawButton(GetInteractRect(), "USE", new Color(0.62f, 0.69f, 0.55f, 0.82f));
+                DrawButton(GetSprintRect(), "RUN", new Color(0.33f, 0.48f, 0.56f, 0.82f));
+                DrawButton(GetLightRotateLeftRect(), "−10°", new Color(0.34f, 0.50f, 0.62f, 0.88f));
+                DrawButton(GetLightRotateRightRect(), "+10°", new Color(0.43f, 0.60f, 0.67f, 0.88f));
+                GUI.Label(new Rect(18f, Screen.height - 42f, 330f, 28f), "MOVE", statusStyle);
+                GUI.Label(new Rect(Screen.width - 440f, Screen.height - 42f, 420f, 28f), "DRAG TO LOOK  •  PINCH TO ZOOM", statusStyle);
+            }
+            else
+            {
+                GUI.Label(new Rect(18f, Screen.height - 62f, Screen.width - 36f, 44f),
+                    "WASD / ARROWS: MOVE     MOUSE RIGHT: LOOK     Q / E: ROTATE LIGHT     F: USE     SHIFT: RUN     SPACE: JUMP",
+                    statusStyle);
+            }
         }
 
         private void DrawHeader()
