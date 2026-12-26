@@ -102,6 +102,7 @@ const requiredFiles = [
   'Assets/THE_SHADE/Editor/HeroCharacterImportWizard.cs',
   'Assets/THE_SHADE/Scripts/Player/CharacterAnimatorBridge.cs',
   'Assets/THE_SHADE/Scripts/Player/Vrm10BlinkDriver.cs',
+  'Assets/THE_SHADE/Scripts/Player/CharacterAnimationEventRelay.cs',
   'Assets/THE_SHADE/Scripts/Performance/LandscapeOrientationLock.cs',
   'Assets/THE_SHADE/Scripts/Camera/OrbitCameraRig.cs',
   'Assets/THE_SHADE/Editor/AndroidBuildGuard.cs',
@@ -131,6 +132,10 @@ for (const relative of requiredFiles) {
     if (relative.endsWith('Vrm10BlinkDriver.cs')
       && (!source.includes('ExpressionPreset.blink') || !source.includes('SetWeight') || !source.includes('OnDisable')))
       errors.push(relative + ': natural VRM blink expression driver is incomplete.');
+    if (relative.endsWith('CharacterAnimationEventRelay.cs')
+      && (!source.includes('AnimationEvent_LeftFootstep') || !source.includes('AnimationEvent_RightFootstep')
+        || !source.includes('GetComponentInParent<FootstepAudio>')))
+      errors.push(relative + ': Animator footstep event relay is incomplete.');
     if (relative.endsWith('LandscapeOrientationLock.cs')
       && (!source.includes('RuntimeInitializeOnLoadMethod') || !source.includes('ScreenOrientation.AutoRotation')
         || !source.includes('Screen.autorotateToPortrait = false')))
