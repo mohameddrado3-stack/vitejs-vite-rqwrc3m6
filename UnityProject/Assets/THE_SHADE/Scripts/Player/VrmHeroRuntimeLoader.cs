@@ -204,7 +204,7 @@ namespace TheShade.Player
             CharacterAnimatorBridge bridge = animator.GetComponent<CharacterAnimatorBridge>();
             if (bridge == null)
                 bridge = animator.gameObject.AddComponent<CharacterAnimatorBridge>();
-            bridge.Configure(animator);
+            bridge.Configure(animator, transform);
             motor.ConfigureAnimatorBridge(bridge);
 
             FootstepAudio footsteps = GetComponent<FootstepAudio>();
