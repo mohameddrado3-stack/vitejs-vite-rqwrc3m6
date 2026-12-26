@@ -1,0 +1,627 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
+using UnityEngine.UI;
+using TheShade.CameraSystem;
+using TheShade.Input;
+using TheShade.Player;
+using TheShade.Puzzle;
+
+namespace TheShade.Runtime
+{
+    public sealed class DrownedObservatoryRuntimeBuilder : MonoBehaviour
+    {
+        private const int ShadowCasterLayer = 8;
+
+        [SerializeField] private bool buildOnStart = true;
+        [SerializeField] private GameObject[] importedAltarRuinsPrefabs;
+
+        private Transform worldRoot;
+        private ThirdPersonMotor playerMotor;
+        private Transform playerRoot;
+        private Transform lightConsole;
+        private Light puzzleSun;
+        private ShadowPuzzleReceiver receiver;
+        private ShadowPuzzleSequence puzzleSequence;
+        private MobileGameHUD hud;
+        private GameObject gateBarrier;
+        private bool gateOpening;
+        private bool built;
+
+        public bool IsBuilt => built;
+
+        private static readonly Vector3[] RubblePositions =
+        {
+            new Vector3(-15f, 0.25f, -10f),
+            new Vector3(-13f, 0.18f, -2f),
+            new Vector3(-16f, 0.22f, 7f),
+            new Vector3(15f, 0.2f, -10f),
+            new Vector3(14f, 0.24f, 3f),
+            new Vector3(16f, 0.3f, 11f),
+            new Vector3(-8f, 0.18f, 12f),
+            new Vector3(8f, 0.22f, 12f),
+            new Vector3(-10f, 0.16f, -16f),
+            new Vector3(10f, 0.16f, -16f)
+        };
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void EnsureRuntimeBootstrap()
+        {
+            if (FindObjectOfType<DrownedObservatoryRuntimeBuilder>() != null)
+                return;
+
+            GameObject bootstrap = new GameObject("THE_SHADE_RuntimeBootstrap");
+            DontDestroyOnLoad(bootstrap);
+            bootstrap.AddComponent<DrownedObservatoryRuntimeBuilder>();
+        }
+
+        private void Start()
+        {
+            if (buildOnStart)
+                BuildPlayableRegion();
+        }
+
+        public void BuildPlayableRegion()
+        {
+            if (built || transform.Find("Generated_Drowned_Observatory") != null)
+                return;
+
+            built = true;
+            worldRoot = new GameObject("Generated_Drowned_Observatory").transform;
+            worldRoot.SetParent(transform, false);
+
+            ConfigureAtmosphere();
+            BuildEnvironment();
+            BuildPuzzleLight();
+            BuildShadowReceiver();
+            BuildPlayer();
+            BuildPuzzleSequence();
+            BuildConsole();
+            BuildGate();
+            BuildInputAndHud();
+
+            if (playerMotor != null)
+                playerMotor.InteractPressed += HandlePlayerInteract;
+
+            SetStatus("اتجه إلى المنصة النحاسية. اضغط USE لضبط الضوء وفتح البوابة.");
+        }
+
+        private void ConfigureAtmosphere()
+        {
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.19f, 0.22f, 0.25f);
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(0.105f, 0.13f, 0.16f);
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = 0.0065f;
+            QualitySettings.shadowDistance = 55f;
+            QualitySettings.shadowResolution = ShadowResolution.High;
+        }
+
+        private void BuildEnvironment()
+        {
+            Material ground = CreateMaterial(new Color(0.16f, 0.19f, 0.20f), 0.12f, 0.48f);
+            Material darkStone = CreateMaterial(new Color(0.20f, 0.23f, 0.25f), 0.08f, 0.34f);
+            Material weatheredStone = CreateMaterial(new Color(0.39f, 0.39f, 0.35f), 0.06f, 0.42f);
+            Material paleStone = CreateMaterial(new Color(0.57f, 0.54f, 0.46f), 0.10f, 0.43f);
+            Material bronze = CreateMaterial(new Color(0.36f, 0.23f, 0.12f), 0.72f, 0.56f);
+            Material crystal = CreateMaterial(new Color(0.16f, 0.40f, 0.44f), 0.28f, 0.72f, new Color(0.05f, 0.28f, 0.34f));
+
+            CreateBox("Courtyard Foundation", new Vector3(0f, -0.48f, 0f), new Vector3(40f, 0.96f, 44f), ground, true);
+            CreateBox("Entry Causeway", new Vector3(0f, -0.10f, -18f), new Vector3(12f, 0.55f, 8f), weatheredStone, true);
+            CreateBox("Causeway Left Slab", new Vector3(-7.4f, -0.12f, -17.5f), new Vector3(2.6f, 0.42f, 6.4f), darkStone, true);
+            CreateBox("Causeway Right Slab", new Vector3(7.2f, -0.12f, -18.5f), new Vector3(2.4f, 0.42f, 5.8f), darkStone, true);
+
+            BuildArch("Broken Entry Arch", new Vector3(0f, 0f, -15.6f), 7.4f, 4.8f, 0.9f, paleStone, bronze);
+            BuildArch("Sealed Observatory Arch", new Vector3(0f, 0f, 18.0f), 8.6f, 6.0f, 1.15f, paleStone, bronze);
+
+            BuildPerimeter(darkStone, weatheredStone);
+            BuildCloister(weatheredStone, paleStone);
+            BuildCentralLandmark(weatheredStone, paleStone, bronze);
+            BuildBrokenPillars(weatheredStone, darkStone);
+            BuildRubble(weatheredStone, darkStone);
+            BuildReceiverScreen(weatheredStone, paleStone, crystal);
+
+            CreateBox("Observatory Approach", new Vector3(0f, 0.04f, 7.8f), new Vector3(9f, 0.12f, 7.2f), darkStone, true);
+            CreateBox("Central Courtyard Inlay", new Vector3(0f, 0.025f, -1.2f), new Vector3(17f, 0.08f, 14f), weatheredStone, false);
+            CreateBox("Central Inlay Inner", new Vector3(0f, 0.08f, -1.2f), new Vector3(10f, 0.05f, 8f), darkStone, false);
+        }
+
+        private void BuildPerimeter(Material darkStone, Material weatheredStone)
+        {
+            BuildColumn("Northwest Watch Column", new Vector3(-17f, 0f, 13f), 4.2f, 0.72f, weatheredStone);
+            BuildColumn("Northeast Watch Column", new Vector3(17f, 0f, 13f), 3.2f, 0.72f, weatheredStone);
+            BuildColumn("Southwest Broken Column", new Vector3(-17f, 0f, -10f), 2.3f, 0.68f, darkStone);
+            BuildColumn("Southeast Broken Column", new Vector3(17f, 0f, -10f), 3.4f, 0.68f, darkStone);
+
+            CreateBox("West Ruined Wall A", new Vector3(-19f, 1.3f, -1f), new Vector3(1.4f, 2.6f, 12f), darkStone, true);
+            CreateBox("West Ruined Wall B", new Vector3(-19f, 0.8f, 11f), new Vector3(1.4f, 1.6f, 6f), weatheredStone, true);
+            CreateBox("East Ruined Wall A", new Vector3(19f, 1.1f, 1f), new Vector3(1.4f, 2.2f, 10f), darkStone, true);
+            CreateBox("East Ruined Wall B", new Vector3(19f, 0.65f, 12f), new Vector3(1.4f, 1.3f, 5f), weatheredStone, true);
+        }
+
+        private void BuildCloister(Material stone, Material trim)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                float z = -7f + i * 5.2f;
+                BuildColumn("Cloister Column " + i, new Vector3(13.4f, 0f, z), 3.8f - (i % 2) * 0.5f, 0.48f, stone);
+                if (i < 4)
+                    CreateBox("Cloister Wall Segment " + i, new Vector3(16.3f, 1.05f, z + 2.6f), new Vector3(0.55f, 2.1f, 4.6f), stone, true);
+            }
+
+            CreateBox("Cloister Lintel", new Vector3(13.4f, 4.0f, 3.5f), new Vector3(6.2f, 0.55f, 1.1f), trim, true);
+            CreateBox("Cloister Floor", new Vector3(14.7f, 0.03f, 2.0f), new Vector3(7.6f, 0.08f, 21f), stone, true);
+        }
+
+        private void BuildCentralLandmark(Material stone, Material trim, Material bronze)
+        {
+            CreateCylinder("Astronomical Instrument Base", new Vector3(0f, 0.28f, 1.2f), new Vector3(5.2f, 0.56f, 5.2f), stone, true);
+            CreateCylinder("Astronomical Instrument Ring", new Vector3(0f, 0.64f, 1.2f), new Vector3(4.6f, 0.18f, 4.6f), bronze, true);
+            CreateCylinder("Instrument Inner Disk", new Vector3(0f, 0.77f, 1.2f), new Vector3(3.7f, 0.14f, 3.7f), trim, true);
+            CreateBox("Central Gnomon Shaft", new Vector3(0f, 2.15f, 1.2f), new Vector3(0.48f, 2.8f, 0.48f), bronze, true);
+            CreateBox("Central Gnomon Blade", new Vector3(0f, 3.20f, 1.2f), new Vector3(0.22f, 1.6f, 1.8f), trim, true);
+            CreateSphere("Gnomon Crystal", new Vector3(0f, 4.05f, 1.2f), 0.42f, bronze, false);
+            BuildColumn("Instrument West Support", new Vector3(-3.1f, 0f, 1.2f), 2.2f, 0.38f, stone);
+            BuildColumn("Instrument East Support", new Vector3(3.1f, 0f, 1.2f), 2.2f, 0.38f, stone);
+        }
+
+        private void BuildBrokenPillars(Material stone, Material darkStone)
+        {
+            BuildColumn("Pillar Ruin 01", new Vector3(-10.8f, 0f, 6f), 2.1f, 0.63f, stone);
+            BuildColumn("Pillar Ruin 02", new Vector3(-9.2f, 0f, 9.5f), 3.6f, 0.57f, darkStone);
+            BuildColumn("Pillar Ruin 03", new Vector3(10.5f, 0f, 7.2f), 2.8f, 0.62f, stone);
+            BuildColumn("Pillar Ruin 04", new Vector3(9.2f, 0f, 10.8f), 1.8f, 0.56f, darkStone);
+            BuildColumn("Pillar Ruin 05", new Vector3(-12.5f, 0f, -8f), 3.0f, 0.52f, darkStone);
+            BuildColumn("Pillar Ruin 06", new Vector3(11.8f, 0f, -10f), 2.4f, 0.55f, stone);
+        }
+
+        private void BuildRubble(Material stone, Material darkStone)
+        {
+            for (int i = 0; i < RubblePositions.Length; i++)
+            {
+                Vector3 p = RubblePositions[i];
+                GameObject rubble = CreateBox(
+                    "Scattered Masonry " + i,
+                    p,
+                    new Vector3(0.8f + (i % 3) * 0.35f, 0.35f + (i % 2) * 0.18f, 0.6f + (i % 4) * 0.18f),
+                    i % 2 == 0 ? stone : darkStone,
+                    true);
+                rubble.transform.rotation = Quaternion.Euler(0f, i * 27f, i % 3 == 0 ? 8f : 0f);
+            }
+        }
+
+        private void BuildReceiverScreen(Material stone, Material trim, Material crystal)
+        {
+            CreateBox("Receiver Screen Backing", new Vector3(0f, 3.05f, 12.55f), new Vector3(6.2f, 4.1f, 0.55f), stone, true);
+            CreateBox("Receiver Frame Left", new Vector3(-3.15f, 3.05f, 12.0f), new Vector3(0.34f, 4.25f, 0.42f), trim, true);
+            CreateBox("Receiver Frame Right", new Vector3(3.15f, 3.05f, 12.0f), new Vector3(0.34f, 4.25f, 0.42f), trim, true);
+            CreateBox("Receiver Frame Top", new Vector3(0f, 5.12f, 12.0f), new Vector3(6.6f, 0.34f, 0.42f), trim, true);
+            CreateBox("Receiver Frame Bottom", new Vector3(0f, 0.98f, 12.0f), new Vector3(6.6f, 0.34f, 0.42f), trim, true);
+            CreateBox("Receiver Inner Inlay", new Vector3(0f, 3.05f, 12.16f), new Vector3(4.9f, 3.65f, 0.08f), crystal, false);
+
+            GameObject receiverSurface = new GameObject("Shadow Receiver Surface");
+            receiverSurface.transform.SetParent(worldRoot, false);
+            receiverSurface.transform.position = new Vector3(0f, 3.05f, 11.96f);
+            receiverSurface.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+            BoxCollider region = receiverSurface.AddComponent<BoxCollider>();
+            region.size = new Vector3(5.15f, 0.12f, 3.55f);
+            receiver = receiverSurface.AddComponent<ShadowPuzzleReceiver>();
+            receiverSurface.AddComponent<ReceiverSurfaceMarker>();
+        }
+
+        private void BuildPuzzleLight()
+        {
+            GameObject sunObject = new GameObject("Puzzle Sun — Movable Directional Light");
+            sunObject.transform.SetParent(worldRoot, false);
+            sunObject.transform.rotation = Quaternion.Euler(18f, 40f, 0f);
+
+            puzzleSun = sunObject.AddComponent<Light>();
+            puzzleSun.type = LightType.Directional;
+            puzzleSun.color = new Color(1f, 0.82f, 0.61f);
+            puzzleSun.intensity = 1.25f;
+            puzzleSun.shadows = LightShadows.Soft;
+            puzzleSun.shadowStrength = 1f;
+            puzzleSun.shadowBias = 0.045f;
+            puzzleSun.shadowNormalBias = 0.35f;
+            puzzleSun.renderMode = LightRenderMode.ForcePixel;
+            RenderSettings.sun = puzzleSun;
+        }
+
+        private void BuildShadowReceiver()
+        {
+            if (receiver == null || puzzleSun == null)
+                return;
+
+            LayerMask casterMask = 1 << ShadowCasterLayer;
+            receiver.Configure(puzzleSun, receiver.GetComponent<BoxCollider>(), casterMask);
+
+            GameObject shadowCaster = CreateBox(
+                "Alignment Obelisk — Shadow Caster",
+                new Vector3(0f, 2.0f, 9.15f),
+                new Vector3(2.85f, 3.35f, 0.72f),
+                CreateMaterial(new Color(0.24f, 0.27f, 0.29f), 0.12f, 0.35f),
+                true);
+            shadowCaster.layer = ShadowCasterLayer;
+
+            GameObject casterCap = CreateBox(
+                "Obelisk Crown",
+                new Vector3(0f, 3.78f, 9.15f),
+                new Vector3(3.35f, 0.38f, 1.0f),
+                CreateMaterial(new Color(0.53f, 0.39f, 0.22f), 0.72f, 0.48f),
+                true);
+            casterCap.layer = ShadowCasterLayer;
+        }
+
+        private void BuildPlayer()
+        {
+            playerRoot = new GameObject("THE_SHADE_Player");
+            playerRoot.transform.SetParent(worldRoot, false);
+            playerRoot.transform.position = new Vector3(0f, 0f, -12.3f);
+
+            CharacterController capsule = playerRoot.AddComponent<CharacterController>();
+            capsule.height = 1.8f;
+            capsule.radius = 0.32f;
+            capsule.center = new Vector3(0f, 0.9f, 0f);
+            capsule.skinWidth = 0.035f;
+            capsule.stepOffset = 0.28f;
+            capsule.slopeLimit = 48f;
+            capsule.minMoveDistance = 0f;
+
+            PlayerInputRouter input = playerRoot.AddComponent<PlayerInputRouter>();
+            playerMotor = playerRoot.AddComponent<ThirdPersonMotor>();
+
+            Material cloth = CreateMaterial(new Color(0.10f, 0.13f, 0.16f), 0.05f, 0.32f);
+            Material armor = CreateMaterial(new Color(0.31f, 0.34f, 0.35f), 0.48f, 0.50f);
+            Material skin = CreateMaterial(new Color(0.48f, 0.37f, 0.30f), 0.02f, 0.42f);
+
+            GameObject visual = new GameObject("Temporary Hero Visual — Replace with Alloy VRM");
+            visual.transform.SetParent(playerRoot.transform, false);
+            GameObject torso = CreatePrimitiveVisual(PrimitiveType.Capsule, "Cloaked Body", new Vector3(0f, 0.93f, 0f), new Vector3(0.66f, 0.92f, 0.48f), cloth, visual.transform);
+            GameObject chest = CreatePrimitiveVisual(PrimitiveType.Cube, "Chest Armor", new Vector3(0f, 1.18f, 0.19f), new Vector3(0.62f, 0.55f, 0.22f), armor, visual.transform);
+            GameObject head = CreatePrimitiveVisual(PrimitiveType.Sphere, "Head", new Vector3(0f, 1.78f, 0.03f), new Vector3(0.34f, 0.38f, 0.34f), skin, visual.transform);
+            CreatePrimitiveVisual(PrimitiveType.Cube, "Shoulder Guard Left", new Vector3(-0.39f, 1.37f, 0.02f), new Vector3(0.26f, 0.25f, 0.42f), armor, visual.transform);
+            CreatePrimitiveVisual(PrimitiveType.Cube, "Shoulder Guard Right", new Vector3(0.39f, 1.37f, 0.02f), new Vector3(0.26f, 0.25f, 0.42f), armor, visual.transform);
+            CreatePrimitiveVisual(PrimitiveType.Cube, "Back Mantle", new Vector3(0f, 0.95f, -0.30f), new Vector3(0.70f, 1.12f, 0.12f), cloth, visual.transform);
+
+            torso.layer = 0;
+            chest.layer = 0;
+            head.layer = 0;
+
+            GameObject cameraObject = new GameObject("THE_SHADE_MainCamera");
+            cameraObject.tag = "MainCamera";
+            cameraObject.transform.position = new Vector3(0f, 3.2f, -17.5f);
+            Camera camera = cameraObject.AddComponent<Camera>();
+            camera.fieldOfView = 58f;
+            camera.nearClipPlane = 0.08f;
+            camera.farClipPlane = 160f;
+            camera.backgroundColor = new Color(0.08f, 0.11f, 0.14f);
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            cameraObject.AddComponent<AudioListener>();
+
+            OrbitCameraRig cameraRig = cameraObject.AddComponent<OrbitCameraRig>();
+            cameraRig.Configure(playerRoot.transform, camera);
+            playerMotor.ConfigureCameraRig(cameraRig);
+        }
+
+        private void BuildPuzzleSequence()
+        {
+            puzzleSequence = gameObject.AddComponent<ShadowPuzzleSequence>();
+            puzzleSequence.ConfigureReceivers(new[] { receiver });
+        }
+
+        private void BuildConsole()
+        {
+            Material bronze = CreateMaterial(new Color(0.45f, 0.27f, 0.13f), 0.78f, 0.62f);
+            Material crystal = CreateMaterial(new Color(0.15f, 0.52f, 0.58f), 0.24f, 0.68f, new Color(0.08f, 0.38f, 0.48f));
+
+            GameObject console = new GameObject("Light Alignment Console");
+            console.transform.SetParent(worldRoot, false);
+            console.transform.position = new Vector3(5.0f, 0f, -5.4f);
+            lightConsole = console.transform;
+
+            CreateBox("Console Pedestal", console.transform.position + new Vector3(0f, 0.64f, 0f), new Vector3(1.15f, 1.28f, 1.15f), bronze, true);
+            CreateCylinder("Console Top Plate", console.transform.position + new Vector3(0f, 1.34f, 0f), new Vector3(1.45f, 0.18f, 1.45f), bronze, true);
+            CreateSphere("Console Light Crystal", console.transform.position + new Vector3(0f, 1.82f, 0f), 0.36f, crystal, false);
+            CreateBox("Console Step", console.transform.position + new Vector3(0f, 0.10f, -0.95f), new Vector3(2.2f, 0.2f, 0.72f), darkMaterial, true);
+        }
+
+        private Material darkMaterial;
+
+        private void BuildGate()
+        {
+            Material gateMetal = CreateMaterial(new Color(0.19f, 0.22f, 0.23f), 0.7f, 0.52f);
+            gateBarrier = CreateBox(
+                "Sealed Observatory Gate — Raises After Puzzle",
+                new Vector3(0f, 2.15f, 17.0f),
+                new Vector3(4.9f, 4.3f, 0.48f),
+                gateMetal,
+                true);
+            gateBarrier.transform.SetParent(worldRoot, true);
+            for (int i = 0; i < 7; i++)
+            {
+                float x = -2.0f + i * 0.66f;
+                CreateBox("Gate Vertical Bar " + i, new Vector3(x, 2.15f, 16.72f), new Vector3(0.10f, 4.15f, 0.12f), darkMaterial, false);
+            }
+        }
+
+        private void BuildInputAndHud()
+        {
+            GameObject eventSystemObject = new GameObject("EventSystem");
+            eventSystemObject.AddComponent<EventSystem>();
+            InputSystemUIInputModule module = eventSystemObject.AddComponent<InputSystemUIInputModule>();
+            module.AssignDefaultActions();
+
+            GameObject canvasObject = new GameObject("THE_SHADE_UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            hud = gameObject.AddComponent<MobileGameHUD>();
+            hud.Configure(Camera.main != null ? Camera.main.GetComponent<OrbitCameraRig>() : FindObjectOfType<OrbitCameraRig>());
+        }
+
+        private void HandlePlayerInteract()
+        {
+            if (gateOpening || puzzleSequence == null || puzzleSequence.IsSolved)
+                return;
+
+            if (lightConsole == null || playerRoot == null || Vector3.Distance(playerRoot.position, lightConsole.position) > 4.2f)
+            {
+                SetStatus("اقترب من منصة الضوء النحاسية أولاً.");
+                return;
+            }
+
+            Vector3 angles = puzzleSun.transform.eulerAngles;
+            float currentYaw = Mathf.DeltaAngle(0f, angles.y);
+            float alignedYaw = Mathf.MoveTowards(currentYaw, 0f, 10f);
+            angles.y = alignedYaw;
+            puzzleSun.transform.rotation = Quaternion.Euler(angles);
+
+            if (Mathf.Abs(alignedYaw) <= 0.5f)
+                SetStatus("تم ضبط اتجاه الضوء. راقب الظل على اللوحة أمام البوابة.");
+            else
+                SetStatus("اتجاه الضوء تغيّر. استمر في الضبط حتى يستقر الظل على اللوحة.");
+        }
+
+        private void Update()
+        {
+            if (!built || gateOpening || puzzleSequence == null || !puzzleSequence.IsSolved)
+                return;
+
+            gateOpening = true;
+            StartCoroutine(OpenGate());
+        }
+
+        private System.Collections.IEnumerator OpenGate()
+        {
+            SetStatus("اكتمل اللغز. بوابة المرصد تُفتح الآن.");
+            Vector3 start = gateBarrier.transform.position;
+            Vector3 end = start + Vector3.up * 5.2f;
+            float elapsed = 0f;
+            const float duration = 2.4f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                gateBarrier.transform.position = Vector3.Lerp(start, end, t);
+                yield return null;
+            }
+
+            gateBarrier.transform.position = end;
+            SetStatus("الطريق إلى قلب المرصد أصبح مفتوحاً. تابع الاستكشاف.");
+        }
+
+        private void BuildArch(string objectName, Vector3 position, float width, float height, float depth, Material stone, Material trim)
+        {
+            if (TrySpawnImportedPrefab("arch", objectName, position, width, height))
+                return;
+
+            float radius = width * 0.5f - 0.85f;
+            BuildColumn(objectName + " Left Pier", position + new Vector3(-radius, 0f, 0f), height * 0.68f, 0.62f, stone);
+            BuildColumn(objectName + " Right Pier", position + new Vector3(radius, 0f, 0f), height * 0.68f, 0.62f, stone);
+            CreateBox(objectName + " Lintel", position + new Vector3(0f, height * 0.69f, 0f), new Vector3(width, 0.55f, depth), trim, true);
+
+            for (int i = 0; i <= 10; i++)
+            {
+                float angle = Mathf.Lerp(180f, 0f, i / 10f) * Mathf.Deg2Rad;
+                float x = Mathf.Cos(angle) * radius;
+                float y = height * 0.55f + Mathf.Sin(angle) * radius * 0.74f;
+                GameObject voussoir = CreateBox(
+                    objectName + " Arch Stone " + i,
+                    position + new Vector3(x, y, 0f),
+                    new Vector3(0.82f, 0.72f, depth),
+                    i % 2 == 0 ? stone : trim,
+                    true);
+                voussoir.transform.rotation = Quaternion.Euler(0f, 0f, 90f - angle * Mathf.Rad2Deg);
+            }
+        }
+
+        private void BuildColumn(string objectName, Vector3 position, float height, float radius, Material material)
+        {
+            if (TrySpawnImportedPrefab("column", objectName, position, radius * 2f, height))
+                return;
+
+            CreateCylinder(objectName + " Shaft", position + Vector3.up * (height * 0.5f), new Vector3(radius * 2f, height * 0.5f, radius * 2f), material, true);
+            CreateCylinder(objectName + " Base", position + Vector3.up * 0.18f, new Vector3(radius * 2.5f, 0.18f, radius * 2.5f), material, true);
+            CreateBox(objectName + " Capital", position + Vector3.up * (height + 0.12f), new Vector3(radius * 2.4f, 0.24f, radius * 2.4f), material, true);
+        }
+
+        private bool TrySpawnImportedPrefab(string keyword, string objectName, Vector3 position, float targetWidth, float targetHeight)
+        {
+            if (importedAltarRuinsPrefabs == null || importedAltarRuinsPrefabs.Length == 0)
+                return false;
+
+            GameObject prefab = null;
+            for (int i = 0; i < importedAltarRuinsPrefabs.Length; i++)
+            {
+                GameObject candidate = importedAltarRuinsPrefabs[i];
+                if (candidate != null && candidate.name.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    prefab = candidate;
+                    break;
+                }
+            }
+
+            if (prefab == null)
+                return false;
+
+            GameObject instance = Instantiate(prefab, worldRoot);
+            instance.name = objectName + " — Altar Ruins Asset";
+            instance.transform.position = position;
+
+            if (TryGetBounds(instance.transform, out Bounds bounds))
+            {
+                float horizontalSize = Mathf.Max(bounds.size.x, bounds.size.z);
+                float scaleByWidth = horizontalSize > 0.05f ? targetWidth / horizontalSize : 1f;
+                float scaleByHeight = bounds.size.y > 0.05f ? targetHeight / bounds.size.y : scaleByWidth;
+                float factor = Mathf.Clamp(Mathf.Min(scaleByWidth, scaleByHeight), 0.15f, 4f);
+                instance.transform.localScale *= factor;
+
+                if (TryGetBounds(instance.transform, out Bounds scaled))
+                    instance.transform.position += new Vector3(position.x - scaled.center.x, position.y - scaled.min.y, position.z - scaled.center.z);
+            }
+
+            return true;
+        }
+
+        private GameObject CreateBox(string objectName, Vector3 position, Vector3 scale, Material material, bool withCollider)
+        {
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = objectName;
+            box.transform.SetParent(worldRoot, true);
+            box.transform.position = position;
+            box.transform.localScale = scale;
+            Renderer renderer = box.GetComponent<Renderer>();
+            if (renderer != null)
+                renderer.sharedMaterial = material;
+            if (!withCollider)
+            {
+                Collider collider = box.GetComponent<Collider>();
+                if (collider != null)
+                    Destroy(collider);
+            }
+            return box;
+        }
+
+        private GameObject CreateCylinder(string objectName, Vector3 position, Vector3 scale, Material material, bool withCollider)
+        {
+            GameObject cylinder = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cylinder.name = objectName;
+            cylinder.transform.SetParent(worldRoot, true);
+            cylinder.transform.position = position;
+            cylinder.transform.localScale = scale;
+            Renderer renderer = cylinder.GetComponent<Renderer>();
+            if (renderer != null)
+                renderer.sharedMaterial = material;
+            if (!withCollider)
+            {
+                Collider collider = cylinder.GetComponent<Collider>();
+                if (collider != null)
+                    Destroy(collider);
+            }
+            return cylinder;
+        }
+
+        private GameObject CreateSphere(string objectName, Vector3 position, float diameter, Material material, bool withCollider)
+        {
+            return CreatePrimitiveVisual(PrimitiveType.Sphere, objectName, position, Vector3.one * diameter, material, worldRoot, withCollider);
+        }
+
+        private static GameObject CreatePrimitiveVisual(
+            PrimitiveType type,
+            string objectName,
+            Vector3 localPosition,
+            Vector3 localScale,
+            Material material,
+            Transform parent,
+            bool withCollider = false)
+        {
+            GameObject visual = GameObject.CreatePrimitive(type);
+            visual.name = objectName;
+            visual.transform.SetParent(parent, false);
+            visual.transform.localPosition = localPosition;
+            visual.transform.localScale = localScale;
+            Renderer renderer = visual.GetComponent<Renderer>();
+            if (renderer != null)
+                renderer.sharedMaterial = material;
+
+            if (!withCollider)
+            {
+                Collider collider = visual.GetComponent<Collider>();
+                if (collider != null)
+                    Destroy(collider);
+            }
+
+            return visual;
+        }
+
+        private static Material CreateMaterial(Color color, float metallic, float smoothness, Color? emission = null)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+                shader = Shader.Find("Standard");
+
+            Material material = new Material(shader);
+            material.name = "THE_SHADE_Runtime_" + ColorUtility.ToHtmlStringRGB(color);
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", color);
+            if (material.HasProperty("_Color"))
+                material.SetColor("_Color", color);
+            if (material.HasProperty("_Metallic"))
+                material.SetFloat("_Metallic", metallic);
+            if (material.HasProperty("_Smoothness"))
+                material.SetFloat("_Smoothness", smoothness);
+
+            if (emission.HasValue)
+            {
+                material.EnableKeyword("_EMISSION");
+                if (material.HasProperty("_EmissionColor"))
+                    material.SetColor("_EmissionColor", emission.Value);
+            }
+
+            return material;
+        }
+
+        private static bool TryGetBounds(Transform root, out Bounds bounds)
+        {
+            Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+            bool hasBounds = false;
+            bounds = new Bounds(root.position, Vector3.zero);
+
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] == null || !renderers[i].enabled)
+                    continue;
+
+                if (!hasBounds)
+                {
+                    bounds = renderers[i].bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderers[i].bounds);
+                }
+            }
+
+            return hasBounds;
+        }
+
+        private void SetStatus(string message)
+        {
+            if (hud != null)
+                hud.SetStatus(message);
+        }
+    }
+
+    public sealed class ReceiverSurfaceMarker : MonoBehaviour
+    {
+    }
+}
