@@ -78,7 +78,8 @@ These are level-design targets only. They are not present as playable scenes in 
 - Motion: use Humanoid locomotion clips with in-place translation so the CharacterController remains the single owner of player movement. Add actual foot-contact events or use the distance-based footstep fallback.
 - Camera: maintain collision-aware orbiting, smooth follow, touch drag, pinch zoom and clear framing of the light console and receiver.
 - Light: expose discrete and deliberate direction controls; provide visible mechanical feedback through the console needle and astronomical ring.
-- Environment: use the user-selected Altar Ruins Free kit when it is imported. Keep the procedural architecture as an explicit fallback, not the final art environment.
+- Environment: use the user-selected Altar Ruins Free kit when it is imported. The temporary fallback now uses tiled stone albedo/normal surfaces, warm flickering torch points, restrained volumetric-feeling dust particles, and a cool URP color grade with subtle bloom/vignette. Keep procedural architecture as an explicit fallback, not the final art environment.
+- UI: use the responsive Canvas mission panel and safe-area-aware touch controls; development builds additionally expose FPS, frame time, memory and GPU diagnostics.
 - Readability: the player must always be able to identify the current objective, the light console, the receiver, the gate state and the exit relic.
 - Performance: use Android-specific texture limits, ASTC, streamed mipmaps, tiered URP settings and real-device profiling.
 
