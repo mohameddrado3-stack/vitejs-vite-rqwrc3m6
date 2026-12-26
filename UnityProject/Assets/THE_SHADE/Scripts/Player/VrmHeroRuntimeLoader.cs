@@ -15,7 +15,6 @@ namespace TheShade.Player
     {
         public enum HeroCharacterAsset
         {
-            Surya,
             Alloy,
             Digital,
             Altered,
@@ -253,9 +252,8 @@ namespace TheShade.Player
                     return "Characters/Altered.vrm";
                 case HeroCharacterAsset.Xzander:
                     return "Characters/Xzander.vrm";
-                case HeroCharacterAsset.Surya:
                 default:
-                    return "Characters/Surya.vrm";
+                    return "Characters/Alloy.vrm";
             }
         }
 
