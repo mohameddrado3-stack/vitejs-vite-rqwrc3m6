@@ -23,7 +23,7 @@ namespace TheShade.Player
         }
 
         [Header("Select one licensed VRM character")]
-        [SerializeField] private HeroCharacterAsset selectedCharacter = HeroCharacterAsset.Surya;
+        [SerializeField] private HeroCharacterAsset selectedCharacter = HeroCharacterAsset.Alloy;
         [SerializeField] private RuntimeAnimatorController animatorController;
         [SerializeField] private Transform visualAnchor;
         [SerializeField, Min(1.2f)] private float targetVisualHeight = 1.8f;
