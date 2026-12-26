@@ -2,7 +2,7 @@
 
 **Last recorded verification:** 2026-12-26  
 **Unity development branch:** `unity-foundation`  
-**Verified head before this ledger update:** `2a16a4a1e2af3c9d8ebc8cc62691de544fd9b369`
+**Latest automatically verified code head:** `36310fa52a75a6b06464ad8ad3ac11c74c8c12be`
 
 ## 1. Legacy browser prototype
 
@@ -16,14 +16,14 @@ The `unity-foundation` branch contains a separate Unity 6.7.0f1 / URP 17.7.0 pro
 
 The GitHub Actions run attached to the recorded head completed successfully:
 - Workflow: Quality checks
-- Run ID: 51927406780
+- Run ID: 51941104814
 - Event: pull_request
 - Conclusion: success
-- Commit: `2a16a4a1e2af3c9d8ebc8cc62691de544fd9b369`
+- Commit: `36310fa52a75a6b06464ad8ad3ac11c74c8c12be`
 
-The workflow runs:
+The completed `verify` job reported success for all steps, including dependency installation and the combined check command. The workflow runs:
 1. `npm test` for the legacy browser prototype.
-2. `npm run check:unity-source` for source-level structural checks, package/version pins and required integration tokens.
+2. `npm run check:unity-source` for source-level structural checks, package/version pins, shadow-release hysteresis, puzzle-sequence wiring checks and required integration tokens.
 3. `npm run build` for the legacy Vite web bundle.
 
 The Unity source audit is not a C# compiler. It checks selected source invariants and balanced delimiters; it cannot detect every type, API, package, serialization, or runtime error.
