@@ -1,21 +1,49 @@
-# THE SHADE 2.0 — 3D Rebuild Verification
+# THE SHADE — Verification ledger
 
-## Direction change
-The flat Canvas presentation is retired as the main game presentation. Version 2.0 uses Babylon.js for a real-time 3D scene, orbit camera, directional lighting and shadow maps, glow, a procedural 3D character, touch controls and a ground-plane shadow puzzle.
+**Last recorded verification:** 2026-12-26  
+**Unity development branch:** `unity-foundation`  
+**Verified head before this ledger update:** `2a16a4a1e2af3c9d8ebc8cc62691de544fd9b369`
 
-## Systems
-- Babylon.js scene and rendering lifecycle.
-- Ruined sanctuary environment and portal.
-- Procedural hooded character with idle, walk and jump motion.
-- Follow/orbit camera with touch rotation and pinch zoom.
-- Directional light control and real shadow maps.
-- Sigil activation from projected character shadow.
-- Kinematic movement with acceleration, gravity, jump and obstacle bounds.
-- Mobile joystick, jump and light rotation.
-- Modular audio feedback, local progress and performance mode.
+## 1. Legacy browser prototype
 
-## Automated verification
-Node tests validate the five-region dataset, world bounds, cardinal shadow projection and sigil-distance logic. Vite production build runs in CI.
+The repository root still contains the earlier Babylon.js / Vite prototype. Its automated Node tests cover the legacy region dataset, world bounds, cardinal shadow projection and sigil-distance logic. The Vite production bundle is also built by the root npm check.
 
-## Not claimed
-Automated builds do not replace physical-device GPU testing. Android compatibility, frame rate, touch feel, visual quality and thermal behavior must be checked on real devices. This is an extensible vertical slice, not an attempt to claim AAA production equivalence with MU Dark Awakening.
+These checks are retained as regression coverage for the old prototype. They do not validate the Unity project or prove that the legacy prototype is the intended final Android game.
+
+## 2. Unity foundation — source-level checks
+
+The `unity-foundation` branch contains a separate Unity 6.7.0f1 / URP 17.7.0 project foundation, runtime C# systems, Editor validation tools and production documentation.
+
+The GitHub Actions run attached to the recorded head completed successfully:
+- Workflow: Quality checks
+- Run ID: 51927406780
+- Event: pull_request
+- Conclusion: success
+- Commit: `2a16a4a1e2af3c9d8ebc8cc62691de544fd9b369`
+
+The workflow runs:
+1. `npm test` for the legacy browser prototype.
+2. `npm run check:unity-source` for source-level structural checks, package/version pins and required integration tokens.
+3. `npm run build` for the legacy Vite web bundle.
+
+The Unity source audit is not a C# compiler. It checks selected source invariants and balanced delimiters; it cannot detect every type, API, package, serialization, or runtime error.
+
+## 3. Not verified — release blockers
+
+The following checks have not been completed and must not be represented as passed:
+
+- Opening the Unity project with Editor 6000.7.0f1 and resolving all packages.
+- Unity C# compilation and Editor Console review.
+- Importing and rendering the four VRM model binaries in URP.
+- Importing real Humanoid animation clips and validating retargeting, IK Pass, foot contacts and deformation.
+- Creating and wiring actual Boot and Drowned Observatory scenes; no authored Unity scene is currently committed.
+- Downloading/importing Altar Ruins Free and checking its materials, shaders, colliders and URP 17.7 compatibility.
+- Play Mode testing of movement, camera collision, mobile input, shadow puzzle transitions, save/load and chunk streaming.
+- Building an ARM64 IL2CPP Android Release APK.
+- Installing and testing on physical Android devices, including sustained frame pacing, heat, memory and touch controls.
+
+## 4. Release rule
+
+The Unity project remains a development foundation. A successful Node/CI run is useful source-level evidence, but it is not a Unity build, playable vertical slice, or publishable APK.
+
+Do not mark the game ready for publication until the Unity Editor compile, authored scene validation, Android Release build and physical-device acceptance matrix in `UnityProject/Production/ANDROID_RENDERING_AND_BUILD.md` have all passed and the evidence is recorded here.
