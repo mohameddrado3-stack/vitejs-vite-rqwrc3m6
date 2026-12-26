@@ -43,6 +43,7 @@ namespace TheShade.Player
         public bool IsGrounded => characterController != null && characterController.isGrounded;
         public float CurrentSpeed => horizontalVelocity.magnitude;
         public event Action InteractPressed;
+        public event Action<int> LightRotationRequested;
 
         private void OnValidate()
         {
@@ -102,6 +103,10 @@ namespace TheShade.Player
                 animatorBridge?.TriggerInteract();
                 InteractPressed?.Invoke();
             }
+
+            int lightRotationStep = input.ConsumeLightRotation();
+            if (lightRotationStep != 0)
+                LightRotationRequested?.Invoke(lightRotationStep);
 
             bool groundedBeforeMove = characterController.isGrounded;
             if (groundedBeforeMove)
