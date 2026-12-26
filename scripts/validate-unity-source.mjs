@@ -1,10 +1,3 @@
-
-    if (relative.endsWith('DrownedObservatoryRuntimeBuilder.cs')
-      && (!source.includes('Quaternion.Euler(18f, 50f, 0f)')
-        || !source.includes('hud.SetShadowProgress(receiver.ShadowCoverage, receiver.RequiredShadowCoverage, receiver.IsActive)')
-        || !source.includes('lightNeedle.localRotation = Quaternion.Euler(0f, initialLightYaw, 0f)')
-        || !source.includes('triggerBody.isKinematic = true')))
-      errors.push(relative + ': first mission must start unsolved, show live shadow progress, align the console dial, and use a reliable exit trigger.');
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -212,8 +205,12 @@ for (const relative of requiredFiles) {
       && (!source.includes('playerMotor.LightRotationRequested += RotatePuzzleLight')
         || !source.includes('lightNeedle.localRotation')
         || !source.includes('HandlePuzzleSolved()')
-        || !source.includes('OBJECTIVE: Restore the First Seal')))
-      errors.push(relative + ': first-seal light controls, console feedback or mission objective are not connected.');
+        || !source.includes('OBJECTIVE: Restore the First Seal')
+        || !source.includes('Quaternion.Euler(18f, 50f, 0f)')
+        || !source.includes('hud.SetShadowProgress(receiver.ShadowCoverage, receiver.RequiredShadowCoverage, receiver.IsActive)')
+        || !source.includes('lightNeedle.localRotation = Quaternion.Euler(0f, initialLightYaw, 0f)')
+        || !source.includes('triggerBody.isKinematic = true')))
+      errors.push(relative + ': first mission must start unsolved, show live shadow progress, align the console dial, and use a reliable exit trigger.');
     if (relative.endsWith('MobileGameHUD.cs')) {
       const required = [
         'EnhancedTouchSupport.Enable()',
