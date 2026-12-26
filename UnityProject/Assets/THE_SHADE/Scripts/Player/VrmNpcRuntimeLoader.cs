@@ -24,6 +24,16 @@ namespace TheShade.Player
         public bool IsLoaded => loaded;
         public event Action<GameObject> NpcLoaded;
 
+        public void Configure(string relativePath, float height, float yaw)
+        {
+            if (loading || loaded)
+                return;
+
+            streamingAssetsRelativePath = relativePath;
+            targetHeight = Mathf.Max(1.2f, height);
+            yawOffset = yaw;
+        }
+
         private void Awake()
         {
             if (visualAnchor == null)
