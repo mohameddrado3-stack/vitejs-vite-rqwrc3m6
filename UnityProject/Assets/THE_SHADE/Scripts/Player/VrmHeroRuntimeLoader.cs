@@ -37,6 +37,15 @@ namespace TheShade.Player
         private bool isLoading;
         private bool hasLoaded;
 
+        public event Action<GameObject> CharacterLoaded;
+
+        public void SetSelectedCharacter(HeroCharacterAsset character)
+        {
+            if (isLoading || hasLoaded)
+                return;
+            selectedCharacter = character;
+        }
+
         private void Awake()
         {
             motor = GetComponent<ThirdPersonMotor>();
@@ -238,6 +247,7 @@ namespace TheShade.Player
 
             hasLoaded = true;
             isLoading = false;
+            CharacterLoaded?.Invoke(loadedVrm.gameObject);
         }
 
         private static string GetCharacterRelativePath(HeroCharacterAsset character)
