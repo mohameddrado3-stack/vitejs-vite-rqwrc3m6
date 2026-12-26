@@ -179,6 +179,11 @@ namespace TheShade.EditorTools
                 FootstepAudio footsteps = playerRoot.AddComponent<FootstepAudio>();
                 footsteps.Configure(animator);
 
+                CharacterAnimationEventRelay eventRelay = animator.GetComponent<CharacterAnimationEventRelay>();
+                if (eventRelay == null)
+                    eventRelay = animator.gameObject.AddComponent<CharacterAnimationEventRelay>();
+                eventRelay.Configure(footsteps);
+
                 SerializedObject motorSerialized = new SerializedObject(motor);
                 SerializedProperty bridgeProperty = motorSerialized.FindProperty("animatorBridge");
                 if (bridgeProperty != null)
