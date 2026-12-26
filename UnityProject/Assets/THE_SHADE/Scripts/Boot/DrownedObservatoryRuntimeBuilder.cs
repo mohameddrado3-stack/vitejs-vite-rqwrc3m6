@@ -138,6 +138,8 @@ namespace TheShade.Runtime
             Volume volume = volumeObject.AddComponent<Volume>();
             volume.isGlobal = true;
             volume.priority = 10f;
+            bool constrainedDevice = (SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 4000)
+                || (SystemInfo.processorCount > 0 && SystemInfo.processorCount <= 4);
             volume.weight = constrainedDevice ? 0.68f : 1f;
 
             VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
@@ -145,8 +147,6 @@ namespace TheShade.Runtime
 
             Bloom bloom = profile.Add<Bloom>(true);
             bloom.threshold.value = 1.25f;
-            bool constrainedDevice = (SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 4000)
-                || (SystemInfo.processorCount > 0 && SystemInfo.processorCount <= 4);
             bloom.intensity.value = constrainedDevice ? 0.13f : 0.26f;
             bloom.scatter.value = 0.58f;
             bloom.tint.value = new Color(0.72f, 0.86f, 1f, 1f);
