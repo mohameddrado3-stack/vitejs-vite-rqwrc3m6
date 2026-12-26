@@ -302,6 +302,7 @@ namespace TheShade.Runtime
 
             VrmHeroRuntimeLoader heroLoader = playerRoot.AddComponent<VrmHeroRuntimeLoader>();
             heroLoader.SetSelectedCharacter(selectedHero);
+            heroLoader.SetAllowMissingAssetFallback(true);
             heroLoader.CharacterLoaded += _ => visual.SetActive(false);
 
             torso.layer = 0;
