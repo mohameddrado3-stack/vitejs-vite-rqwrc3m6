@@ -13,6 +13,7 @@ namespace TheShade.Performance
         private bool visible = true;
         private GUIStyle boxStyle;
         private GUIStyle textStyle;
+        private Texture2D backgroundTexture;
 
         private void Update()
         {
@@ -35,7 +36,7 @@ namespace TheShade.Performance
 
         private void OnGUI()
         {
-            if (!visible || !Debug.isDebugBuild)
+            if (!visible || (!Application.isEditor && !Debug.isDebugBuild))
                 return;
 
             EnsureStyles();
@@ -45,13 +46,15 @@ namespace TheShade.Performance
             if (string.IsNullOrEmpty(graphics))
                 graphics = "Unknown GPU";
 
-            Rect rect = new Rect(14f, 14f, Mathf.Min(430f, Screen.width * 0.42f), 76f);
+            Rect rect = new Rect(12f, 12f, Mathf.Min(330f, Screen.width * 0.17f), 68f);
             GUI.Box(rect, GUIContent.none, boxStyle);
             GUI.Label(new Rect(rect.x + 12f, rect.y + 7f, rect.width - 20f, 22f),
                 string.Format("FPS {0:0}   FRAME {1:0.0} ms   RAM {2:0} MB", fps, frameMs, allocatedMemoryMb),
                 textStyle);
-            GUI.Label(new Rect(rect.x + 12f, rect.y + 34f, rect.width - 20f, 22f),
-                string.Format("{0}  •  {1}x{2}  •  TARGET {3}", graphics, Screen.width, Screen.height, Application.targetFrameRate),
+            if (graphics.Length > 22)
+                graphics = graphics.Substring(0, 22);
+            GUI.Label(new Rect(rect.x + 12f, rect.y + 32f, rect.width - 20f, 22f),
+                string.Format("{0}  {1}x{2}  T{3}", graphics, Screen.width, Screen.height, Application.targetFrameRate),
                 textStyle);
         }
 
@@ -62,7 +65,7 @@ namespace TheShade.Performance
 
             boxStyle = new GUIStyle(GUI.skin.box)
             {
-                normal = { background = MakePixel(new Color(0.025f, 0.04f, 0.055f, 0.82f)) }
+                normal = { background = backgroundTexture = MakePixel(new Color(0.025f, 0.04f, 0.055f, 0.82f)) }
             };
             textStyle = new GUIStyle(GUI.skin.label)
             {
@@ -71,6 +74,12 @@ namespace TheShade.Performance
                 alignment = TextAnchor.MiddleLeft,
                 normal = { textColor = new Color(0.76f, 0.86f, 0.88f) }
             };
+        }
+
+        private void OnDestroy()
+        {
+            if (backgroundTexture != null)
+                Destroy(backgroundTexture);
         }
 
         private static Texture2D MakePixel(Color color)
