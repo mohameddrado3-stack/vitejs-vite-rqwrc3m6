@@ -9,6 +9,7 @@ namespace TheShade.Input
         private static Vector2 lookDelta;
         private static bool jumpPressed;
         private static bool interactPressed;
+        private static int lightRotationStep;
 
         public static void AddLookDelta(Vector2 delta) => lookDelta += delta;
         public static Vector2 ConsumeLookDelta()
@@ -27,6 +28,13 @@ namespace TheShade.Input
         }
 
         public static void PressInteract() => interactPressed = true;
+        public static void RotateLight(int step) => lightRotationStep = Mathf.Clamp(lightRotationStep + step, -4, 4);
+        public static int ConsumeLightRotation()
+        {
+            int value = lightRotationStep;
+            lightRotationStep = 0;
+            return value;
+        }
         public static bool ConsumeInteract()
         {
             bool value = interactPressed;
@@ -41,6 +49,7 @@ namespace TheShade.Input
             lookDelta = Vector2.zero;
             jumpPressed = false;
             interactPressed = false;
+            lightRotationStep = 0;
             SprintHeld = false;
         }
     }
