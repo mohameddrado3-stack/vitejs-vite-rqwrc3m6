@@ -32,13 +32,16 @@ The Android setup tool sets ARM64, IL2CPP, Vulkan with OpenGL ES 3 fallback, AST
 
 - Third-person movement with acceleration, braking, turn smoothing, walk/run/sprint, jump buffering and coyote-time jump.
 - Touch joystick with dead-zone shaping, screen-normalized camera drag, two-finger zoom, jump/sprint/interact controls and safe-area fitting.
-- Collision-aware orbit camera with immediate inward collision correction and smoothed outward recovery.
+- Collision-aware orbit camera with immediate inward correction, smoothed recovery and a swept transition path to prevent orbit interpolation through walls.
 - Geometric shadow receiver with activation/release thresholds, time stability and explicit reset.
 - Additive region loading by full scene path and bounded concurrent load operations.
 - Low / Balanced / High URP settings and a device recommendation baseline.
 - Local save service with temporary-file commit and backup recovery.
-- Surface-aware left/right footsteps triggered at animation contact frames.
-- VRM anime character runtime import with VRM 0.x migration, URP MToon10 materials, measured 1.80 m visual scaling, humanoid validation and runtime Animator binding.
+- Surface-aware left/right footsteps triggered at animation contact frames through an Animator-local event relay.
+- Grounded foot-placement IK with smoothed weight blending and player-only self-collider filtering.
+- Runtime landscape lock applied before the first scene loads, in addition to Android PlayerSettings and build-time portrait rejection.
+- VRM anime character runtime import with VRM 0.x migration, URP MToon10 materials, measured 1.80 m visual scaling, humanoid validation, desktop/Android StreamingAssets URI handling and runtime Animator binding.
+- Natural VRM blinking through the model's blink expression.
 
 ## Included Editor tools
 
