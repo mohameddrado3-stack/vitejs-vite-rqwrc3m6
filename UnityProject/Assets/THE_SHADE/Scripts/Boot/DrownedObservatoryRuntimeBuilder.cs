@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using TheShade.CameraSystem;
 using TheShade.Input;
@@ -351,18 +352,24 @@ namespace TheShade.Runtime
 
         private void BuildInputAndHud()
         {
-            GameObject eventSystemObject = new GameObject("EventSystem");
-            eventSystemObject.AddComponent<EventSystem>();
-            InputSystemUIInputModule module = eventSystemObject.AddComponent<InputSystemUIInputModule>();
-            module.AssignDefaultActions();
+            if (FindObjectOfType<EventSystem>() == null)
+            {
+                GameObject eventSystemObject = new GameObject("EventSystem");
+                eventSystemObject.AddComponent<EventSystem>();
+                InputSystemUIInputModule module = eventSystemObject.AddComponent<InputSystemUIInputModule>();
+                module.AssignDefaultActions();
+            }
 
-            GameObject canvasObject = new GameObject("THE_SHADE_UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            Canvas canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
+            if (FindObjectOfType<GraphicRaycaster>() == null)
+            {
+                GameObject canvasObject = new GameObject("THE_SHADE_UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+                Canvas canvas = canvasObject.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.matchWidthOrHeight = 0.5f;
+            }
 
             hud = gameObject.AddComponent<MobileGameHUD>();
             hud.Configure(Camera.main != null ? Camera.main.GetComponent<OrbitCameraRig>() : FindObjectOfType<OrbitCameraRig>());
@@ -566,7 +573,8 @@ namespace TheShade.Runtime
 
         private static Material CreateMaterial(Color color, float metallic, float smoothness, Color? emission = null)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            bool usingUrp = GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset;
+            Shader shader = Shader.Find(usingUrp ? "Universal Render Pipeline/Lit" : "Standard");
             if (shader == null)
                 shader = Shader.Find("Standard");
 
