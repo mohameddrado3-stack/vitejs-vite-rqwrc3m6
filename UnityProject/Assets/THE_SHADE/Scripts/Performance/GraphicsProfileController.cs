@@ -34,7 +34,7 @@ namespace TheShade.Performance
             shadowDistance = 28f,
             lodBias = 1f,
             msaaSamples = 2,
-            targetFrameRate = 45
+            targetFrameRate = 60
         };
         [SerializeField] private Profile high = new Profile
         {
@@ -84,10 +84,20 @@ namespace TheShade.Performance
             int graphicsMemoryMb = SystemInfo.graphicsMemorySize;
             int cpuCores = SystemInfo.processorCount;
 
-            if (memoryMb < 4000 || graphicsMemoryMb < 1500 || cpuCores <= 4)
+            bool lowSystemMemory = memoryMb > 0 && memoryMb < 4000;
+            bool lowCpuBudget = cpuCores > 0 && cpuCores <= 4;
+            bool lowDedicatedGraphicsMemory = graphicsMemoryMb > 0 && graphicsMemoryMb < 768;
+
+            // Some Android GPUs report zero dedicated graphics memory because they use shared system RAM.
+            // Treat zero as unknown instead of incorrectly forcing every shared-memory device to Low.
+            if (lowSystemMemory || lowCpuBudget || lowDedicatedGraphicsMemory)
                 return GraphicsTier.Low;
 
-            if (memoryMb >= 8000 && graphicsMemoryMb >= 4000 && cpuCores >= 8)
+            bool strongSystemMemory = memoryMb >= 8000;
+            bool strongCpuBudget = cpuCores >= 8;
+            bool strongGraphicsMemory = graphicsMemoryMb == 0 || graphicsMemoryMb >= 3000;
+
+            if (strongSystemMemory && strongCpuBudget && strongGraphicsMemory)
                 return GraphicsTier.High;
 
             return GraphicsTier.Balanced;
