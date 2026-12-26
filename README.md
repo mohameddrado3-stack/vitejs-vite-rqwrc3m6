@@ -4,18 +4,19 @@
 
 ## حالة النقل الحالية
 
-داخل UnityProject توجد أنظمة الحركة والكاميرا واللمس وحساسات الظل والحفظ. أُضيف الآن مُنشئ مشهد تلقائي لمنطقة Drowned Observatory يجهز نقطة التشغيل، واجهة اللمس، وحدة ضبط الضوء، وحلقة لغز تفتح البوابة.
+فرع التطوير `unity-foundation` يحتوي على أساس Unity منفصل داخل مجلد `UnityProject`: حركة منظور ثالث، كاميرا، تحكم لمس متعدد، حساسات ظل، وحدة ضبط ضوء، تسلسل لغز يفتح البوابة، ومُنشئ لمنطقة Drowned Observatory.
 
-أُضيفت أيضًا أدوات داخل Unity Editor لضبط إعدادات Android، فحص استيراد الأصول، والتحقق من الشخصية والـAnimator ومناطق الألغاز.
+كود Unity Editor مهيأ لإنشاء مشهد البداية وإعداد URP وInput System تلقائيًا عند فتح المشروع. المنطقة تستخدم حاليًا أطلالًا إجرائية مؤقتة؛ كود ربط Altar Ruins Free موجود، لكن ملفات الحزمة الأصلية لم تُستورد بعد.
 
-**هذا ليس إصدارًا نهائيًا أو APK جاهزًا.** مشهد البداية يُنشأ تلقائيًا عند فتح المشروع في Unity Editor ويستخدم هندسة أطلال مؤقتة إلى أن تتوفر حزمة Altar Ruins Free المختارة ويتم ربطها. الشخصية النهائية والأنيميشن والصوتيات ما زالت تحتاج استيرادًا، ولم يُجرَ Unity compilation أو Android device test في بيئة العمل الحالية.
+**هذا ليس إصدارًا نهائيًا أو APK جاهزًا.** لم يتم تشغيل Unity Editor أو تجميع C# أو اختبار المشهد في Play Mode أو بناء نسخة Android في بيئة العمل الحالية.
 
-## مجلد UnityProject
+## أين توجد نسخة Unity؟
 
-- Assets/THE_SHADE/Scripts/: أنظمة اللعبة مفصولة حسب المجال، بالإضافة إلى مُنشئ العالم وواجهة اللمس.
-- Assets/THE_SHADE/Editor/: إعداد Android وفحص الأصول والمشهد والشخصية.
-- Production/: ميزانية المحتوى والحجم، المقاسات، مواصفات المنطقة الأولى، ورسوميات Android.
-- Packages/manifest.json: URP وInput System وuGUI.
+- [فرع Unity Foundation](https://github.com/mohameddrado3-stack/vitejs-vite-rqwrc3m6/tree/unity-foundation)
+- [مجلد المشروع](https://github.com/mohameddrado3-stack/vitejs-vite-rqwrc3m6/tree/unity-foundation/UnityProject)
+- [Pull Request #1](https://github.com/mohameddrado3-stack/vitejs-vite-rqwrc3m6/pull/1)
+
+الفرع ما زال Draft وغير مدموج؛ لذلك معاينة `main` لا تعرض مشروع Unity الجديد.
 
 ## هدف الحجم والجودة
 
@@ -23,4 +24,4 @@
 
 ## النموذج القديم
 
-المجلد src/ يحتفظ بنموذج Babylon.js التجريبي فقط. وأي APK قديم مبني منه ليس الإصدار النهائي ولا يُقاس به مستوى الجودة المطلوب.
+المجلد `src/` يحتفظ بنموذج Babylon.js التجريبي فقط. وأي APK قديم مبني منه ليس الإصدار النهائي ولا يُقاس به مستوى الجودة المطلوب.
