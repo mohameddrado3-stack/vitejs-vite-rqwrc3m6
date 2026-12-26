@@ -62,11 +62,9 @@ namespace TheShade.Player
             if (isLoading || hasLoaded)
                 yield break;
 
-            if (animatorController == null)
-            {
-                Debug.LogError("THE SHADE: assign the generated Humanoid Animator Controller before loading the VRM hero.", this);
-                yield break;
-            }
+            bool hasAnimationController = animatorController != null;
+            if (!hasAnimationController)
+                Debug.LogWarning("THE SHADE: no Humanoid Animator Controller is assigned. The selected VRM will still load and remain visible; locomotion animation and animation-event footsteps will stay inactive until a controller is assigned.", this);
 
             isLoading = true;
             string relativePath = GetCharacterRelativePath(selectedCharacter);
@@ -210,21 +208,24 @@ namespace TheShade.Player
             animator.runtimeAnimatorController = animatorController;
             animator.applyRootMotion = false;
 
-            CharacterAnimatorBridge bridge = animator.GetComponent<CharacterAnimatorBridge>();
-            if (bridge == null)
-                bridge = animator.gameObject.AddComponent<CharacterAnimatorBridge>();
-            bridge.Configure(animator, transform);
-            motor.ConfigureAnimatorBridge(bridge);
+            if (hasAnimationController)
+            {
+                CharacterAnimatorBridge bridge = animator.GetComponent<CharacterAnimatorBridge>();
+                if (bridge == null)
+                    bridge = animator.gameObject.AddComponent<CharacterAnimatorBridge>();
+                bridge.Configure(animator, transform);
+                motor.ConfigureAnimatorBridge(bridge);
 
-            FootstepAudio footsteps = GetComponent<FootstepAudio>();
-            if (footsteps == null)
-                footsteps = gameObject.AddComponent<FootstepAudio>();
-            footsteps.Configure(animator);
+                FootstepAudio footsteps = GetComponent<FootstepAudio>();
+                if (footsteps == null)
+                    footsteps = gameObject.AddComponent<FootstepAudio>();
+                footsteps.Configure(animator);
 
-            CharacterAnimationEventRelay eventRelay = animator.GetComponent<CharacterAnimationEventRelay>();
-            if (eventRelay == null)
-                eventRelay = animator.gameObject.AddComponent<CharacterAnimationEventRelay>();
-            eventRelay.Configure(footsteps);
+                CharacterAnimationEventRelay eventRelay = animator.GetComponent<CharacterAnimationEventRelay>();
+                if (eventRelay == null)
+                    eventRelay = animator.gameObject.AddComponent<CharacterAnimationEventRelay>();
+                eventRelay.Configure(footsteps);
+            }
 
             if (logModelMeasurements)
             {
