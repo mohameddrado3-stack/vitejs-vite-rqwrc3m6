@@ -91,7 +91,7 @@ namespace TheShade.Puzzle
                 : 0f;
 
             bool shouldBeActive = IsActive
-                ? ShadowCoverage >= releaseShadowCoverage
+                ? ShadowCoverage > releaseShadowCoverage
                 : ShadowCoverage >= requiredShadowCoverage;
 
             UpdateStableState(shouldBeActive);
