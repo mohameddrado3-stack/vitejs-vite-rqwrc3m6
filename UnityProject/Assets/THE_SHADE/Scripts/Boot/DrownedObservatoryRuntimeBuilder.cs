@@ -37,6 +37,7 @@ namespace TheShade.Runtime
         private GameObject gateBarrier;
         private Transform exitCore;
         private RegionExitTrigger exitTrigger;
+        private AudioSource gameplaySfx;
         private bool regionCompleted;
         private bool gateOpening;
         private bool built;
@@ -259,6 +260,15 @@ namespace TheShade.Runtime
             puzzleSun.shadowNormalBias = 0.35f;
             puzzleSun.renderMode = LightRenderMode.ForcePixel;
             RenderSettings.sun = puzzleSun;
+
+            gameplaySfx = GetComponent<AudioSource>();
+            if (gameplaySfx == null)
+                gameplaySfx = gameObject.AddComponent<AudioSource>();
+            gameplaySfx.playOnAwake = false;
+            gameplaySfx.loop = false;
+            gameplaySfx.spatialBlend = 0.25f;
+            gameplaySfx.volume = 0.72f;
+            gameplaySfx.dopplerLevel = 0f;
         }
 
         private void BuildShadowReceiver()
@@ -584,11 +594,13 @@ namespace TheShade.Runtime
             if (astronomicalRing != null)
                 astronomicalRing.localRotation = Quaternion.Euler(0f, nextYaw * 0.35f, 0f);
 
+            PlayGameplaySfx(ProceduralSoundLibrary.LightClick);
             SetStatus("LIGHT " + Mathf.RoundToInt(nextYaw) + "°  •  Align the obelisk shadow with the first seal.");
         }
 
         private void HandlePuzzleSolved()
         {
+            PlayGameplaySfx(ProceduralSoundLibrary.SealChime);
             SetStatus("FIRST SEAL RESTORED. The observatory gate is opening.");
         }
 
@@ -616,6 +628,7 @@ namespace TheShade.Runtime
 
         private System.Collections.IEnumerator OpenGate()
         {
+            PlayGameplaySfx(ProceduralSoundLibrary.GateRumble);
             SetStatus("Puzzle solved. The observatory gate is opening.");
             Vector3 start = gateBarrier.transform.position;
             Vector3 end = start + Vector3.up * 5.2f;
@@ -969,6 +982,13 @@ namespace TheShade.Runtime
             }
 
             return hasBounds;
+        }
+
+        private void PlayGameplaySfx(AudioClip clip)
+        {
+            if (gameplaySfx == null || clip == null)
+                return;
+            gameplaySfx.PlayOneShot(clip);
         }
 
         private void SetStatus(string message)
