@@ -28,19 +28,19 @@ namespace TheShade.EditorTools
             if (developmentBuild)
             {
                 if (blockers.Count > 0)
-                    Debug.LogWarning("THE SHADE development build has release blockers:
-- " + string.Join("
-- ", blockers));
+                {
+                    string separator = System.Environment.NewLine + "- ";
+                    Debug.LogWarning("THE SHADE development build has release blockers:" + separator + string.Join(separator, blockers));
+                }
                 return;
             }
 
             if (blockers.Count > 0)
             {
                 throw new BuildFailedException(
-                    "THE SHADE Android Release blocked. Resolve these items before shipping:
-- "
-                    + string.Join("
-- ", blockers));
+                    "THE SHADE Android Release blocked. Resolve these items before shipping:"
+                    + System.Environment.NewLine + "- "
+                    + string.Join(System.Environment.NewLine + "- ", blockers));
             }
         }
 
@@ -59,11 +59,9 @@ namespace TheShade.EditorTools
 
             EditorUtility.DisplayDialog(
                 "THE SHADE — Release Blockers",
-                blockers.Count + " item(s) must be resolved before an Android Release build:
-
-• "
-                + string.Join("
-• ", blockers),
+                blockers.Count + " item(s) must be resolved before an Android Release build:"
+                + System.Environment.NewLine + System.Environment.NewLine + "• "
+                + string.Join(System.Environment.NewLine + "• ", blockers),
                 "OK");
         }
 
@@ -87,7 +85,7 @@ namespace TheShade.EditorTools
             if (PlayerSettings.allowedAutorotateToPortrait || PlayerSettings.allowedAutorotateToPortraitUpsideDown)
                 errors.Add("Portrait auto-rotation must be disabled.");
 
-            if ((PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64) == 0)
+            if ((PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64) != AndroidArchitecture.ARM64)
                 errors.Add("Android ARM64 architecture is not enabled.");
 
             if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) != ScriptingImplementation.IL2CPP)
