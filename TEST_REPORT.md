@@ -59,3 +59,28 @@ The working environment used for this repository work has no Unity Editor execut
 This branch is an expanded Unity development foundation with a first-region runtime scene generator. It is **not yet a verified Unity build, final environment integration, or publishable APK**.
 
 Do not mark the game ready for publication until Unity Editor compilation, actual asset import, Play Mode acceptance, Android Release build and physical-device tests have all passed and their evidence is recorded here.
+
+
+## 6. Latest additions after the recorded passing CI snapshot
+
+The following systems have since been added or expanded on `unity-foundation`:
+
+- The mission HUD is now a responsive Unity Canvas UI with safe-area-aware touch controls, live joystick handle movement, camera drag/pinch, jump, sprint, interact and light rotation buttons, plus a shadow-alignment progress bar.
+- The shadow receiver now samples a regular grid along the actual Directional Light vector, computes blocked-ray coverage, and applies separate activation/release thresholds with a stability interval.
+- The receiver's inlay emission and accent point light respond to measured shadow coverage; the seal glows gold when activated.
+- The fallback region uses generated tiled stone albedo/normal maps, a small warm torch-light set with no cast shadows, a bounded dust field (maximum 90 particles), and a restrained URP color grade, bloom and vignette.
+- Alloy receives a procedural idle/locomotion pose only when no real Animator Controller is assigned; the three story NPCs receive a subtle idle fallback. The procedural component yields immediately to a real Animator Controller.
+- A development-only diagnostics overlay reports FPS, frame time, allocated memory, GPU name and resolution.
+- An Android Release readiness gate blocks non-Development Android builds if the scene, URP, ARM64/IL2CPP, landscape settings, four VRM files, an Animator Controller, or the selected Altar Ruins environment is missing. Development builds remain available for early performance tests with the procedural fallback.
+- NPC colliders and interaction prompts remain disabled until their VRM asset loads successfully, preventing invisible blockers.
+
+**Verification status for these latest additions:** source changes are present on the branch, but a completed CI result for the current latest head has not been confirmed in this work session. These changes have not been compiled or run inside Unity Editor. They must be treated as unverified until the GitHub Actions run completes and then Unity Editor/Play Mode checks pass.
+
+## 7. First two test passes — planned acceptance sequence
+
+To keep Android device testing to two controlled passes:
+
+1. **Development pass:** open the project in Unity 6.7.0f1, wait for package import, confirm zero Console errors, open the generated Drowned Observatory scene, run the scene validators, build one ARM64 Development APK, then complete the full first mission while recording the development overlay (FPS/frame time/memory/GPU). Verify movement in all directions, jump/landing, camera collision, safe-area controls, light adjustment, shadow charging/release, gate opening and exit trigger.
+2. **Release-candidate pass:** only after fixing every error from pass 1, import the actual Altar Ruins package, bind its models, verify the four VRMs and real Humanoid animation clips, run the Release readiness gate, build ARM64 IL2CPP Release, install on the target device, and complete one full mission again. Record Build Report size, sustained frame rate, memory and thermal behavior.
+
+A passing web/Node/source audit is not a substitute for either Android pass.
