@@ -298,6 +298,10 @@ for (const relative of requiredFiles) {
         || !source.includes('stableActivationSeconds')))
       errors.push(relative + ': shadow receiver must sample the actual directional-light ray, calculate coverage and apply activation/release stability.');
     if (relative.endsWith('SceneQualityValidator.cs')
+      && (source.includes('serializedReceiver.FindProperty')
+        || !source.includes('serialized.FindProperty("shadowCasterLayers")')))
+      errors.push(relative + ': shadow caster layer validation must use the declared SerializedObject.');
+    if (relative.endsWith('SceneQualityValidator.cs')
       && (!source.includes('ShadowPuzzleSequence[] sequences')
         || !source.includes('visible shadows are disabled on the puzzle light.')
         || !source.includes('errors.Add(path + ": visible shadows are disabled on the puzzle light.")')))
