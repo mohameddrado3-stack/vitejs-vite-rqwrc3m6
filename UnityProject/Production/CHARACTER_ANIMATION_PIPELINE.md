@@ -1,49 +1,62 @@
 # THE SHADE — Hero character and animation pipeline
 
-## Chosen character candidate
+## Selected character set
 
-Surya is a CC0 anime-style VRM 0.x character published by Broadside. The publisher lists 9,677 triangles and 17 facial expressions and explicitly states commercial reuse is permitted. This is a candidate asset, not yet a checked-in game asset.
+The user supplied four Broadside anime-style VRM 0.x characters on 2026-12-26. The runtime Inspector selector exposes these exact choices:
 
-Source: https://broadside2037.com/vrchat-avatars/anime-sweatband-surya-1127
+| Character | Triangles | Humanoid bones | Expressions | Materials | Embedded images | Animation clips |
+|---|---:|---:|---:|---:|---:|---:|
+| Alloy #5450 | 11,739 | 54 | 17 | 3 | 4 | 0 |
+| Digital #3561 | 10,162 | 54 | 17 | 2 | 4 | 0 |
+| Altered #3170 | 9,793 | 54 | 17 | 3 | 4 | 0 |
+| Xzander #6973 | 10,001 | 54 | 17 | 3 | 4 | 0 |
 
-The model's license and original source must remain in the asset register. Do not include an entire avatar collection or unrelated model pack in the game.
+**Default selection: Alloy.** The user may select Digital, Altered or Xzander in the `VrmHeroRuntimeLoader` Inspector dropdown. Each model archive README and embedded VRM metadata identify the files as CC0 1.0. The asset register records the source pages and inspection state.
+
+The model binaries are staged in a prepared project-path ZIP for the conversation. They are not committed to this Git branch. Do not claim any of the characters is already present in the Unity project until the matching `.vrm` file has been copied into StreamingAssets.
 
 ## Why the import route matters
 
-THE SHADE uses URP. UniVRM documents that VRM 0.x MToon is not supported directly in URP. The recommended path for a VRM 0.x file is to load it through the VRM 1.0 loader with VRM 0.x migration enabled, and provide the URP MToon10 material descriptor generator.
+THE SHADE uses URP. UniVRM's legacy VRM 0.x MToon path is not the intended URP material route. The runtime loader therefore calls `Vrm10.LoadBytesAsync` with VRM 0.x migration enabled and supplies `UrpVrm10MaterialDescriptorGenerator`.
 
-The runtime loader in Scripts/Player/VrmHeroRuntimeLoader.cs follows that path:
-- Reads one VRM file from StreamingAssets/Characters.
-- Loads it using Vrm10.LoadBytesAsync with canLoadVrm0X enabled.
-- Uses UrpVrm10MaterialDescriptorGenerator for URP-compatible toon materials.
-- Measures renderer bounds and scales the model to 1.80 metres.
-- Grounds the visual mesh to the player's world-space ground plane.
-- Requires and validates a Humanoid Avatar.
-- Connects the imported Animator to the generated controller, CharacterAnimatorBridge, and footstep event system.
-- Logs final model height, applied scale, and triangle count.
-- Adds a lightweight VRM expression driver for randomized, smoothly timed natural blinking; it resets the blink weight when disabled.
-
-Do not drag a VRM 0.x file into the regular VRM 0.x importer and assume its MToon materials will render correctly in URP.
+The current loader:
+- Reads one selected model from `Assets/StreamingAssets/Characters/`.
+- Supports Alloy, Digital, Altered and Xzander, with Alloy as the default.
+- Measures renderer bounds and scales the visual to the configured target height (1.80 m by default).
+- Grounds the visible model against the player root.
+- Validates that the imported Animator has a valid Humanoid Avatar.
+- Adds the VRM blink-expression driver.
+- Connects grounded foot IK and animation-event footsteps only when an Animator Controller is assigned.
+- Allows the model to load without a controller; without one, it remains in its imported rest pose and does not have locomotion animation.
 
 ## Required project setup
 
-1. Install the pinned UniVRM UPM packages from Packages/manifest.json.
-2. Put the licensed character file at Assets/StreamingAssets/Characters/Surya.vrm.
-3. In Unity, select the imported Humanoid animation clips and run THE SHADE → Character → Build Humanoid Hero.
-4. Assign the generated Animator Controller to VrmHeroRuntimeLoader on the player root.
-5. Keep the character root as the CharacterController owner; the loaded visual model is a child and must not own player movement.
-6. Run THE SHADE → Quality → Validate Selected Player and Validate Scene Systems.
-7. Test on a physical Android device at the target landscape resolution.
+1. Resolve the pinned UniVRM v0.131.4 packages from `Packages/manifest.json`.
+2. Copy the selected, licensed model to its exact runtime path:
+   - `Assets/StreamingAssets/Characters/Alloy.vrm`
+   - `Assets/StreamingAssets/Characters/Digital.vrm`
+   - `Assets/StreamingAssets/Characters/Altered.vrm`
+   - `Assets/StreamingAssets/Characters/Xzander.vrm`
+3. Open the player root and set the `Selected Character` dropdown.
+4. For a stationary visual verification, the model can load without an Animator Controller.
+5. For playable movement, import the Humanoid animation clips listed below and use **THE SHADE → Character → Build Humanoid Hero** with a Humanoid prefab and the required clips.
+6. Assign the generated Animator Controller to `VrmHeroRuntimeLoader` (or use the generated player prefab route consistently).
+7. Check the player capsule, visual bounds, foot contact, head clearance, shoulder width and camera framing.
+8. Run **THE SHADE → Quality → Validate Selected Player** and **Validate Scene Systems**.
+9. Test import, animation retargeting, Play Mode and StreamingAssets loading in the exact Unity 6.7 / URP 17.7 project before accepting the character.
 
-## Scale and proportion rules
+The runtime loader route and the Editor prefab-generation route are distinct workflows. The wizard does not download models or invent animation clips.
 
-The gameplay root and CharacterController remain 1 Unity unit = 1 metre, 1.80 m tall, 0.32 m radius, centred at 0.90 m. Only the visual model is scaled from its measured renderer bounds. Never scale the player root to fix a mismatched model.
+## Scale and proportions
 
-The import log is the source of truth for the measured visual bounds. Check foot contact, head clearance, shoulder width, camera framing and collider fit after import.
+The gameplay root and CharacterController use 1 Unity unit = 1 metre. Target height is 1.80 m, capsule radius is approximately 0.32 m, and the capsule center is 0.90 m above the root. Only the visual model is scaled from measured renderer bounds. Never scale the player root to compensate for a mismatched character.
+
+The import log is the source of truth for measured visual bounds. Inspect the actual imported model for foot contact, head clearance, shoulder width, camera framing and collider fit.
 
 ## Motion set required for production
 
-The generated controller expects real, in-place Humanoid clips for:
+The supplied VRM files contain **no animation clips**. A separate, licensed Humanoid animation set is required:
+
 - Idle
 - Walk
 - Run
@@ -53,34 +66,21 @@ The generated controller expects real, in-place Humanoid clips for:
 - Landing
 - Optional interaction
 
-Place separate left-foot and right-foot animation events on actual contact frames. Because Unity dispatches clip events to the GameObject that owns the Animator, use the relay methods on CharacterAnimationEventRelay:
-- AnimationEvent_LeftFootstep
-- AnimationEvent_RightFootstep
-- AnimationEvent_Footstep (generic fallback)
+Additional polish clips should include walk/run start and stop, left/right turn-in-place, pivot/direction change, puzzle inspection and light-control interaction.
 
-The relay forwards the event to the player-root FootstepAudio component. Configure clips for Loop Time only where appropriate. Do not loop a jump-start or landing clip.
+Use consistent Humanoid rig mapping and root orientation. Keep locomotion clips in-place while `ThirdPersonMotor` owns translation. Do not add root motion unless the motor is deliberately redesigned and retested. Loop only idle, locomotion and fall clips where appropriate; jump-start and landing clips should not loop.
 
-For higher polish, author or obtain additional clips for:
-- Walk/run start and stop
-- Turn-in-place left and right
-- Pivot and direction change
-- Gentle slope movement
-- Crouch or careful movement, only if designed into gameplay
-- Puzzle interaction, pushing/pulling and inspecting
-- Idle breathing and small secondary motion
+Add left-foot and right-foot animation events on actual contact frames:
+- `AnimationEvent_LeftFootstep`
+- `AnimationEvent_RightFootstep`
+- `AnimationEvent_Footstep` as a generic fallback
 
-Animation clips must use a consistent humanoid rig and root orientation. Import locomotion clips as in-place; ThirdPersonMotor controls translation. Avoid root-motion clips unless the motor is deliberately redesigned and retested.
+The Animator-local `CharacterAnimationEventRelay` forwards the event to the player-root `FootstepAudio` component. The controller's IK Pass must be enabled on the Animator layer that drives the avatar, or grounded foot placement will not run.
 
-Adobe's Mixamo FAQ states its characters and animations may be used royalty-free in personal, commercial and non-profit work, including video games. Keep content embedded in the game and retain the original download/source records; do not distribute raw asset files as standalone downloads.
+Adobe's Mixamo FAQ is a candidate reference for sourcing Humanoid motion clips. No Mixamo clips have been selected, downloaded, imported or checked into this repository. Re-check the applicable terms and retain the source record for every acquired clip.
 
-Source: https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html
+## Runtime performance and acceptance
 
-## Runtime performance
+The supplied triangle counts are a useful structural starting point, not proof of Android performance. Measure the actual imported model, texture memory, material count, skinning cost, draw calls, spring-bone cost and frame time on the minimum target Android device.
 
-Surya's published triangle count is a reasonable initial mobile budget, not proof of performance. Measure the actual imported mesh, texture memory, material count, skinning cost, draw calls and frame time on the minimum target Android device.
-
-Do not raise the global texture or render scale just because the model is lightweight. Keep MToon outlines, transparent materials, spring bones and facial updates under device profiling. The final model should use only the required textures and expressions.
-
-## Status
-
-The project currently contains import/runtime integration code and the candidate's source and license notes. The VRM binary itself has not been added to the repository, the model has not been imported in Unity Editor, and the generated controller/runtime loader have not been tested on Android. Do not mark the hero character as complete until those checks pass.
+Do not mark a hero as complete until Unity Editor import, URP materials, deformation, animation retargeting, Play Mode, Android StreamingAssets loading and device performance have all been verified.
