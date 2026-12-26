@@ -138,10 +138,10 @@ namespace TheShade.Runtime
             BuildColumn("Southwest Broken Column", new Vector3(-17f, 0f, -10f), 2.3f, 0.68f, darkStone);
             BuildColumn("Southeast Broken Column", new Vector3(17f, 0f, -10f), 3.4f, 0.68f, darkStone);
 
-            CreateBox("West Ruined Wall A", new Vector3(-19f, 1.3f, -1f), new Vector3(1.4f, 2.6f, 12f), darkStone, true);
-            CreateBox("West Ruined Wall B", new Vector3(-19f, 0.8f, 11f), new Vector3(1.4f, 1.6f, 6f), weatheredStone, true);
-            CreateBox("East Ruined Wall A", new Vector3(19f, 1.1f, 1f), new Vector3(1.4f, 2.2f, 10f), darkStone, true);
-            CreateBox("East Ruined Wall B", new Vector3(19f, 0.65f, 12f), new Vector3(1.4f, 1.3f, 5f), weatheredStone, true);
+            BuildWallSegment("West Ruined Wall A", new Vector3(-19f, 1.3f, -1f), new Vector3(1.4f, 2.6f, 12f), darkStone);
+            BuildWallSegment("West Ruined Wall B", new Vector3(-19f, 0.8f, 11f), new Vector3(1.4f, 1.6f, 6f), weatheredStone);
+            BuildWallSegment("East Ruined Wall A", new Vector3(19f, 1.1f, 1f), new Vector3(1.4f, 2.2f, 10f), darkStone);
+            BuildWallSegment("East Ruined Wall B", new Vector3(19f, 0.65f, 12f), new Vector3(1.4f, 1.3f, 5f), weatheredStone);
         }
 
         private void BuildCloister(Material stone, Material trim)
@@ -151,7 +151,7 @@ namespace TheShade.Runtime
                 float z = -7f + i * 5.2f;
                 BuildColumn("Cloister Column " + i, new Vector3(13.4f, 0f, z), 3.8f - (i % 2) * 0.5f, 0.48f, stone);
                 if (i < 4)
-                    CreateBox("Cloister Wall Segment " + i, new Vector3(16.3f, 1.05f, z + 2.6f), new Vector3(0.55f, 2.1f, 4.6f), stone, true);
+                    BuildWallSegment("Cloister Wall Segment " + i, new Vector3(16.3f, 1.05f, z + 2.6f), new Vector3(0.55f, 2.1f, 4.6f), stone);
             }
 
             CreateBox("Cloister Lintel", new Vector3(13.4f, 4.0f, 3.5f), new Vector3(6.2f, 0.55f, 1.1f), trim, true);
@@ -185,10 +185,14 @@ namespace TheShade.Runtime
             for (int i = 0; i < RubblePositions.Length; i++)
             {
                 Vector3 p = RubblePositions[i];
+                Vector3 size = new Vector3(0.8f + (i % 3) * 0.35f, 0.35f + (i % 2) * 0.18f, 0.6f + (i % 4) * 0.18f);
+                if (i % 2 == 0 && TrySpawnImportedPrefab("stone", "Scattered Masonry " + i, p - Vector3.up * (size.y * 0.5f), Mathf.Max(size.x, size.z), size.y))
+                    continue;
+
                 GameObject rubble = CreateBox(
                     "Scattered Masonry " + i,
                     p,
-                    new Vector3(0.8f + (i % 3) * 0.35f, 0.35f + (i % 2) * 0.18f, 0.6f + (i % 4) * 0.18f),
+                    size,
                     i % 2 == 0 ? stone : darkStone,
                     true);
                 rubble.transform.rotation = Quaternion.Euler(0f, i * 27f, i % 3 == 0 ? 8f : 0f);
@@ -449,6 +453,15 @@ namespace TheShade.Runtime
                     true);
                 voussoir.transform.rotation = Quaternion.Euler(0f, 0f, 90f - angle * Mathf.Rad2Deg);
             }
+        }
+
+        private void BuildWallSegment(string objectName, Vector3 center, Vector3 size, Material fallbackMaterial)
+        {
+            Vector3 basePosition = center - Vector3.up * (size.y * 0.5f);
+            if (TrySpawnImportedPrefab("wall", objectName, basePosition, Mathf.Max(size.x, size.z), size.y))
+                return;
+
+            CreateBox(objectName, center, size, fallbackMaterial, true);
         }
 
         private void BuildColumn(string objectName, Vector3 position, float height, float radius, Material material)
