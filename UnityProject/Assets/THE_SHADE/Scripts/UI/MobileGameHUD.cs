@@ -225,8 +225,8 @@ namespace TheShade.Runtime
             objectiveRect.anchorMin = new Vector2(0f, 1f);
             objectiveRect.anchorMax = new Vector2(1f, 1f);
             objectiveRect.pivot = new Vector2(0.5f, 1f);
-            objectiveRect.offsetMin = new Vector2(20f, -68f);
-            objectiveRect.offsetMax = new Vector2(-20f, -43f);
+            objectiveRect.offsetMin = new Vector2(20f, -70f);
+            objectiveRect.offsetMax = new Vector2(-20f, -46f);
             objectiveText.text = "MISSION 01     •     RESTORE THE FIRST SUN-SEAL";
             objectiveText.color = new Color(0.53f, 0.73f, 0.73f, 1f);
 
@@ -235,31 +235,31 @@ namespace TheShade.Runtime
             statusRect.anchorMin = new Vector2(0f, 1f);
             statusRect.anchorMax = new Vector2(1f, 1f);
             statusRect.pivot = new Vector2(0.5f, 1f);
-            statusRect.offsetMin = new Vector2(18f, -101f);
-            statusRect.offsetMax = new Vector2(-18f, -72f);
+            statusRect.offsetMin = new Vector2(18f, -102f);
+            statusRect.offsetMax = new Vector2(-18f, -74f);
             statusText.text = statusMessage;
             statusText.color = new Color(0.88f, 0.90f, 0.87f, 1f);
             statusText.resizeTextForBestFit = true;
             statusText.resizeTextMinSize = 12;
             statusText.resizeTextMaxSize = 18;
 
-            shadowProgressLabel = CreateText("Shadow Progress Label", headerPanel.transform, font, 11, FontStyle.Bold, TextAnchor.MiddleLeft);
+            shadowProgressLabel = CreateText("Shadow Progress Label", headerPanel.transform, font, 14, FontStyle.Bold, TextAnchor.MiddleLeft);
             RectTransform progressLabelRect = shadowProgressLabel.rectTransform;
             progressLabelRect.anchorMin = new Vector2(0f, 0f);
             progressLabelRect.anchorMax = new Vector2(0f, 0f);
             progressLabelRect.pivot = new Vector2(0f, 0f);
             progressLabelRect.sizeDelta = new Vector2(170f, 18f);
-            progressLabelRect.anchoredPosition = new Vector2(18f, 5f);
+            progressLabelRect.anchoredPosition = new Vector2(18f, 12f);
             shadowProgressLabel.text = "SHADOW ALIGNMENT";
             shadowProgressLabel.color = new Color(0.58f, 0.73f, 0.74f, 1f);
 
-            shadowProgressValue = CreateText("Shadow Progress Value", headerPanel.transform, font, 11, FontStyle.Bold, TextAnchor.MiddleRight);
+            shadowProgressValue = CreateText("Shadow Progress Value", headerPanel.transform, font, 14, FontStyle.Bold, TextAnchor.MiddleRight);
             RectTransform progressValueRect = shadowProgressValue.rectTransform;
             progressValueRect.anchorMin = new Vector2(1f, 0f);
             progressValueRect.anchorMax = new Vector2(1f, 0f);
             progressValueRect.pivot = new Vector2(1f, 0f);
             progressValueRect.sizeDelta = new Vector2(70f, 18f);
-            progressValueRect.anchoredPosition = new Vector2(-18f, 5f);
+            progressValueRect.anchoredPosition = new Vector2(-18f, 12f);
             shadowProgressValue.text = "0%";
             shadowProgressValue.color = new Color(0.85f, 0.90f, 0.88f, 1f);
 
@@ -269,14 +269,14 @@ namespace TheShade.Runtime
             trackRect.anchorMin = new Vector2(0.5f, 0f);
             trackRect.anchorMax = new Vector2(0.5f, 0f);
             trackRect.pivot = new Vector2(0.5f, 0f);
-            trackRect.sizeDelta = new Vector2(430f, 9f);
-            trackRect.anchoredPosition = new Vector2(0f, 10f);
+            trackRect.sizeDelta = new Vector2(430f, 7f);
+            trackRect.anchoredPosition = new Vector2(0f, 4f);
 
-            shadowProgressFill = CreateImage("Shadow Progress Fill", circleSprite, new Color(0.15f, 0.62f, 0.72f, 1f), false);
+            shadowProgressFill = CreateImage("Shadow Progress Fill", roundedPanelSprite, new Color(0.15f, 0.62f, 0.72f, 1f), false);
             shadowProgressFill.transform.SetParent(shadowProgressTrack.transform, false);
             shadowProgressFill.type = Image.Type.Filled;
             shadowProgressFill.fillMethod = Image.FillMethod.Horizontal;
-            shadowProgressFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            shadowProgressFill.fillOrigin = 0;
             shadowProgressFill.fillAmount = 0f;
             RectTransform fillRect = shadowProgressFill.rectTransform;
             fillRect.anchorMin = Vector2.zero;
@@ -532,7 +532,6 @@ namespace TheShade.Runtime
             PlaceScreenRect(joystickHandle.rectTransform,
                 new Rect(idleJoystickCenter.x - radius * 0.32f, idleJoystickCenter.y - radius * 0.32f, radius * 0.64f, radius * 0.64f));
 
-            float buttonSize = GetButtonSize();
             PlaceScreenRect(jumpVisual.background.rectTransform, GetJumpRect());
             PlaceScreenRect(interactVisual.background.rectTransform, GetInteractRect());
             PlaceScreenRect(sprintVisual.background.rectTransform, GetSprintRect());
