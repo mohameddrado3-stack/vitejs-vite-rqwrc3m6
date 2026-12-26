@@ -88,9 +88,15 @@ namespace TheShade.Runtime
             BuildInputAndHud();
 
             if (playerMotor != null)
+            {
                 playerMotor.InteractPressed += HandlePlayerInteract;
+                playerMotor.LightRotationRequested += RotatePuzzleLight;
+            }
 
-            SetStatus("Move to the bronze console. Press USE to adjust the light and align the shadow.");
+            if (puzzleSequence != null)
+                puzzleSequence.PuzzleSolved += HandlePuzzleSolved;
+
+            SetStatus("OBJECTIVE: Restore the First Seal. Reach the bronze console, press USE, then turn the light until the obelisk shadow covers the seal.");
         }
 
         private void ConfigureAtmosphere()
@@ -344,6 +350,17 @@ namespace TheShade.Runtime
             CreateBox("Console Pedestal", console.transform.position + new Vector3(0f, 0.64f, 0f), new Vector3(1.15f, 1.28f, 1.15f), bronze, true);
             CreateCylinder("Console Top Plate", console.transform.position + new Vector3(0f, 1.34f, 0f), new Vector3(1.45f, 0.18f, 1.45f), bronze, true);
             CreateSphere("Console Light Crystal", console.transform.position + new Vector3(0f, 1.82f, 0f), 0.36f, crystal, false);
+
+            GameObject consoleGlowObject = new GameObject("Console Crystal Glow");
+            consoleGlowObject.transform.SetParent(console.transform, false);
+            consoleGlowObject.transform.localPosition = new Vector3(0f, 1.78f, 0f);
+            Light consoleGlow = consoleGlowObject.AddComponent<Light>();
+            consoleGlow.type = LightType.Point;
+            consoleGlow.color = new Color(0.28f, 0.78f, 0.85f);
+            consoleGlow.intensity = 2.1f;
+            consoleGlow.range = 8f;
+            consoleGlow.shadows = LightShadows.None;
+
             CreateBox("Console Step", console.transform.position + new Vector3(0f, 0.10f, -0.95f), new Vector3(2.2f, 0.2f, 0.72f), darkMaterial, true);
         }
 
@@ -404,27 +421,50 @@ namespace TheShade.Runtime
             hud.Configure(Camera.main != null ? Camera.main.GetComponent<OrbitCameraRig>() : FindObjectOfType<OrbitCameraRig>());
         }
 
+        private bool IsPlayerAtLightConsole()
+        {
+            return lightConsole != null
+                && playerRoot != null
+                && Vector3.Distance(playerRoot.position, lightConsole.position) <= 4.2f;
+        }
+
         private void HandlePlayerInteract()
         {
             if (gateOpening || puzzleSequence == null || puzzleSequence.IsSolved)
                 return;
 
-            if (lightConsole == null || playerRoot == null || Vector3.Distance(playerRoot.position, lightConsole.position) > 4.2f)
+            if (!IsPlayerAtLightConsole())
             {
-                SetStatus("Move closer to the bronze light console first.");
+                SetStatus("Move to the bronze console beside the central astronomical instrument.");
                 return;
             }
 
+            SetStatus("LIGHT CONSOLE ACTIVE. Use Q / E or the −10° / +10° touch controls to align the obelisk shadow.");
+        }
+
+        private void RotatePuzzleLight(int steps)
+        {
+            if (gateOpening || puzzleSequence == null || puzzleSequence.IsSolved || puzzleSun == null)
+                return;
+
+            if (!IsPlayerAtLightConsole())
+            {
+                SetStatus("Reach the bronze light console and press USE before rotating the light.");
+                return;
+            }
+
+            float currentYaw = Mathf.DeltaAngle(0f, puzzleSun.transform.eulerAngles.y);
+            float nextYaw = Mathf.Repeat(currentYaw + Mathf.Clamp(steps, -4, 4) * 10f, 360f);
             Vector3 angles = puzzleSun.transform.eulerAngles;
-            float currentYaw = Mathf.DeltaAngle(0f, angles.y);
-            float alignedYaw = Mathf.MoveTowards(currentYaw, 0f, 10f);
-            angles.y = alignedYaw;
+            angles.y = nextYaw;
             puzzleSun.transform.rotation = Quaternion.Euler(angles);
 
-            if (Mathf.Abs(alignedYaw) <= 0.5f)
-                SetStatus("Light is aligned. Check the shadow receiver ahead of the gate.");
-            else
-                SetStatus("Light direction changed. Keep aligning the shadow on the receiver.");
+            SetStatus("LIGHT " + Mathf.RoundToInt(nextYaw) + "°  •  Align the obelisk shadow with the first seal.");
+        }
+
+        private void HandlePuzzleSolved()
+        {
+            SetStatus("FIRST SEAL RESTORED. The observatory gate is opening.");
         }
 
         private void Update()
