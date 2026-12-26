@@ -275,8 +275,13 @@ for (const relative of requiredFiles) {
         || !source.includes('PuzzleSolved?.Invoke()')
         || !source.includes('public bool IsSolved')))
       errors.push(relative + ': runtime puzzle receiver binding and completion signal are incomplete.');
-    if (relative.endsWith('ShadowPuzzleReceiver.cs') && !source.includes('ShadowCoverage > releaseShadowCoverage'))
-      errors.push(relative + ': shadow receiver must release at or below its lower coverage threshold.');
+    if (relative.endsWith('ShadowPuzzleReceiver.cs')
+      && (!source.includes('ShadowCoverage <= releaseShadowCoverage')
+        || !source.includes('-puzzleLight.transform.forward')
+        || !source.includes('Physics.Raycast(')
+        || !source.includes('lastHitCount / (float)lastSampleCount')
+        || !source.includes('stableActivationSeconds')))
+      errors.push(relative + ': shadow receiver must sample the actual directional-light ray, calculate coverage and apply activation/release stability.');
     if (relative.endsWith('SceneQualityValidator.cs')
       && (!source.includes('ShadowPuzzleSequence[] sequences')
         || !source.includes('visible shadows are disabled on the puzzle light.')
