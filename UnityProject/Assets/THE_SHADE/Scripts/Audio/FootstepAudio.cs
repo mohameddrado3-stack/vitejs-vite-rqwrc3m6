@@ -28,6 +28,13 @@ namespace TheShade.Audio
 
         private AudioSource source;
         private AudioClip lastClip;
+        private float distanceSinceStep;
+        private float lastPlaybackTime = float.NegativeInfinity;
+        private bool nextLeftFoot = true;
+        [SerializeField] private bool useDistanceFallback = true;
+        [SerializeField, Min(0.1f)] private float minimumStepSpeed = 0.55f;
+        [SerializeField, Min(0.3f)] private float walkingStepDistance = 1.22f;
+        [SerializeField, Min(0.3f)] private float sprintingStepDistance = 1.62f;
 
         private void Awake()
         {
@@ -40,6 +47,9 @@ namespace TheShade.Audio
             if (characterAnimator == null)
                 characterAnimator = GetComponentInChildren<Animator>(true);
 
+            if (defaultClips == null || defaultClips.Length == 0)
+                defaultClips = new[] { ProceduralSoundLibrary.StoneFootstep };
+
             CacheFootBones();
         }
 
@@ -47,6 +57,30 @@ namespace TheShade.Audio
         {
             characterAnimator = value;
             CacheFootBones();
+        }
+
+        public void UpdateMovement(float horizontalSpeed, bool grounded, float deltaTime)
+        {
+            if (!useDistanceFallback || !grounded || horizontalSpeed < minimumStepSpeed)
+            {
+                if (!grounded || horizontalSpeed < 0.15f)
+                    distanceSinceStep = 0f;
+                return;
+            }
+
+            float normalizedSpeed = Mathf.InverseLerp(1.8f, 6f, horizontalSpeed);
+            float distancePerStep = Mathf.Lerp(walkingStepDistance, sprintingStepDistance, normalizedSpeed);
+            distanceSinceStep += horizontalSpeed * Mathf.Max(0f, deltaTime);
+
+            if (distanceSinceStep < distancePerStep || Time.time - lastPlaybackTime < 0.09f)
+                return;
+
+            distanceSinceStep = Mathf.Max(0f, distanceSinceStep - distancePerStep);
+            if (nextLeftFoot)
+                PlayLeftFootstep();
+            else
+                PlayRightFootstep();
+            nextLeftFoot = !nextLeftFoot;
         }
 
         public void PlayLeftFootstep()
@@ -129,6 +163,7 @@ namespace TheShade.Audio
                 return;
 
             lastClip = clip;
+            lastPlaybackTime = Time.time;
             source.pitch = UnityEngine.Random.Range(minimumPitch, maximumPitch);
             source.PlayOneShot(clip, volume * surfaceVolume);
         }
