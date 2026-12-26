@@ -159,7 +159,10 @@ namespace TheShade.EditorTools
                 || packageId.EndsWith(".ProductName"))
                 errors.Add("Set a final unique Android Application Identifier before release.");
 
+            string[] requiredCharacters = { "Alloy.vrm", "Digital.vrm", "Altered.vrm", "Xzander.vrm" };
             List<string> characterIssues = CharacterPackInstaller.ValidateInstalledFiles();
+            if (characterIssues.Count > 0)
+                errors.Add("Required VRM files (" + string.Join(", ", requiredCharacters) + ") failed pack validation.");
             for (int i = 0; i < characterIssues.Count; i++)
                 errors.Add("Character pack: " + characterIssues[i]);
 
