@@ -68,17 +68,24 @@ namespace TheShade.CameraSystem
 
             Transform cameraTransform = controlledCamera.transform;
             float currentDistance = Vector3.Distance(cameraTransform.position, pivot);
+            Vector3 currentPosition = cameraTransform.position;
+            bool transitionBlocked = TryResolveTransitionPath(
+                currentPosition,
+                desiredPosition,
+                out Vector3 safeTransitionPosition);
 
-            // Move inward immediately when an obstacle appears; only smooth the outward recovery.
-            if (currentDistance > resolvedDistance + 0.01f)
+            // Never smooth the camera through a wall. Collision correction takes priority over damping.
+            if (transitionBlocked || currentDistance > resolvedDistance + 0.01f)
             {
-                cameraTransform.position = desiredPosition;
+                cameraTransform.position = transitionBlocked
+                    ? safeTransitionPosition
+                    : desiredPosition;
                 positionVelocity = Vector3.zero;
             }
             else
             {
                 cameraTransform.position = Vector3.SmoothDamp(
-                    cameraTransform.position,
+                    currentPosition,
                     desiredPosition,
                     ref positionVelocity,
                     positionDamping,
@@ -95,6 +102,57 @@ namespace TheShade.CameraSystem
                     desiredRotation,
                     1f - Mathf.Exp(-rotationDamping * deltaTime));
             }
+        }
+
+        private bool TryResolveTransitionPath(
+            Vector3 currentPosition,
+            Vector3 desiredPosition,
+            out Vector3 safePosition)
+        {
+            safePosition = desiredPosition;
+            Vector3 delta = desiredPosition - currentPosition;
+            float pathDistance = delta.magnitude;
+
+            if (pathDistance <= 0.001f)
+                return false;
+
+            Vector3 direction = delta / pathDistance;
+            int hitCount = Physics.SphereCastNonAlloc(
+                currentPosition,
+                collisionRadius,
+                direction,
+                collisionHits,
+                pathDistance,
+                collisionMask,
+                QueryTriggerInteraction.Ignore);
+
+            float nearestDistance = float.PositiveInfinity;
+            bool foundObstruction = false;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                Transform hitTransform = collisionHits[i].transform;
+                if (IsTargetOrChild(hitTransform))
+                    continue;
+
+                float hitDistance = collisionHits[i].distance;
+                if (hitDistance >= nearestDistance)
+                    continue;
+
+                nearestDistance = hitDistance;
+                foundObstruction = true;
+            }
+
+            if (!foundObstruction)
+                return false;
+
+            float safeDistance = Mathf.Clamp(
+                nearestDistance - collisionPadding,
+                0f,
+                pathDistance);
+
+            safePosition = currentPosition + direction * safeDistance;
+            return true;
         }
 
         private float ResolveCameraDistance(Vector3 pivot, Vector3 backward)
