@@ -212,6 +212,11 @@ namespace TheShade.Player
                 footsteps = gameObject.AddComponent<FootstepAudio>();
             footsteps.Configure(animator);
 
+            CharacterAnimationEventRelay eventRelay = animator.GetComponent<CharacterAnimationEventRelay>();
+            if (eventRelay == null)
+                eventRelay = animator.gameObject.AddComponent<CharacterAnimationEventRelay>();
+            eventRelay.Configure(footsteps);
+
             if (logModelMeasurements)
             {
                 Debug.Log(
