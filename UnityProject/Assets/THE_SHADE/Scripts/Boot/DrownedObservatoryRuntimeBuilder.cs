@@ -9,7 +9,6 @@ using TheShade.CameraSystem;
 using TheShade.Input;
 using TheShade.Player;
 using TheShade.Puzzle;
-using TheShade.Player;
 
 namespace TheShade.Runtime
 {
