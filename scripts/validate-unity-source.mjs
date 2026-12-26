@@ -357,7 +357,11 @@ for (const relative of requiredFiles) {
         || !source.includes('LoadStoryNpcAssetsSequentially()')))
       errors.push(relative + ': shared hero loader field must be available to sequential NPC loading.');
     if (relative.endsWith('DrownedObservatoryRuntimeBuilder.cs')
-      && (!source.includes('BuildStoryNpcs()')
+      && (!source.includes('private VrmHeroRuntimeLoader heroLoader;')
+        || !source.includes('heroLoader.LoadCharacterNow()')
+        || !source.includes('LoadStoryNpcAssetsSequentially()')
+        || !source.includes('while (heroLoader != null && heroLoader.IsLoading)')
+        || !source.includes('private void BuildStoryNpcs()')
         || !source.includes('NPC_Digital_Archivist')
         || !source.includes('NPC_Altered_Cartographer')
         || !source.includes('NPC_Xzander_Sentinel')
@@ -372,7 +376,10 @@ for (const relative of requiredFiles) {
         || !source.includes('interaction.enabled = true')))
       errors.push(relative + ': NPC placement, dialogue, and first-seal recovery flow are incomplete.');
     if (relative.endsWith('VrmNpcRuntimeLoader.cs')
-      && (!source.includes('canLoadVrm0X: true')
+      && (!source.includes('public bool IsLoading => loading')
+        || !source.includes('public void LoadNpcNow()')
+        || !source.includes('loadOnStart = false')
+        || !source.includes('canLoadVrm0X: true')
         || !source.includes('UrpVrm10MaterialDescriptorGenerator')
         || !source.includes('public void Configure(string relativePath')
         || !source.includes('optional character file not found')
@@ -400,7 +407,12 @@ for (const relative of requiredFiles) {
         'AnimatorControllerParameterType.Trigger',
         'layers[0].iKPass = true',
         'heroAnimatorController',
-        'EditorSceneManager.SaveScene'
+        'EditorSceneManager.SaveScene',
+        'Auto-detect imported Humanoid locomotion clips',
+        'ModelImporterAnimationType.Human',
+        'clip.legacy',
+        'children[3].timeScale = 1.22f',
+        'BuildTreeType.Simple1D'
       ];
       for (const token of required)
         if (!source.includes(token)) errors.push(relative + ': runtime VRM Animator controller generation is incomplete (' + token + ').');
