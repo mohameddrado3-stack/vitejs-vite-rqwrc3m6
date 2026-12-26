@@ -13,6 +13,7 @@ namespace TheShade.Input
         public bool JumpPressed { get; private set; }
         public bool InteractPressed { get; private set; }
         public bool SprintHeld { get; private set; }
+        public int LightRotationStep { get; private set; }
 
         private float interactionPressedAt = float.NegativeInfinity;
 
@@ -23,6 +24,7 @@ namespace TheShade.Input
             bool interact = MobileInputState.ConsumeInteract();
             Vector2 look = MobileInputState.ConsumeLookDelta();
             bool sprint = MobileInputState.SprintHeld;
+            int lightRotation = MobileInputState.ConsumeLightRotation();
 
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null)
@@ -37,7 +39,9 @@ namespace TheShade.Input
                     move = keyboardMove.normalized;
 
                 jump |= keyboard.spaceKey.wasPressedThisFrame;
-                interact |= keyboard.eKey.wasPressedThisFrame;
+                interact |= keyboard.fKey.wasPressedThisFrame;
+                if (keyboard.qKey.wasPressedThisFrame) lightRotation--;
+                if (keyboard.eKey.wasPressedThisFrame) lightRotation++;
                 sprint |= keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
             }
 
@@ -66,6 +70,7 @@ namespace TheShade.Input
             JumpPressed = jump;
             InteractPressed = Time.unscaledTime - interactionPressedAt <= interactionBufferSeconds;
             SprintHeld = sprint;
+            LightRotationStep = Mathf.Clamp(lightRotation, -4, 4);
         }
 
         public Vector2 ConsumeLookDelta()
@@ -94,6 +99,13 @@ namespace TheShade.Input
             return value;
         }
 
+        public int ConsumeLightRotation()
+        {
+            int value = LightRotationStep;
+            LightRotationStep = 0;
+            return value;
+        }
+
         private void OnDisable()
         {
             MobileInputState.Reset();
@@ -103,6 +115,7 @@ namespace TheShade.Input
             JumpPressed = false;
             InteractPressed = false;
             SprintHeld = false;
+            LightRotationStep = 0;
         }
 
         private void OnApplicationPause(bool paused)
