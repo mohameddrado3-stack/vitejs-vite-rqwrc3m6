@@ -507,7 +507,8 @@ namespace TheShade.Runtime
             npc.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
 
             VrmNpcRuntimeLoader loader = npc.AddComponent<VrmNpcRuntimeLoader>();
-            loader.Configure(streamingAssetsPath, 1.8f, yaw);
+            // The NPC root already owns its initial yaw and look-at behavior; avoid applying yaw twice to the VRM child.
+            loader.Configure(streamingAssetsPath, 1.8f, 0f);
 
             StoryNpcInteraction interaction = npc.AddComponent<StoryNpcInteraction>();
             interaction.ConfigureDialogue(characterName, dialogue);
