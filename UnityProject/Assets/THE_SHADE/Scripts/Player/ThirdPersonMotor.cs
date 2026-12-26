@@ -86,6 +86,22 @@ namespace TheShade.Player
                 lastGroundedAt = Time.time;
         }
 
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            if (hit == null)
+                return;
+
+            if (hit.normal.y < 0.25f)
+            {
+                float velocityIntoSurface = Vector3.Dot(horizontalVelocity, hit.normal);
+                if (velocityIntoSurface < 0f)
+                    horizontalVelocity -= hit.normal * velocityIntoSurface;
+            }
+
+            if (hit.normal.y < -0.5f && verticalVelocity > 0f)
+                verticalVelocity = 0f;
+        }
+
         private void Update()
         {
             if (!movementEnabled || input == null)
