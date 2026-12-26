@@ -32,6 +32,7 @@ namespace TheShade.Puzzle
 
         public bool IsActive { get; private set; }
         public float ShadowCoverage { get; private set; }
+        public float RequiredShadowCoverage => requiredShadowCoverage;
         public int LastHitCount => lastHitCount;
         public int LastSampleCount => lastSampleCount;
         public event Action<ShadowPuzzleReceiver> Activated;
