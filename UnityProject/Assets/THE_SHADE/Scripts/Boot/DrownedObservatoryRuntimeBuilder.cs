@@ -245,15 +245,15 @@ namespace TheShade.Runtime
 
             GameObject shadowCaster = CreateBox(
                 "Alignment Obelisk — Shadow Caster",
-                new Vector3(0f, 2.0f, 9.15f),
-                new Vector3(2.85f, 3.35f, 0.72f),
+                new Vector3(0f, 2.55f, 9.15f),
+                new Vector3(2.85f, 5.0f, 0.72f),
                 CreateMaterial(new Color(0.24f, 0.27f, 0.29f), 0.12f, 0.35f),
                 true);
             shadowCaster.layer = ShadowCasterLayer;
 
             GameObject casterCap = CreateBox(
                 "Obelisk Crown",
-                new Vector3(0f, 3.78f, 9.15f),
+                new Vector3(0f, 5.18f, 9.15f),
                 new Vector3(3.35f, 0.38f, 1.0f),
                 CreateMaterial(new Color(0.53f, 0.39f, 0.22f), 0.72f, 0.48f),
                 true);
