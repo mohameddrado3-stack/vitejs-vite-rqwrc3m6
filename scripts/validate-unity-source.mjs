@@ -350,7 +350,7 @@ for (const relative of requiredFiles) {
         || !source.includes('MobileInputState.RotateLight(-1)')
         || !source.includes('MobileInputState.RotateLight(1)')
         || source.includes('Input.touchSupported')
-        || source.includes('UnityEngine.Input')))
+        || source.includes('UnityEngine.Input.')))
       errors.push(relative + ': mobile light rotation or Input System-only implementation is incomplete.');
     if (relative.endsWith('MobileInputState.cs')
       && (!source.includes('RotateLight(int step)')
