@@ -523,6 +523,7 @@ namespace TheShade.Runtime
             heroLoader.SetAnimatorController(heroAnimatorController);
             heroLoader.SetAllowMissingAssetFallback(true);
             heroLoader.CharacterLoaded += _ => visual.SetActive(false);
+            heroLoader.LoadCharacterNow();
 
             torso.layer = 0;
             chest.layer = 0;
