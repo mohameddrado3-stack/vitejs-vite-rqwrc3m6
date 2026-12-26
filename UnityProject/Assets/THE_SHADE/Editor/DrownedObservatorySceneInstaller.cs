@@ -182,36 +182,46 @@ namespace TheShade.EditorTools
             if (!scene.IsValid() || !scene.isLoaded)
                 return;
 
-            bool hasEventSystem = false;
-            bool hasCanvas = false;
             GameObject[] roots = scene.GetRootGameObjects();
 
-            for (int i = 0; i < roots.Length; i++)
+            EventSystem eventSystem = null;
+            for (int i = 0; i < roots.Length && eventSystem == null; i++)
+                eventSystem = roots[i].GetComponentInChildren<EventSystem>(true);
+
+            if (eventSystem == null)
             {
-                hasEventSystem |= roots[i].GetComponentInChildren<EventSystem>(true) != null;
-                hasCanvas |= roots[i].GetComponentInChildren<Canvas>(true) != null;
+                GameObject eventSystemObject = new GameObject("EventSystem");
+                eventSystem = eventSystemObject.AddComponent<EventSystem>();
+                Undo.RegisterCreatedObjectUndo(eventSystemObject, "Create THE SHADE EventSystem");
             }
 
-            if (!hasEventSystem)
+            if (eventSystem.GetComponent<InputSystemUIInputModule>() == null)
             {
-                GameObject eventSystem = new GameObject("EventSystem");
-                eventSystem.AddComponent<EventSystem>();
-                InputSystemUIInputModule module = eventSystem.AddComponent<InputSystemUIInputModule>();
+                InputSystemUIInputModule module = eventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
                 module.AssignDefaultActions();
-                Undo.RegisterCreatedObjectUndo(eventSystem, "Create THE SHADE EventSystem");
             }
 
-            if (!hasCanvas)
+            Canvas canvas = null;
+            for (int i = 0; i < roots.Length && canvas == null; i++)
+                canvas = roots[i].GetComponentInChildren<Canvas>(true);
+
+            if (canvas == null)
             {
-                GameObject canvasObject = new GameObject("THE_SHADE_UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-                Canvas canvas = canvasObject.GetComponent<Canvas>();
+                GameObject canvasObject = new GameObject("THE_SHADE_UI", typeof(Canvas), typeof(CanvasScaler));
+                canvas = canvasObject.GetComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                scaler.referenceResolution = new Vector2(1920f, 1080f);
-                scaler.matchWidthOrHeight = 0.5f;
                 Undo.RegisterCreatedObjectUndo(canvasObject, "Create THE SHADE UI Canvas");
             }
+
+            if (canvas.GetComponent<GraphicRaycaster>() == null)
+                canvas.gameObject.AddComponent<GraphicRaycaster>();
+
+            CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler == null)
+                scaler = canvas.gameObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
         }
 
         private static List<GameObject> FindAltarRuinsObjects()
