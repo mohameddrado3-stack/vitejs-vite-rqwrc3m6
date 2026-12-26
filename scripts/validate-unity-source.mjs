@@ -119,6 +119,7 @@ const requiredFiles = [
   'Assets/THE_SHADE/Scripts/World/RegionExitTrigger.cs',
   'Assets/THE_SHADE/Scripts/Audio/FootstepAudio.cs',
   'Assets/THE_SHADE/Scripts/Audio/ProceduralSoundLibrary.cs',
+  'Assets/THE_SHADE/Scripts/World/ProceduralStoneSurfaceFactory.cs',
   'Assets/THE_SHADE/Scripts/Input/MobileInputState.cs',
   'Assets/THE_SHADE/Scripts/Input/PlayerInputRouter.cs',
   'Assets/THE_SHADE/Scripts/Player/ThirdPersonMotor.cs'
@@ -347,6 +348,18 @@ for (const relative of requiredFiles) {
         || !source.includes('CreateSealChime')
         || !source.includes('CreateGateRumble')))
       errors.push(relative + ': gameplay audio feedback library is incomplete.');
+    if (relative.endsWith('ProceduralStoneSurfaceFactory.cs')
+      && (!source.includes('Mathf.PerlinNoise')
+        || !source.includes('Texture2D')
+        || !source.includes('SetTexture("_BumpMap"')
+        || !source.includes('Apply(true, true)')))
+      errors.push(relative + ': procedural PBR stone albedo/normal surface generation is incomplete.');
+    if (relative.endsWith('RuntimeVrmAnimatorBuilder.cs')
+      && (!source.includes('ModelImporterAnimationType.Human')
+        || !source.includes('clip.legacy')
+        || !source.includes('layers[0].iKPass = true')))
+      errors.push(relative + ': Runtime VRM Animator must reject Generic/Legacy FBX clips and enable IK Pass.');
+
     if (relative.endsWith('MobileGameHUD.cs')
       && (!source.includes('GetLightRotateLeftRect()')
         || !source.includes('GetLightRotateRightRect()')
