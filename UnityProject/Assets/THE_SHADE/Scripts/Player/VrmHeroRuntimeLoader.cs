@@ -13,8 +13,17 @@ namespace TheShade.Player
     [RequireComponent(typeof(ThirdPersonMotor))]
     public sealed class VrmHeroRuntimeLoader : MonoBehaviour
     {
-        [Header("Licensed VRM character in StreamingAssets")]
-        [SerializeField] private string streamingAssetsRelativePath = "Characters/Surya.vrm";
+        public enum HeroCharacterAsset
+        {
+            Surya,
+            Alloy,
+            Digital,
+            Altered,
+            Xzander
+        }
+
+        [Header("Select one licensed VRM character")]
+        [SerializeField] private HeroCharacterAsset selectedCharacter = HeroCharacterAsset.Surya;
         [SerializeField] private RuntimeAnimatorController animatorController;
         [SerializeField] private Transform visualAnchor;
         [SerializeField, Min(1.2f)] private float targetVisualHeight = 1.8f;
@@ -60,7 +69,7 @@ namespace TheShade.Player
             }
 
             isLoading = true;
-            string relativePath = streamingAssetsRelativePath.Replace('\\', '/').TrimStart('/');
+            string relativePath = GetCharacterRelativePath(selectedCharacter);
             string fullPath = Path.Combine(Application.streamingAssetsPath, relativePath).Replace('\\', '/');
             string requestUri;
 
@@ -229,6 +238,24 @@ namespace TheShade.Player
 
             hasLoaded = true;
             isLoading = false;
+        }
+
+        private static string GetCharacterRelativePath(HeroCharacterAsset character)
+        {
+            switch (character)
+            {
+                case HeroCharacterAsset.Alloy:
+                    return "Characters/Alloy.vrm";
+                case HeroCharacterAsset.Digital:
+                    return "Characters/Digital.vrm";
+                case HeroCharacterAsset.Altered:
+                    return "Characters/Altered.vrm";
+                case HeroCharacterAsset.Xzander:
+                    return "Characters/Xzander.vrm";
+                case HeroCharacterAsset.Surya:
+                default:
+                    return "Characters/Surya.vrm";
+            }
         }
 
         private static bool TryGetRenderBounds(Transform root, out Bounds combined)
