@@ -9,8 +9,7 @@ namespace TheShade.EditorTools
         private static bool IsSelectedEnvironmentPath(string path)
         {
             string normalized = path.Replace('\\', '/').ToLowerInvariant();
-            return normalized.Contains("altar ruins")
-                || normalized.Contains("altar_ruins")
+            return (normalized.Contains("altar") && normalized.Contains("ruins"))
                 || normalized.Contains("underhill labz")
                 || normalized.Contains("underhilllabz");
         }
