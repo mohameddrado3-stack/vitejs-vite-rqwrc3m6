@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using TheShade.CameraSystem;
 using TheShade.Input;
@@ -41,6 +42,7 @@ namespace TheShade.Player
 
         public bool IsGrounded => characterController != null && characterController.isGrounded;
         public float CurrentSpeed => horizontalVelocity.magnitude;
+        public event Action InteractPressed;
 
         private void OnValidate()
         {
@@ -96,7 +98,10 @@ namespace TheShade.Player
                 jumpPressedAt = Time.time;
 
             if (input.ConsumeInteract())
+            {
                 animatorBridge?.TriggerInteract();
+                InteractPressed?.Invoke();
+            }
 
             bool groundedBeforeMove = characterController.isGrounded;
             if (groundedBeforeMove)
@@ -190,6 +195,11 @@ namespace TheShade.Player
         public void ConfigureAnimatorBridge(CharacterAnimatorBridge bridge)
         {
             animatorBridge = bridge;
+        }
+
+        public void ConfigureCameraRig(OrbitCameraRig rig)
+        {
+            cameraRig = rig;
         }
 
         public void SetMovementEnabled(bool enabled)
