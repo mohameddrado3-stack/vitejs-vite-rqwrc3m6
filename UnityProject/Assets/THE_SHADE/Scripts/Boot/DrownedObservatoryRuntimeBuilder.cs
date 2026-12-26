@@ -9,6 +9,7 @@ using TheShade.CameraSystem;
 using TheShade.Input;
 using TheShade.Player;
 using TheShade.Puzzle;
+using TheShade.Player;
 
 namespace TheShade.Runtime
 {
@@ -18,6 +19,7 @@ namespace TheShade.Runtime
 
         [SerializeField] private bool buildOnStart = true;
         [SerializeField] private GameObject[] importedAltarRuinsPrefabs;
+        [SerializeField] private VrmHeroRuntimeLoader.HeroCharacterAsset selectedHero = VrmHeroRuntimeLoader.HeroCharacterAsset.Alloy;
 
         private Transform worldRoot;
         private ThirdPersonMotor playerMotor;
@@ -282,7 +284,7 @@ namespace TheShade.Runtime
             Material armor = CreateMaterial(new Color(0.31f, 0.34f, 0.35f), 0.48f, 0.50f);
             Material skin = CreateMaterial(new Color(0.48f, 0.37f, 0.30f), 0.02f, 0.42f);
 
-            GameObject visual = new GameObject("Temporary Hero Visual — Replace with Alloy VRM");
+            GameObject visual = new GameObject("Temporary Hero Visual — Replace with selected VRM");
             visual.transform.SetParent(playerRoot.transform, false);
             GameObject torso = CreatePrimitiveVisual(PrimitiveType.Capsule, "Cloaked Body", new Vector3(0f, 0.93f, 0f), new Vector3(0.66f, 0.92f, 0.48f), cloth, visual.transform);
             GameObject chest = CreatePrimitiveVisual(PrimitiveType.Cube, "Chest Armor", new Vector3(0f, 1.18f, 0.19f), new Vector3(0.62f, 0.55f, 0.22f), armor, visual.transform);
@@ -290,6 +292,10 @@ namespace TheShade.Runtime
             CreatePrimitiveVisual(PrimitiveType.Cube, "Shoulder Guard Left", new Vector3(-0.39f, 1.37f, 0.02f), new Vector3(0.26f, 0.25f, 0.42f), armor, visual.transform);
             CreatePrimitiveVisual(PrimitiveType.Cube, "Shoulder Guard Right", new Vector3(0.39f, 1.37f, 0.02f), new Vector3(0.26f, 0.25f, 0.42f), armor, visual.transform);
             CreatePrimitiveVisual(PrimitiveType.Cube, "Back Mantle", new Vector3(0f, 0.95f, -0.30f), new Vector3(0.70f, 1.12f, 0.12f), cloth, visual.transform);
+
+            VrmHeroRuntimeLoader heroLoader = playerRoot.AddComponent<VrmHeroRuntimeLoader>();
+            heroLoader.SetSelectedCharacter(selectedHero);
+            heroLoader.CharacterLoaded += _ => visual.SetActive(false);
 
             torso.layer = 0;
             chest.layer = 0;
