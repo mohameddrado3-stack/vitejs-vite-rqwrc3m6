@@ -464,7 +464,7 @@ namespace TheShade.Runtime
                 return;
 
             LayerMask casterMask = 1 << ShadowCasterLayer;
-            receiver.Configure(puzzleSun, receiver.GetComponent<BoxCollider>(), casterMask, 9, 0.28f, 0.12f);
+            receiver.Configure(puzzleSun, receiver.GetComponent<BoxCollider>(), casterMask, 7, 0.28f, 0.12f);
 
             GameObject shadowCaster = CreateBox(
                 "Alignment Obelisk — Shadow Caster",
