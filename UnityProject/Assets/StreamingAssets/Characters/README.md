@@ -1,20 +1,25 @@
-# THE SHADE character StreamingAssets
+# THE SHADE — Character assets
 
-Copy these four supplied VRM files into this directory:
+Place the four validated GLB-based VRM files in this folder:
 
-- Alloy.vrm — Alloy #5450, the Warden (player)
-- Digital.vrm — Digital #3561, the Archivist (NPC)
-- Altered.vrm — Altered #3170, the Cartographer (NPC)
-- Xzander.vrm — Xzander #6973, the Sentinel (NPC)
+- `Alloy.vrm` — playable Warden.
+- `Digital.vrm` — Archivist NPC.
+- `Altered.vrm` — Cartographer NPC.
+- `Xzander.vrm` — Sentinel NPC.
 
-The Drowned Observatory builder expects all four at these exact relative paths. It loads Alloy as the player and creates three separate NPC anchors for the other models. Missing optional NPC files produce warnings and do not block the player or region from running.
+## Install from the original ZIP archives
 
-All four supplied ZIP archives passed CRC integrity checks. Their extracted VRM files passed GLB 2.0 / VRM 0.x structure checks, core Humanoid mappings and skin-joint/weight checks. Each has 54 Humanoid bones and 17 facial expression presets. None includes animation clips.
+1. Open the `UnityProject` folder in Unity Editor 6000.7.0f1.
+2. From the Unity menu, choose **THE SHADE → Character → Install VRM Character ZIP**.
+3. Select one original character ZIP at a time. If its VRM path contains the character name or Broadside ID (5450, 3561, 3170, 6973), the installer identifies the destination automatically.
+4. If the ZIP contains a single generic file such as `model.vrm`, select its correct target in **Target for a single VRM** before importing.
+5. Repeat until all four files are installed.
+6. Choose **THE SHADE → Character → Validate Installed VRM Pack**. The validator checks the GLB 2.0 header, declared byte length, JSON chunk and VRM extension, and writes SHA-256 values to `CharacterCatalog.json`.
 
-The user-provided archive READMEs and embedded VRM metadata identify these models as CC0 1.0. Source pages and exact SHA-256 values are recorded in CharacterCatalog.json in the prepared project-path bundle.
+The installer reads only VRM entries. It does not extract arbitrary paths from the archive. Existing models are backed up under `Library/THE_SHADE/CharacterBackups` before replacement.
 
-THE SHADE uses UniVRM v0.131.4 and URP. Runtime loading migrates VRM 0.x through the VRM 1.0 path and uses UrpVrm10MaterialDescriptorGenerator. The models should be imported and tested in Unity 6.7 before production acceptance.
+## Character and animation notes
 
-Without a Humanoid Animator Controller, the player model remains in its imported rest pose, but CharacterController movement and distance-based footstep feedback still work. NPCs remain in their rest poses with blink expressions and proximity dialogue. For full animation, import real Humanoid clips and run **THE SHADE → Character → Build Runtime VRM Animator Controller**.
+The supplied models contain Humanoid skeletons and facial expressions, but no movement animation clips. They can load and blink without a locomotion Animator Controller; real walk/run/jump animation still requires licensed Humanoid clips and the Animator workflow documented in `Production/CHARACTER_ANIMATION_PIPELINE.md`.
 
-Important verification boundary: these binaries are prepared in a project-path ZIP for this conversation and are not committed to this Git branch. Unity Editor import, URP material appearance, deformation, retargeted motion, Play Mode and Android device loading have not been verified.
+The four model binaries are intentionally not committed in this branch yet. Import them from the original archives using the Editor installer above. The Android Release gate rejects missing or malformed character files.

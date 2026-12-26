@@ -159,13 +159,9 @@ namespace TheShade.EditorTools
                 || packageId.EndsWith(".ProductName"))
                 errors.Add("Set a final unique Android Application Identifier before release.");
 
-            string[] requiredCharacters = { "Alloy.vrm", "Digital.vrm", "Altered.vrm", "Xzander.vrm" };
-            for (int i = 0; i < requiredCharacters.Length; i++)
-            {
-                string path = Path.Combine(Application.dataPath, "StreamingAssets", "Characters", requiredCharacters[i]);
-                if (!File.Exists(path))
-                    errors.Add("Missing character file: " + CharacterDirectory + "/" + requiredCharacters[i]);
-            }
+            List<string> characterIssues = CharacterPackInstaller.ValidateInstalledFiles();
+            for (int i = 0; i < characterIssues.Count; i++)
+                errors.Add("Character pack: " + characterIssues[i]);
 
             string[] animatorGuids = AssetDatabase.FindAssets("t:AnimatorController");
             if (animatorGuids.Length == 0)

@@ -2,7 +2,7 @@
 
 **Last verified:** 2026-12-26  
 **Unity development branch:** `unity-foundation`  
-**Latest CI-verified source head:** `0588497503a2df70b4d8649716188a5583ed1a8c`
+**Latest CI-verified source head before the character-installer patch:** `17dcc69d8b9fc144254babd4cc65f5bcaaffc5ed`
 
 ## 1. Legacy browser prototype
 
@@ -26,10 +26,10 @@ The generated `.unity` scene is created by the Editor installer when Unity opens
 
 The latest completed GitHub Actions run:
 - Workflow: Quality checks
-- Run ID: **51943303416**
+- Run ID: **51952810224**
 - Conclusion: **success**
-- Commit: `0588497503a2df70b4d8649716188a5583ed1a8c`
-- Result: https://github.com/mohameddrado3-stack/vitejs-vite-rqwrc3m6/actions/runs/51943303416
+- Commit: `17dcc69d8b9fc144254babd4cc65f5bcaaffc5ed`
+- Result: https://github.com/mohameddrado3-stack/vitejs-vite-rqwrc3m6/actions/runs/51952810224
 
 The completed job passed dependency installation and the combined quality command:
 1. `npm test` — four legacy Node tests passed.
@@ -87,3 +87,16 @@ To keep Android device testing to two controlled passes:
 2. **Release-candidate pass:** only after fixing every error from pass 1, import the actual Altar Ruins package, bind its models, verify the four VRMs and real Humanoid animation clips, run the Release readiness gate, build ARM64 IL2CPP Release, install on the target device, and complete one full mission again. Record Build Report size, sustained frame rate, memory and thermal behavior.
 
 A passing web/Node/source audit is not a substitute for either Android pass.
+
+
+## 8. Character ZIP installation and integrity checks
+
+A Unity Editor utility, `CharacterPackInstaller.cs`, now provides a controlled path for installing the four user-supplied VRM archives without manually extracting archive contents:
+
+- Imports one or more GLB-based VRM files from a ZIP archive into the exact `Assets/StreamingAssets/Characters` destination.
+- Detects Alloy, Digital, Altered and Xzander by archive entry name or their Broadside IDs (5450, 3561, 3170 and 6973). A one-file archive with a generic filename can be assigned explicitly in the Editor window.
+- Reads only `.vrm` archive entries and rejects missing/oversized files, duplicate destination slots, invalid GLB magic/version/length, malformed first JSON chunk, and archives with no VRM entries.
+- Backs up replaced models under `Library/THE_SHADE/CharacterBackups` and writes a `CharacterCatalog.json` containing installed state, byte length and SHA-256 hash.
+- The Android Release readiness gate now checks the four installed files for valid GLB-based VRM structure, not just file existence.
+
+**Asset status remains unchanged:** the four VRM binaries are not committed in this branch because the original ZIP attachments are not available in the current development workspace. The Editor installer is committed as tooling; it does not create or substitute character models. The four original archives must still be imported, then visually checked in Unity.

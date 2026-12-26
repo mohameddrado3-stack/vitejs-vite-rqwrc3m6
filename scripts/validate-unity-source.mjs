@@ -100,6 +100,7 @@ for (const file of files) {
 const requiredFiles = [
   'Assets/THE_SHADE/Scripts/Player/VrmHeroRuntimeLoader.cs',
   'Assets/THE_SHADE/Editor/HeroCharacterImportWizard.cs',
+  'Assets/THE_SHADE/Editor/CharacterPackInstaller.cs',
   'Assets/THE_SHADE/Scripts/Player/CharacterAnimatorBridge.cs',
   'Assets/THE_SHADE/Scripts/Player/Vrm10BlinkDriver.cs',
   'Assets/THE_SHADE/Scripts/Player/CharacterAnimationEventRelay.cs',
@@ -229,6 +230,21 @@ for (const relative of requiredFiles) {
       ];
       for (const token of required)
         if (!source.includes(token)) errors.push(relative + ': missing multitouch HUD token ' + token);
+    }
+    if (relative.endsWith('CharacterPackInstaller.cs')) {
+      const required = [
+        'ZipArchiveMode.Read',
+        'Assets/StreamingAssets/Characters',
+        'IsValidVrm(byte[] bytes',
+        '0x4E4F534A',
+        'VRMC_vrm',
+        'CharacterCatalog.json',
+        'SHA256.Create()',
+        'ValidateInstalledFiles()',
+        'CharacterBackups'
+      ];
+      for (const token of required)
+        if (!source.includes(token)) errors.push(relative + ': safe VRM ZIP import and integrity validation are incomplete (' + token + ').');
     }
     if (relative.endsWith('AndroidReleaseReadinessGate.cs')) {
       const required = [
