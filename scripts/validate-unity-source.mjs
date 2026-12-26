@@ -122,7 +122,8 @@ const requiredFiles = [
   'Assets/THE_SHADE/Scripts/World/ProceduralStoneSurfaceFactory.cs',
   'Assets/THE_SHADE/Scripts/Input/MobileInputState.cs',
   'Assets/THE_SHADE/Scripts/Input/PlayerInputRouter.cs',
-  'Assets/THE_SHADE/Scripts/Player/ThirdPersonMotor.cs'
+  'Assets/THE_SHADE/Scripts/Player/ThirdPersonMotor.cs',
+  'Assets/THE_SHADE/Scripts/Performance/PerformanceDiagnosticsOverlay.cs'
 ];
 
 for (const relative of requiredFiles) {
@@ -298,6 +299,7 @@ for (const relative of requiredFiles) {
         || source.includes('SerializedNpcConfiguration')
         || !source.includes('BuildExitRelic()')
         || !source.includes('HandleRegionExit(ThirdPersonMotor motor)')
+        || !source.includes('PerformanceDiagnosticsOverlay')
         || !source.includes('bodyCollider.enabled = false')
         || !source.includes('loader.NpcLoaded += _ =>')
         || !source.includes('interaction.enabled = true')))
@@ -348,6 +350,12 @@ for (const relative of requiredFiles) {
         || !source.includes('CreateSealChime')
         || !source.includes('CreateGateRumble')))
       errors.push(relative + ': gameplay audio feedback library is incomplete.');
+    if (relative.endsWith('PerformanceDiagnosticsOverlay.cs')
+      && (!source.includes('UNITY_EDITOR || DEVELOPMENT_BUILD')
+        || !source.includes('Profiler.GetTotalAllocatedMemoryLong')
+        || !source.includes('SystemInfo.graphicsDeviceName')
+        || !source.includes('Keyboard.current.f3Key.wasPressedThisFrame')))
+      errors.push(relative + ': development diagnostics must report frame time, memory and GPU and allow F3 toggling.');
     if (relative.endsWith('ProceduralStoneSurfaceFactory.cs')
       && (!source.includes('Mathf.PerlinNoise')
         || !source.includes('Texture2D')
