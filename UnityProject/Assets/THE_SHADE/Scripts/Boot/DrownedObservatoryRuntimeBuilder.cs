@@ -511,6 +511,7 @@ namespace TheShade.Runtime
             bodyCollider.radius = 0.32f;
             bodyCollider.center = new Vector3(0f, 0.9f, 0f);
             bodyCollider.direction = 1;
+            bodyCollider.enabled = false;
 
             VrmNpcRuntimeLoader loader = npc.AddComponent<VrmNpcRuntimeLoader>();
             // The NPC root already owns its initial yaw and look-at behavior; avoid applying yaw twice to the VRM child.
@@ -518,7 +519,14 @@ namespace TheShade.Runtime
 
             StoryNpcInteraction interaction = npc.AddComponent<StoryNpcInteraction>();
             interaction.ConfigureDialogue(characterName, dialogue);
-            interaction.Configure(playerMotor, hud);
+            interaction.enabled = false;
+
+            loader.NpcLoaded += _ =>
+            {
+                bodyCollider.enabled = true;
+                interaction.enabled = true;
+                interaction.Configure(playerMotor, hud);
+            };
         }
 
         private void BuildInputAndHud()
