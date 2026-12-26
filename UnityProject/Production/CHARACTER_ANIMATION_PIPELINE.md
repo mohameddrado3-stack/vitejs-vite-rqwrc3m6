@@ -53,7 +53,12 @@ The generated controller expects real, in-place Humanoid clips for:
 - Landing
 - Optional interaction
 
-Place separate left-foot and right-foot animation events on actual contact frames. Each event calls FootstepAudio.PlayLeftFootstep or PlayRightFootstep. Configure clips for Loop Time only where appropriate. Do not loop a jump-start or landing clip.
+Place separate left-foot and right-foot animation events on actual contact frames. Because Unity dispatches clip events to the GameObject that owns the Animator, use the relay methods on CharacterAnimationEventRelay:
+- AnimationEvent_LeftFootstep
+- AnimationEvent_RightFootstep
+- AnimationEvent_Footstep (generic fallback)
+
+The relay forwards the event to the player-root FootstepAudio component. Configure clips for Loop Time only where appropriate. Do not loop a jump-start or landing clip.
 
 For higher polish, author or obtain additional clips for:
 - Walk/run start and stop
