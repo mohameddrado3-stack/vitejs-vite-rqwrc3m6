@@ -351,6 +351,11 @@ for (const relative of requiredFiles) {
       errors.push(relative + ': Input System backend must be enabled through the public Unity 6 active PlayerSettings API.');
 
     if (relative.endsWith('DrownedObservatoryRuntimeBuilder.cs')
+      && (!source.includes('private VrmHeroRuntimeLoader heroLoader;')
+        || source.includes('VrmHeroRuntimeLoader heroLoader = playerRoot.AddComponent<VrmHeroRuntimeLoader>()')
+        || !source.includes('LoadStoryNpcAssetsSequentially()')))
+      errors.push(relative + ': shared hero loader field must be available to sequential NPC loading.');
+    if (relative.endsWith('DrownedObservatoryRuntimeBuilder.cs')
       && (!source.includes('BuildStoryNpcs()')
         || !source.includes('NPC_Digital_Archivist')
         || !source.includes('NPC_Altered_Cartographer')
