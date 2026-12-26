@@ -2,85 +2,74 @@
 
 This is the Unity migration target. It is separate from the legacy Babylon.js browser prototype at the repository root.
 
-## Exact editor and packages
+## Editor and package baseline
 
-- Unity Editor: **6000.7.0f1 (Unity 6.7 LTS)**.
-- URP: **17.7.0**.
-- Input System: **1.20.2**.
-- uGUI: **2.7.0**.
-- UniGLTF / UniVRM 0.x / UniVRM 1.0: **v0.131.4**.
-- Android Build Support, Android SDK/NDK and OpenJDK must be installed through Unity Hub.
+- Unity Editor: 6000.7.0f1 (Unity 6.7 LTS)
+- URP: 17.7.0
+- Input System: 1.20.2
+- uGUI: 2.7.0
+- UniGLTF / UniVRM: v0.131.4
+- Android Build Support, SDK/NDK and OpenJDK installed through Unity Hub
 
 ## First-time setup
 
-1. Open the `UnityProject` folder in Unity Hub using Editor 6000.7.0f1 and allow Package Manager to resolve the pinned dependencies.
-2. On the first Editor load, the installer is designed to create the URP asset, enable the Input System backend, generate `Assets/Scenes/DrownedObservatory.unity`, create the EventSystem/UI canvas, and add the scene to Build Settings. Restart Unity if it requests one after the input-backend change.
-3. Open the generated Drowned Observatory scene and press Play. The runtime builder creates third-person movement, camera collision, multitouch movement/look/zoom, jump/sprint/interact controls, a shadow receiver, a light-alignment console, and a gate that opens after the puzzle is solved.
-4. Until the selected Altar Ruins package is imported, the first region uses procedural architecture as a temporary playable fallback.
-5. After importing the user's selected Altar Ruins Free package into the project, run **THE SHADE → Environment → Bind Imported Altar Ruins Prefabs**. The binder assigns matching arches, columns, walls and stone models to the generated region. Built-in Standard materials on imported instances are converted to URP materials at runtime.
-6. Run **THE SHADE → Setup → Apply Android Production Defaults** before an Android build.
-7. Run **THE SHADE → Quality → Asset Import Audit** after importing art, then **THE SHADE → Quality → Validate Scene Systems** before each test build.
-8. Place one supplied character file at its corresponding runtime path under `Assets/StreamingAssets/Characters/`:
-   - `Alloy.vrm`
-   - `Digital.vrm`
-   - `Altered.vrm`
-   - `Xzander.vrm`
-9. Alloy is the generated player default. The temporary fallback visual remains active until the selected VRM loads successfully. Without a Humanoid Animator Controller, the VRM stays in its imported rest pose.
-10. Review `Production/CHARACTER_ANIMATION_PIPELINE.md` before importing animation clips and generating the final Humanoid controller.
+1. Open the UnityProject folder in Unity Hub with Editor 6000.7.0f1 and allow packages to resolve.
+2. The Editor installer creates a URP asset, enables the Input System backend, creates Assets/Scenes/DrownedObservatory.unity additively (without replacing your open scene), repairs its EventSystem/Canvas and registers the scene for builds.
+3. Open DrownedObservatory.unity and press Play. The runtime builder creates the third-person player, camera, mobile HUD, light console, geometric shadow receiver, gate and First Seal recovery trigger.
+4. Until Altar Ruins Free is imported, the region uses procedural architecture as a temporary fallback.
+5. After importing Altar Ruins Free, run **THE SHADE → Environment → Bind Imported Altar Ruins Prefabs**. The binder assigns matching arches, columns, walls and stones. Standard Built-in materials are converted to URP/Lit at runtime.
+6. The AltarRuinsTexturePostprocessor applies Android-only ASTC 6x6/8x8 overrides, capped texture sizes and streamed mipmaps for matching package paths. Desktop source-resolution settings are preserved. Inspect its results after import.
+7. Run **THE SHADE → Setup → Apply Android Production Defaults**, then run the asset and scene validators before a test build.
+8. Copy Alloy.vrm, Digital.vrm, Altered.vrm and Xzander.vrm into Assets/StreamingAssets/Characters/.
+9. Alloy is the playable Warden. Digital, Altered and Xzander are loaded as separate NPCs with proximity dialogue. Without real animation clips, VRM models remain in their imported rest pose with blinking.
+10. Import licensed Humanoid movement clips, then use **THE SHADE → Character → Build Runtime VRM Animator Controller**. The generated controller is assigned to the open Drowned Observatory builder and used by the runtime VRM hero loader.
 
-The Android setup targets ARM64, IL2CPP, Vulkan with OpenGL ES 3 fallback, ASTC, Linear colour, API 26 minimum, API 36 target, and landscape orientation. These are starting defaults; ASTC support, frame pacing, memory and thermal behaviour still require physical-device tests.
+## First mission and story
+
+The game's purpose and first mission are documented in Production/GAMEPLAY_VISION_AND_LEVEL_01.md.
+
+The world is under the Silent Eclipse. The Warden must restore four Sun-Seals and reach the Dawn Core. Mission 01, The Drowned Observatory, teaches the light/shadow system: reach the bronze console, press USE, rotate the light with Q/E (or the touch −10°/+10° buttons), cast the obelisk shadow onto the receiver, open the gate and recover the First Seal relic.
+
+The first-region NPCs:
+- Digital — the Archivist
+- Altered — the Cartographer
+- Xzander — the Sentinel
+
+Use the mobile HUD to move, look, zoom, jump, sprint, interact and rotate light. Desktop controls are shown in-game for Editor testing.
 
 ## Included runtime systems
 
-- Third-person movement with acceleration, braking, turn smoothing, walk/run/sprint, jump buffering and coyote-time jump.
-- Touch joystick, screen-normalized camera drag, two-finger zoom, jump/sprint/interact controls and safe-area fitting.
-- Collision-aware orbit camera with immediate inward correction, smoothed recovery and a swept transition path to prevent orbit interpolation through walls.
-- Geometric shadow receiver with activation/release thresholds, time stability and explicit reset.
-- Additive region loading by full scene path and bounded concurrent load operations.
-- Low / Balanced / High URP settings and a device recommendation baseline applied on region start.
-- Local save service with temporary-file commit and backup recovery.
-- Surface-aware left/right footsteps triggered at animation contact frames through an Animator-local event relay.
-- Grounded foot-placement IK with smoothed weight blending and player-only self-collider filtering.
-- Runtime landscape lock applied before the first scene loads, in addition to Android PlayerSettings and build-time portrait rejection.
-- VRM anime character runtime import with VRM 0.x migration, URP MToon10 materials, measured visual scaling, Humanoid validation, Android StreamingAssets URI handling and runtime Animator binding.
-- Natural VRM blinking through the model's blink expression.
+- Third-person movement with acceleration, braking, walk/run/sprint, buffered jump and coyote time.
+- Collision-aware orbit camera with touch drag and two-finger zoom.
+- Mobile multitouch HUD with joystick, jump, sprint, USE and discrete light rotation.
+- Q/E desktop light rotation and F interaction.
+- Geometric shadow receiver with activation/release thresholds and stable activation time.
+- Puzzle sequence and animated gate; recovery trigger completes the first mission only after the seal is solved.
+- Separate runtime VRM loaders for the hero and three NPCs, bounds-based 1.8 m scaling, URP MToon10 conversion, blinking and missing-file fallback.
+- NPC proximity dialogue and smooth look-at behavior.
+- Runtime Animator Controller generator for real Humanoid clips; base layer IK Pass is enabled.
+- Foot IK with self-collider filtering.
+- Distance-based footstep fallback plus animation-event footstep support.
+- Procedural SFX for stone steps, light-console clicks, seal activation and gate movement.
+- Low / Balanced / High device graphics recommendations; shared-memory GPUs reporting 0 dedicated memory are not automatically forced to Low.
+- Android landscape-only orientation and active Build Profile input backend.
+- Altar Ruins prefab binding and Android-only ASTC texture import policy.
 
 ## Included Editor tools
 
-- Android production defaults and active Build Profile Input System configuration.
+- Android defaults and active Build Profile input configuration.
 - Android build guard.
-- Asset import audit for large textures/files, Read/Write textures, model scale/rigs and audio import settings.
-- Selected player validator for CharacterController, input router, Humanoid Avatar and Animator parameter types.
-- Scene validator for shadow receiver references, shadow-caster masks, EventSystem/InputSystemUIInputModule, GraphicRaycaster and additive chunk scenes in Build Settings.
-- Drowned Observatory scene creation/repair and imported Altar Ruins asset binding.
+- Asset import audit and scene quality validator.
+- Drowned Observatory scene creation/repair without replacing open scenes.
+- Altar Ruins prefab binding and texture postprocessing.
+- Humanoid hero prefab/controller setup and runtime VRM Animator Controller generator.
 
-## Hero character import
+## Asset and release state
 
-The current character selection contains four supplied CC0 candidates: Alloy, Digital, Altered and Xzander. Alloy is the default. Their archive CRC, GLB/VRM structure, Humanoid mappings and skin weights were structurally checked, but the model binaries are not committed to this branch and have not been imported/rendered in Unity Editor.
+- The four VRM files are staged in a prepared project-path bundle for this conversation; binary files are not committed to this branch.
+- Altar Ruins Free is selected by the user but not downloaded or imported. Its materials, URP 17.7 behavior, colliders and Android performance are unverified.
+- Basic Character Animations FREE is a free movement-clip candidate, but it has not been downloaded/imported. The generated Animator Controller tool is ready for real clips.
+- The generated Unity scene is created by the Editor installer; it has not been generated or opened by Unity in this working environment.
+- No Unity C# compilation, Play Mode run, Android Release APK or physical-device test has been performed here.
 
-The loader uses the VRM 0.x migration path through the VRM 1.0 importer and the URP MToon10 material descriptor generator. Without a Runtime Animator Controller, the selected model remains in rest pose; locomotion, foot IK and animation-event footsteps require the separate Humanoid clip/controller setup.
-
-Use **THE SHADE → Character → Build Humanoid Hero** to generate a controller and a player prefab from a Humanoid prefab plus real animation clips. The wizard does not supply models or clips.
-
-## Environment integration
-
-The user selected **Altar Ruins Free** for the first region, The Drowned Observatory. The actual Asset Store package is not downloaded or imported. Its materials, URP compatibility, collision setup and mobile texture settings remain unverified. The binder source is present, but it cannot bind the actual pack until those package assets exist in the Unity project's AssetDatabase.
-
-## Production specifications
-
-See:
-- Production/ART_AND_SIZE_BUDGET.md
-- Production/ANDROID_RENDERING_AND_BUILD.md
-- Production/FIRST_REGION_ART_BRIEF.md
-- Production/WORLD_SCALE_AND_ANIMATION.md
-- Production/ASSET_IMPORT_RULES.md
-- Production/FREE_ENVIRONMENT_SHORTLIST.md
-- Production/ASSET_REGISTER.md
-
-## Current limitations
-
-This is a Unity development foundation with a generated first-region runtime path, not a finished game. The Editor installer is intended to generate the scene on first project load, but the installer itself has not been executed in Unity in this working environment.
-
-The repository contains runtime/editor source but no committed generated scene, final hero prefab, Animator Controller, animation clips, imported Altar Ruins environment, final PBR library or production audio library. The VRM binaries are also not committed. Runtime scripts still require Unity package resolution and scene/asset validation.
-
-No Unity C# compilation, Play Mode run, Android Release build, APK or physical-device performance test has been performed here. The root Babylon.js app is a legacy prototype only.
+This is an expanded Unity development foundation, not a verified publishable release. See the verification ledger and release acceptance rules in TEST_REPORT.md.
