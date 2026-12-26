@@ -1,45 +1,50 @@
 # THE SHADE — Asset register
 
+This register tracks the source, license, intended use, and actual integration state of project assets. A researched or selected asset is not considered imported, integrated, or approved until its files have been inspected in Unity.
+
 | Asset | Source / author | Format | License | Intended use | Status |
 |---|---|---|---|---|---|
-| Surya #1127 anime character | Broadside; created by Matt Mason and Vector Meldrew, character design/3D by Vector Meldrew | VRM 0.x in GLB 2.0; 9,677 triangles; 54 Humanoid bones; 17 facial expressions; no embedded animation clips | CC0 1.0, stated in supplied archive README and embedded VRM metadata | Primary hero visual candidate | User supplied; inspected previously; binary is not committed to this Git branch; Unity import/render/deformation/Android tests pending |
-| Alloy #5450 anime character | Broadside; Vector Meldrew | VRM 0.x in GLB 2.0; 11,739 triangles; 54 Humanoid bones; 17 facial expressions; 3 materials; 4 embedded images; no animation clips | CC0 1.0, stated in supplied archive README and embedded VRM metadata | Alternate playable/NPC character candidate | User supplied 2026-12-26; ZIP CRC and GLB/VRM structural checks passed; drop-in package staged; binary not committed to Git branch; Unity import and animation tests pending |
-| Digital #3561 anime character | Broadside; Vector Meldrew | VRM 0.x in GLB 2.0; 10,162 triangles; 54 Humanoid bones; 17 facial expressions; 2 materials; 4 embedded images; no animation clips | CC0 1.0, stated in supplied archive README and embedded VRM metadata | Alternate playable/NPC character candidate | User supplied 2026-12-26; ZIP CRC and GLB/VRM structural checks passed; drop-in package staged; binary not committed to Git branch; Unity import and animation tests pending |
-| Altered #3170 anime character | Broadside; Vector Meldrew | VRM 0.x in GLB 2.0; 9,793 triangles; 54 Humanoid bones; 17 facial expressions; 3 materials; 4 embedded images; no animation clips | CC0 1.0, stated in supplied archive README and embedded VRM metadata | Alternate playable/NPC character candidate | User supplied 2026-12-26; ZIP CRC and GLB/VRM structural checks passed; drop-in package staged; binary not committed to Git branch; Unity import and animation tests pending |
-| Xzander #6973 anime character | Broadside; Vector Meldrew | VRM 0.x in GLB 2.0; 10,001 triangles; 54 Humanoid bones; 17 facial expressions; 3 materials; 4 embedded images; no animation clips | CC0 1.0, stated in supplied archive README and embedded VRM metadata | Alternate playable/NPC character candidate | User supplied 2026-12-26; ZIP CRC and GLB/VRM structural checks passed; drop-in package staged; binary not committed to Git branch; Unity import and animation tests pending |
-| Humanoid movement clips | Adobe Mixamo | FBX animation clips | Adobe FAQ states royalty-free use in video games | In-place locomotion, jump, fall, landing, interaction | Not yet downloaded/imported |
-| First-region environment | Proposed free Unity Asset Store packs; see FREE_ENVIRONMENT_SHORTLIST.md | Modular 3D environment assets | Depends on selected pack | The Drowned Observatory | Research only; no pack selected, downloaded, or imported yet |
+| Alloy #5450 | Broadside; Vector Meldrew | VRM 0.x / GLB 2.0; 11,739 triangles; 54 Humanoid bones; 17 expressions; 3 materials; 4 images; no clips | CC0 1.0, stated in supplied archive README and embedded VRM metadata | Default hero candidate | Supplied 2026-12-26; archive CRC and structural checks passed; binary is staged in a prepared drop-in ZIP, not committed to this branch; Unity import/render tests pending |
+| Digital #3561 | Broadside; Vector Meldrew | VRM 0.x / GLB 2.0; 10,162 triangles; 54 Humanoid bones; 17 expressions; 2 materials; 4 images; no clips | CC0 1.0, stated in supplied archive README and embedded VRM metadata | Alternate playable/NPC candidate | Supplied 2026-12-26; archive CRC and structural checks passed; binary is staged in a prepared drop-in ZIP, not committed to this branch; Unity import/render tests pending |
+| Altered #3170 | Broadside; Vector Meldrew | VRM 0.x / GLB 2.0; 9,793 triangles; 54 Humanoid bones; 17 expressions; 3 materials; 4 images; no clips | CC0 1.0, stated in supplied archive README and embedded VRM metadata | Alternate playable/NPC candidate | Supplied 2026-12-26; archive CRC and structural checks passed; binary is staged in a prepared drop-in ZIP, not committed to this branch; Unity import/render tests pending |
+| Xzander #6973 | Broadside; Vector Meldrew | VRM 0.x / GLB 2.0; 10,001 triangles; 54 Humanoid bones; 17 expressions; 3 materials; 4 images; no clips | CC0 1.0, stated in supplied archive README and embedded VRM metadata | Alternate playable/NPC candidate | Supplied 2026-12-26; archive CRC and structural checks passed; binary is staged in a prepared drop-in ZIP, not committed to this branch; Unity import/render tests pending |
+| Humanoid movement clips | Candidate source: Adobe Mixamo | Humanoid FBX animation clips | Must be checked against current Adobe terms for each acquired asset | Idle, walk, run, sprint, jump, fall, landing, interaction | Not downloaded or imported; no animation clips are currently committed |
+| First-region environment: Altar Ruins Free | Underhill Labz via Unity Asset Store | Unity asset package; store listing describes 37 models and demo scenes | Standard Unity Asset Store EULA; not CC0; do not redistribute as a standalone source pack | Architectural base for The Drowned Observatory | Selected by the user 2026-12-26; 1.1 GB store listing; not downloaded/imported; URP 17.7 compatibility must be verified from the actual package |
+| Game-specific observatory mechanism, receivers, gate and set dressing | To be authored for THE SHADE | Unity meshes, prefabs, materials, animation and scripts | Project-owned or individually licensed assets | Complete the Drowned Observatory puzzle region | Design brief exists; no authored scene or final art assets are committed |
+| Audio library | To be sourced/created | Compressed game audio | To be recorded per asset | Ambience, music, movement and puzzle feedback | Not integrated; no production audio library committed |
 
 ## Source records
 
-- Surya model page: https://broadside2037.com/vrchat-avatars/anime-sweatband-surya-1127
-- Alloy model page: https://broadside2037.com/vrchat-avatars/anime-cyberpunk-helmet-alloy-5450
-- Digital model page: https://broadside2037.com/vrchat-avatars/anime-blonde-hair-digital-3561
-- Altered model page: https://broadside2037.com/vrchat-avatars/anime-cap-altered-3170
-- Xzander model page: https://broadside2037.com/vrchat-avatars/anime-sweatband-xzander-6973
+- Alloy: https://broadside2037.com/vrchat-avatars/anime-cyberpunk-helmet-alloy-5450
+- Digital: https://broadside2037.com/vrchat-avatars/anime-blonde-hair-digital-3561
+- Altered: https://broadside2037.com/vrchat-avatars/anime-cap-altered-3170
+- Xzander: https://broadside2037.com/vrchat-avatars/anime-sweatband-xzander-6973
 - CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
-- Mixamo FAQ: https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html
+- Adobe Mixamo FAQ: https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html
 - UniVRM releases: https://github.com/vrm-c/UniVRM/releases
+- User-selected Altar Ruins Free: https://assetstore.unity.com/packages/3d/environments/fantasy/altar-ruins-free-109065
 
-## Import notes
+## Character import notes
 
-All supplied Broadside characters use VRM 0.x. THE SHADE uses URP; route these models through the VRM 1.0 loader with VRM 0.x migration and the URP MToon10 material generator. Do not rely on the legacy VRM 0.x MToon shader in URP.
+All four supplied Broadside characters use VRM 0.x. THE SHADE uses URP; the runtime loader migrates VRM 0.x through the VRM 1.0 loading path and uses `UrpVrm10MaterialDescriptorGenerator`. Do not rely on the legacy VRM 0.x MToon shader in URP.
 
-Runtime paths in the prepared drop-in package:
+Runtime StreamingAssets paths expected by `VrmHeroRuntimeLoader`:
 
 - `Assets/StreamingAssets/Characters/Alloy.vrm`
 - `Assets/StreamingAssets/Characters/Digital.vrm`
 - `Assets/StreamingAssets/Characters/Altered.vrm`
 - `Assets/StreamingAssets/Characters/Xzander.vrm`
 
-The current `VrmHeroRuntimeLoader` exposes an Inspector enum named `Selected Character` with four bundled options: Alloy, Digital, Altered, and Xzander. It resolves the StreamingAssets path internally and loads one configured VRM per player rig. Alloy is the default. The loader now allows a VRM to appear even before an Animator Controller is assigned; in that case the model remains in its imported rest pose, with movement animation and animation-event footsteps inactive until clips and a controller are supplied.
+The Inspector dropdown contains exactly these four options and defaults to Alloy. None contains animation clips. The controller and clips must be imported separately.
 
-All four new files contain 54 mapped Humanoid bones, the required core humanoid bones, and skinned mesh primitives with joint/weight attributes. Each has 17 facial expression presets. None embeds animation clips. The Animator Controller must use separately sourced and retargeted Humanoid clips.
+## Environment import notes
+
+Altar Ruins Free is the user's selected pack. The Unity Asset Store listing describes a 1.1 GB package, version 2.0, 37 models, three mesh variants, demo scenes, and 4K material maps. It uses the Standard Unity Asset Store EULA and must not be redistributed as a standalone archive.
+
+The package is not present in this branch or workspace. Import and URP compatibility are therefore unverified. See `FREE_ENVIRONMENT_SHORTLIST.md` for the inspection and optimization gate. Do not replace this selection with another environment without the user's approval.
 
 ## Verification boundary
 
-ZIP CRC, GLB 2.0 container, VRM 0.x extension, core Humanoid mapping, skin-joint/weight attributes, triangle counts, material/image counts, embedded animation count, and file SHA-256 were checked for the four new uploads. These are structural checks only. Unity Editor import, URP material appearance, skin deformation, animation retargeting, Play Mode, and Android StreamingAssets/device loading remain unverified.
+The four character ZIP CRCs, GLB 2.0 / VRM 0.x structure, core Humanoid mappings, skin-joint/weight attributes, triangle counts, material/image counts, and absence of animation clips were structurally checked. These checks do not prove Unity Editor import, URP material appearance, skin deformation, Animator retargeting, Play Mode behavior, or Android device loading.
 
-The four binaries are included in a prepared project-path drop-in ZIP for this conversation; they are **not yet committed to this Git branch**. The updated runtime loader source is committed to this branch. Never mark them fully integrated or production-approved until Unity Editor and device checks pass.
-
-Never add a model or animation clip without recording its source, author, format, license, and import status. Re-check license terms when changing distribution or use.
+Never mark an asset integrated or production-approved until the actual files have passed the appropriate Unity and device checks.
