@@ -218,6 +218,26 @@ for (const relative of requiredFiles) {
     if (relative.endsWith('VrmHeroRuntimeLoader.cs')
       && (!source.includes('new Uri(fullPath).AbsoluteUri') || !source.includes('StartsWith("jar:"')))
       errors.push(relative + ': StreamingAssets URI handling is incomplete for Android/editor paths.');
+    if (relative.endsWith('VrmHeroRuntimeLoader.cs')
+      && (!source.includes('public event Action<GameObject> CharacterLoaded')
+        || !source.includes('CharacterLoaded?.Invoke(loadedVrm.gameObject)')))
+      errors.push(relative + ': runtime VRM loading must expose a success event for replacing the fallback hero.');
+    if (relative.endsWith('DrownedObservatoryRuntimeBuilder.cs')
+      && (!source.includes('VrmHeroRuntimeLoader.HeroCharacterAsset.Alloy')
+        || !source.includes('heroLoader.CharacterLoaded += _ => visual.SetActive(false)')
+        || !source.includes('ApplyRecommendedForCurrentDevice')
+        || !source.includes('ConvertedMaterialCache')))
+      errors.push(relative + ': generated scene must wire the selected VRM, keep fallback visible on load failure, and apply mobile quality/material caching.');
+    if (relative.endsWith('DrownedObservatorySceneInstaller.cs')
+      && (!source.includes('EditorApplication.delayCall += EnsurePlayableSceneExists')
+        || !source.includes('EditorBuildSettings.scenes = buildScenes.ToArray()')
+        || !source.includes('EditorApplication.delayCall += EnsurePlayableSceneExists;')))
+      errors.push(relative + ': scene bootstrap must retry after imports and register the generated scene for builds.');
+    if (relative.endsWith('AndroidProjectConfigurator.cs')
+      && (!source.includes('typeof(BuildProfile)')
+        || !source.includes('BuildProfile.GetActiveBuildProfile()')
+        || !source.includes('activeInputHandler.intValue = 1')))
+      errors.push(relative + ': Input System backend must be enabled for Unity 6 and the active Build Profile.');
     if (relative.endsWith('CharacterAnimatorBridge.cs')
       && (!source.includes('Transform characterRoot') || !source.includes('currentIkWeight')))
       errors.push(relative + ': foot IK must ignore only the player hierarchy and blend its weight smoothly.');
