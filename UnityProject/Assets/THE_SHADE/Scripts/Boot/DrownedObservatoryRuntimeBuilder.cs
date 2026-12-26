@@ -27,6 +27,7 @@ namespace TheShade.Runtime
 
         private Transform worldRoot;
         private ThirdPersonMotor playerMotor;
+        private VrmHeroRuntimeLoader heroLoader;
         private Transform playerRoot;
         private Transform lightConsole;
         private Transform astronomicalRing;
@@ -517,7 +518,7 @@ namespace TheShade.Runtime
             CreatePrimitiveVisual(PrimitiveType.Cube, "Shoulder Guard Right", new Vector3(0.39f, 1.37f, 0.02f), new Vector3(0.26f, 0.25f, 0.42f), armor, visual.transform);
             CreatePrimitiveVisual(PrimitiveType.Cube, "Back Mantle", new Vector3(0f, 0.95f, -0.30f), new Vector3(0.70f, 1.12f, 0.12f), cloth, visual.transform);
 
-            VrmHeroRuntimeLoader heroLoader = playerRoot.AddComponent<VrmHeroRuntimeLoader>();
+            heroLoader = playerRoot.AddComponent<VrmHeroRuntimeLoader>();
             heroLoader.SetSelectedCharacter(selectedHero);
             heroLoader.SetAnimatorController(heroAnimatorController);
             heroLoader.SetAllowMissingAssetFallback(true);
