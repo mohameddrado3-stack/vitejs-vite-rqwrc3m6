@@ -16,6 +16,12 @@ namespace TheShade.Runtime
         private Transform player;
         private bool subscribed;
 
+        public void ConfigureDialogue(string name, string text)
+        {
+            characterName = string.IsNullOrWhiteSpace(name) ? "Wanderer" : name;
+            dialogue = string.IsNullOrWhiteSpace(text) ? "The seal is waiting." : text;
+        }
+
         public void Configure(ThirdPersonMotor motor, MobileGameHUD gameHud)
         {
             if (subscribed && playerMotor != null)
