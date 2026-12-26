@@ -105,6 +105,8 @@ const requiredFiles = [
   'Assets/THE_SHADE/Scripts/Player/CharacterAnimationEventRelay.cs',
   'Assets/THE_SHADE/Scripts/Performance/LandscapeOrientationLock.cs',
   'Assets/THE_SHADE/Scripts/Camera/OrbitCameraRig.cs',
+  'Assets/THE_SHADE/Scripts/Puzzle/ShadowPuzzleReceiver.cs',
+  'Assets/THE_SHADE/Editor/SceneQualityValidator.cs',
   'Assets/THE_SHADE/Editor/AndroidBuildGuard.cs',
   'Assets/THE_SHADE/Editor/AndroidProjectConfigurator.cs'
 ];
@@ -142,6 +144,13 @@ for (const relative of requiredFiles) {
       errors.push(relative + ': runtime landscape orientation lock is incomplete.');
     if (relative.endsWith('OrbitCameraRig.cs') && !source.includes('TryResolveTransitionPath'))
       errors.push(relative + ': camera transition collision sweep is missing.');
+    if (relative.endsWith('ShadowPuzzleReceiver.cs') && !source.includes('ShadowCoverage > releaseShadowCoverage'))
+      errors.push(relative + ': shadow receiver must release at or below its lower coverage threshold.');
+    if (relative.endsWith('SceneQualityValidator.cs')
+      && (!source.includes('ShadowPuzzleSequence[] sequences')
+        || !source.includes('visible shadows are disabled on the puzzle light.')
+        || !source.includes('errors.Add(path + ": visible shadows are disabled on the puzzle light.")')))
+      errors.push(relative + ': scene validator must gate puzzle sequence wiring and visible shadow casting.');
     if (relative.endsWith('VrmHeroRuntimeLoader.cs')
       && (!source.includes('new Uri(fullPath).AbsoluteUri') || !source.includes('StartsWith("jar:"')))
       errors.push(relative + ': StreamingAssets URI handling is incomplete for Android/editor paths.');
