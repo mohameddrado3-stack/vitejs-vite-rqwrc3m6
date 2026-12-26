@@ -58,7 +58,15 @@ namespace TheShade.EditorTools
 
             bool ready = idle != null && walk != null && run != null && sprint != null
                 && jumpStart != null && fallLoop != null && landing != null
-                && walkThreshold < runThreshold;
+                && walkThreshold < runThreshold
+                && ValidateClip(idle, false) == null
+                && ValidateClip(walk, false) == null
+                && ValidateClip(run, false) == null
+                && ValidateClip(sprint, false) == null
+                && ValidateClip(jumpStart, false) == null
+                && ValidateClip(fallLoop, false) == null
+                && ValidateClip(landing, false) == null
+                && (interaction == null || ValidateClip(interaction, true) == null);
 
             EditorGUILayout.Space(10f);
             EditorGUI.BeginDisabledGroup(!ready);
@@ -74,11 +82,13 @@ namespace TheShade.EditorTools
 
         private void GenerateAndAssign()
         {
-            if (idle == null || walk == null || run == null || sprint == null
-                || jumpStart == null || fallLoop == null || landing == null
-                || walkThreshold >= runThreshold)
+            string validation = ValidateAllClips();
+            if (!string.IsNullOrEmpty(validation) || walkThreshold >= runThreshold)
             {
-                EditorUtility.DisplayDialog("THE SHADE", "Assign all required Humanoid animation clips and valid blend thresholds first.", "OK");
+                EditorUtility.DisplayDialog(
+                    "THE SHADE — Animation Import Check",
+                    string.IsNullOrEmpty(validation) ? "Walk, run and sprint thresholds must increase in that order." : validation,
+                    "OK");
                 return;
             }
 
@@ -131,6 +141,50 @@ namespace TheShade.EditorTools
                 EditorUtility.DisplayDialog("THE SHADE — Animator Build Failed", exception.Message, "OK");
                 AssetDatabase.DeleteAsset(path);
             }
+        }
+
+        private string ValidateAllClips()
+        {
+            AnimationClip[] required = { idle, walk, run, sprint, jumpStart, fallLoop, landing };
+            string[] labels = { "Idle", "Walk", "Run", "Sprint", "Jump Start", "Fall Loop", "Landing" };
+
+            for (int i = 0; i < required.Length; i++)
+            {
+                string error = ValidateClip(required[i], false);
+                if (error != null)
+                    return labels[i] + ": " + error;
+            }
+
+            if (interaction != null)
+            {
+                string error = ValidateClip(interaction, true);
+                if (error != null)
+                    return "Interaction: " + error;
+            }
+
+            return null;
+        }
+
+        private static string ValidateClip(AnimationClip clip, bool optional)
+        {
+            if (clip == null)
+                return optional ? null : "Assign an animation clip.";
+
+            if (clip.legacy)
+                return "Legacy animation clips cannot drive a Humanoid Animator Controller.";
+
+            if (clip.length <= 0.01f)
+                return "The animation clip has no usable duration.";
+
+            string assetPath = AssetDatabase.GetAssetPath(clip);
+            ModelImporter importer = string.IsNullOrEmpty(assetPath)
+                ? null
+                : AssetImporter.GetAtPath(assetPath) as ModelImporter;
+
+            if (importer != null && importer.animationType != ModelImporterAnimationType.Human)
+                return "The source FBX must use Animation Type = Humanoid, not Generic or Legacy.";
+
+            return null;
         }
 
         private void AddParameters(AnimatorController controller)
