@@ -50,7 +50,9 @@ Use the mobile HUD to move, look, zoom, jump, sprint, interact and rotate light.
 - Runtime Animator Controller generator for real Humanoid clips; base layer IK Pass is enabled.
 - Foot IK with self-collider filtering.
 - Distance-based footstep fallback plus animation-event footstep support.
+- Procedural PBR stone albedo/normal textures, low-cost warm torch flicker, bounded ambient dust, and a restrained URP color grade/bloom/vignette.
 - Procedural SFX for stone steps, light-console clicks, seal activation and gate movement.
+- Development-only performance overlay for FPS, frame time, allocated memory, GPU name and render resolution (F3 toggles it in Editor/Development builds).
 - Low / Balanced / High device graphics recommendations; shared-memory GPUs reporting 0 dedicated memory are not automatically forced to Low.
 - Android landscape-only orientation and active Build Profile input backend.
 - Altar Ruins prefab binding and Android-only ASTC texture import policy.
