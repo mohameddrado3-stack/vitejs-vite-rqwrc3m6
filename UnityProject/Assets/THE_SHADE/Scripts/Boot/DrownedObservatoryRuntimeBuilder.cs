@@ -666,6 +666,13 @@ namespace TheShade.Runtime
             BoxCollider volume = exitVolume.AddComponent<BoxCollider>();
             volume.isTrigger = true;
             volume.size = new Vector3(4.5f, 3.2f, 3.2f);
+
+            Rigidbody triggerBody = exitVolume.AddComponent<Rigidbody>();
+            triggerBody.isKinematic = true;
+            triggerBody.useGravity = false;
+            triggerBody.interpolation = RigidbodyInterpolation.None;
+            triggerBody.collisionDetectionMode = CollisionDetectionMode.Discrete;
+
             exitTrigger = exitVolume.AddComponent<RegionExitTrigger>();
         }
 
