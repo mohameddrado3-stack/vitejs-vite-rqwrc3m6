@@ -376,7 +376,7 @@ for (const relative of requiredFiles) {
       && (!source.includes('NewSceneMode.Additive')
         || !source.includes('CloseScene(generatedScene, true)')
         || source.includes('NewSceneSetup.EmptyScene, NewSceneMode.Single')))
-      errors.push(relative + ': automatic scene generation must not replace the user's currently open scene.');
+      errors.push(relative + ': automatic scene generation must not replace the currently open scene.');
 
     if (relative.endsWith('CharacterAnimatorBridge.cs')
       && (!source.includes('Transform characterRoot') || !source.includes('currentIkWeight')))
