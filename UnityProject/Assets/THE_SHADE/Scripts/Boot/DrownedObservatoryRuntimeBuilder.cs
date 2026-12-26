@@ -435,7 +435,7 @@ namespace TheShade.Runtime
         {
             GameObject sunObject = new GameObject("Puzzle Sun — Movable Directional Light");
             sunObject.transform.SetParent(worldRoot, false);
-            sunObject.transform.rotation = Quaternion.Euler(18f, 40f, 0f);
+            sunObject.transform.rotation = Quaternion.Euler(18f, 50f, 0f);
 
             puzzleSun = sunObject.AddComponent<Light>();
             puzzleSun.type = LightType.Directional;
@@ -589,6 +589,13 @@ namespace TheShade.Runtime
                 false);
             bearingNeedle.transform.SetParent(console.transform, true);
             lightNeedle = bearingNeedle.transform;
+
+            float initialLightYaw = puzzleSun != null
+                ? Mathf.DeltaAngle(0f, puzzleSun.transform.eulerAngles.y)
+                : 0f;
+            lightNeedle.localRotation = Quaternion.Euler(0f, initialLightYaw, 0f);
+            if (astronomicalRing != null)
+                astronomicalRing.localRotation = Quaternion.Euler(0f, initialLightYaw * 0.35f, 0f);
 
             CreateBox("Console Step", console.transform.position + new Vector3(0f, 0.10f, -0.95f), new Vector3(2.2f, 0.2f, 0.72f), darkMaterial, true);
         }
@@ -817,10 +824,16 @@ namespace TheShade.Runtime
 
         private void Update()
         {
+            if (!built)
+                return;
+
             if (exitCore != null && !regionCompleted)
                 exitCore.Rotate(Vector3.up, 22f * Time.deltaTime, Space.World);
 
-            if (!built || gateOpening || puzzleSequence == null || !puzzleSequence.IsSolved)
+            if (hud != null && receiver != null)
+                hud.SetShadowProgress(receiver.ShadowCoverage, receiver.RequiredShadowCoverage, receiver.IsActive);
+
+            if (gateOpening || puzzleSequence == null || !puzzleSequence.IsSolved)
                 return;
 
             gateOpening = true;
