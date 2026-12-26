@@ -112,7 +112,16 @@ const requiredFiles = [
   'Assets/THE_SHADE/Scripts/Puzzle/ShadowPuzzleReceiver.cs',
   'Assets/THE_SHADE/Editor/SceneQualityValidator.cs',
   'Assets/THE_SHADE/Editor/AndroidBuildGuard.cs',
-  'Assets/THE_SHADE/Editor/AndroidProjectConfigurator.cs'
+  'Assets/THE_SHADE/Editor/AndroidProjectConfigurator.cs',
+  'Assets/THE_SHADE/Editor/RuntimeVrmAnimatorBuilder.cs',
+  'Assets/THE_SHADE/Scripts/Player/VrmNpcRuntimeLoader.cs',
+  'Assets/THE_SHADE/Scripts/World/StoryNpcInteraction.cs',
+  'Assets/THE_SHADE/Scripts/World/RegionExitTrigger.cs',
+  'Assets/THE_SHADE/Scripts/Audio/FootstepAudio.cs',
+  'Assets/THE_SHADE/Scripts/Audio/ProceduralSoundLibrary.cs',
+  'Assets/THE_SHADE/Scripts/Input/MobileInputState.cs',
+  'Assets/THE_SHADE/Scripts/Input/PlayerInputRouter.cs',
+  'Assets/THE_SHADE/Scripts/Player/ThirdPersonMotor.cs'
 ];
 
 for (const relative of requiredFiles) {
@@ -277,6 +286,98 @@ for (const relative of requiredFiles) {
         || !source.includes('BuildProfile.GetActiveBuildProfile()')
         || !source.includes('activeInputHandler.intValue = 1')))
       errors.push(relative + ': Input System backend must be enabled for Unity 6 and the active Build Profile.');
+
+    if (relative.endsWith('DrownedObservatoryRuntimeBuilder.cs')
+      && (!source.includes('BuildStoryNpcs()')
+        || !source.includes('NPC_Digital_Archivist')
+        || !source.includes('NPC_Altered_Cartographer')
+        || !source.includes('NPC_Xzander_Sentinel')
+        || !source.includes('VrmNpcRuntimeLoader')
+        || !source.includes('StoryNpcInteraction')
+        || source.includes('SerializedNpcConfiguration')
+        || !source.includes('BuildExitRelic()')
+        || !source.includes('HandleRegionExit(ThirdPersonMotor motor)')))
+      errors.push(relative + ': NPC placement, dialogue, and first-seal recovery flow are incomplete.');
+    if (relative.endsWith('VrmNpcRuntimeLoader.cs')
+      && (!source.includes('canLoadVrm0X: true')
+        || !source.includes('UrpVrm10MaterialDescriptorGenerator')
+        || !source.includes('public void Configure(string relativePath')
+        || !source.includes('optional character file not found')
+        || !source.includes('NpcLoaded?.Invoke')))
+      errors.push(relative + ': runtime NPC VRM loader is missing configuration, URP migration, or safe optional-file handling.');
+    if (relative.endsWith('StoryNpcInteraction.cs')
+      && (!source.includes('playerMotor.InteractPressed += TrySpeak')
+        || !source.includes('playerMotor.InteractPressed -= TrySpeak')
+        || !source.includes('Quaternion.Slerp')
+        || !source.includes('hud.SetStatus')))
+      errors.push(relative + ': NPC proximity dialogue and look-at wiring are incomplete.');
+    if (relative.endsWith('RegionExitTrigger.cs')
+      && (!source.includes('BoxCollider')
+        || !source.includes('trigger.isTrigger = true')
+        || !source.includes('GetComponentInParent<ThirdPersonMotor>')
+        || !source.includes('PlayerEntered?.Invoke')))
+      errors.push(relative + ': first-seal exit trigger must only activate for the player motor.');
+    if (relative.endsWith('RuntimeVrmAnimatorBuilder.cs')) {
+      const required = [
+        'THE_SHADE_Locomotion_1D',
+        'blendParameter = "MoveSpeed"',
+        'Jump Start',
+        'Fall Loop',
+        'Landing',
+        'AnimatorControllerParameterType.Trigger',
+        'layers[0].iKPass = true',
+        'heroAnimatorController',
+        'EditorSceneManager.SaveScene'
+      ];
+      for (const token of required)
+        if (!source.includes(token)) errors.push(relative + ': runtime VRM Animator controller generation is incomplete (' + token + ').');
+    }
+    if (relative.endsWith('FootstepAudio.cs')
+      && (!source.includes('UpdateMovement(float horizontalSpeed')
+        || !source.includes('distanceSinceStep')
+        || !source.includes('ProceduralSoundLibrary.StoneFootstep')
+        || !source.includes('lastPlaybackTime')))
+      errors.push(relative + ': distance-based grounded footsteps and fallback sound are incomplete.');
+    if (relative.endsWith('ProceduralSoundLibrary.cs')
+      && (!source.includes('CreateStoneFootstep')
+        || !source.includes('CreateLightClick')
+        || !source.includes('CreateSealChime')
+        || !source.includes('CreateGateRumble')))
+      errors.push(relative + ': gameplay audio feedback library is incomplete.');
+    if (relative.endsWith('MobileGameHUD.cs')
+      && (!source.includes('GetLightRotateLeftRect()')
+        || !source.includes('GetLightRotateRightRect()')
+        || !source.includes('MobileInputState.RotateLight(-1)')
+        || !source.includes('MobileInputState.RotateLight(1)')
+        || source.includes('Input.touchSupported')
+        || source.includes('UnityEngine.Input')))
+      errors.push(relative + ': mobile light rotation or Input System-only implementation is incomplete.');
+    if (relative.endsWith('MobileInputState.cs')
+      && (!source.includes('RotateLight(int step)')
+        || !source.includes('ConsumeLightRotation()')))
+      errors.push(relative + ': buffered light rotation input is incomplete.');
+    if (relative.endsWith('PlayerInputRouter.cs')
+      && (!source.includes('keyboard.qKey.wasPressedThisFrame')
+        || !source.includes('keyboard.eKey.wasPressedThisFrame')
+        || !source.includes('keyboard.fKey.wasPressedThisFrame')
+        || !source.includes('ConsumeLightRotation()')))
+      errors.push(relative + ': Q/E light rotation and F interaction are not wired.');
+    if (relative.endsWith('ThirdPersonMotor.cs')
+      && (!source.includes('event Action<int> LightRotationRequested')
+        || !source.includes('LightRotationRequested?.Invoke(lightRotationStep)')
+        || !source.includes('ConfigureFootstepAudio')
+        || !source.includes('UpdateMovement(horizontalVelocity.magnitude')))
+      errors.push(relative + ': player motor light requests and footstep updates are incomplete.');
+    if (relative.endsWith('VrmHeroRuntimeLoader.cs')
+      && (!source.includes('SetAnimatorController(RuntimeAnimatorController controller)')
+        || !source.includes('motor.ConfigureFootstepAudio(footsteps)')))
+      errors.push(relative + ': runtime hero loader does not accept the generated controller/footstep binding.');
+    if (relative.endsWith('DrownedObservatorySceneInstaller.cs')
+      && (!source.includes('NewSceneMode.Additive')
+        || !source.includes('CloseScene(generatedScene, true)')
+        || source.includes('NewSceneSetup.EmptyScene, NewSceneMode.Single')))
+      errors.push(relative + ': automatic scene generation must not replace the user's currently open scene.');
+
     if (relative.endsWith('CharacterAnimatorBridge.cs')
       && (!source.includes('Transform characterRoot') || !source.includes('currentIkWeight')))
       errors.push(relative + ': foot IK must ignore only the player hierarchy and blend its weight smoothly.');
