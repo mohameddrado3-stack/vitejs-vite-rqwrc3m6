@@ -1,0 +1,132 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace TheShade.EditorTools
+{
+    public sealed class AndroidReleaseReadinessGate : IPreprocessBuildWithReport
+    {
+        private const string FirstRegionScene = "Assets/Scenes/DrownedObservatory.unity";
+        private const string CharacterDirectory = "Assets/StreamingAssets/Characters";
+
+        public int callbackOrder => 900;
+
+        public void OnPreprocessBuild(BuildReport report)
+        {
+            if (report.summary.platform != BuildTarget.Android)
+                return;
+
+            bool developmentBuild = (report.summary.options & BuildOptions.Development) != 0;
+            List<string> blockers = CollectBlockers();
+
+            if (developmentBuild)
+            {
+                if (blockers.Count > 0)
+                    Debug.LogWarning("THE SHADE development build has release blockers:
+- " + string.Join("
+- ", blockers));
+                return;
+            }
+
+            if (blockers.Count > 0)
+            {
+                throw new BuildFailedException(
+                    "THE SHADE Android Release blocked. Resolve these items before shipping:
+- "
+                    + string.Join("
+- ", blockers));
+            }
+        }
+
+        [MenuItem("THE SHADE/Release/Validate Android Release Readiness")]
+        public static void ValidateFromMenu()
+        {
+            List<string> blockers = CollectBlockers();
+            if (blockers.Count == 0)
+            {
+                EditorUtility.DisplayDialog(
+                    "THE SHADE — Release Readiness",
+                    "No static release blockers were found. This does not replace Unity Play Mode or physical Android testing.",
+                    "OK");
+                return;
+            }
+
+            EditorUtility.DisplayDialog(
+                "THE SHADE — Release Blockers",
+                blockers.Count + " item(s) must be resolved before an Android Release build:
+
+• "
+                + string.Join("
+• ", blockers),
+                "OK");
+        }
+
+        private static List<string> CollectBlockers()
+        {
+            List<string> errors = new List<string>();
+
+            if (!File.Exists(FirstRegionScene))
+                errors.Add("The Drowned Observatory scene is missing. Run THE SHADE → Environment → Create or Repair Playable Drowned Observatory.");
+
+            bool sceneIncluded = EditorBuildSettings.scenes.Any(scene =>
+                scene.enabled && scene.path == FirstRegionScene);
+            if (!sceneIncluded)
+                errors.Add("The Drowned Observatory scene is not enabled in Build Settings.");
+
+            if (!(GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset))
+                errors.Add("A Universal Render Pipeline asset is not assigned in Project Settings → Graphics.");
+
+            if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft)
+                errors.Add("Default orientation must be Landscape Left.");
+            if (PlayerSettings.allowedAutorotateToPortrait || PlayerSettings.allowedAutorotateToPortraitUpsideDown)
+                errors.Add("Portrait auto-rotation must be disabled.");
+
+            if ((PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64) == 0)
+                errors.Add("Android ARM64 architecture is not enabled.");
+
+            if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) != ScriptingImplementation.IL2CPP)
+                errors.Add("Android scripting backend must be IL2CPP.");
+
+            if (PlayerSettings.colorSpace != ColorSpace.Linear)
+                errors.Add("Color Space must be Linear.");
+
+            string packageId = PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android);
+            if (string.IsNullOrWhiteSpace(packageId)
+                || packageId.Contains("com.DefaultCompany")
+                || packageId.EndsWith(".ProductName"))
+                errors.Add("Set a final unique Android Application Identifier before release.");
+
+            string[] requiredCharacters = { "Alloy.vrm", "Digital.vrm", "Altered.vrm", "Xzander.vrm" };
+            for (int i = 0; i < requiredCharacters.Length; i++)
+            {
+                string path = Path.Combine(Application.dataPath, "StreamingAssets", "Characters", requiredCharacters[i]);
+                if (!File.Exists(path))
+                    errors.Add("Missing character file: " + CharacterDirectory + "/" + requiredCharacters[i]);
+            }
+
+            string[] animatorGuids = AssetDatabase.FindAssets("t:AnimatorController");
+            if (animatorGuids.Length == 0)
+                errors.Add("No Humanoid Animator Controller exists. Import movement clips and run THE SHADE → Character → Build Runtime VRM Animator Controller.");
+
+            string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab");
+            bool hasAltarRuins = prefabGuids
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Any(path =>
+                {
+                    string normalized = path.ToLowerInvariant();
+                    return (normalized.Contains("altar") && normalized.Contains("ruins"))
+                        || normalized.Contains("underhill");
+                });
+            if (!hasAltarRuins)
+                errors.Add("The user-selected Altar Ruins Free package is not imported. Import it and run THE SHADE → Environment → Bind Imported Altar Ruins Prefabs.");
+
+            return errors;
+        }
+    }
+}
