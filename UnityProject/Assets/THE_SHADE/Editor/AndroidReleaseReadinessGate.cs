@@ -4,9 +4,14 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.Build.Profile;
+using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using TheShade.Runtime;
 
 namespace TheShade.EditorTools
 {
@@ -65,6 +70,59 @@ namespace TheShade.EditorTools
                 "OK");
         }
 
+        private static bool IsFirstRegionInActiveBuildSceneList()
+        {
+            BuildProfile profile = BuildProfile.GetActiveBuildProfile();
+            EditorBuildSettingsScene[] scenes = profile != null
+                ? profile.GetScenesForBuild()
+                : EditorBuildSettings.scenes;
+
+            return scenes != null && scenes.Any(scene =>
+                scene.enabled && scene.path == FirstRegionScene);
+        }
+
+        private static bool HasAssignedHeroAnimatorController()
+        {
+            Scene scene = SceneManager.GetSceneByPath(FirstRegionScene);
+            bool openedForValidation = false;
+
+            try
+            {
+                if (!scene.IsValid() || !scene.isLoaded)
+                {
+                    scene = EditorSceneManager.OpenScene(FirstRegionScene, OpenSceneMode.Additive);
+                    openedForValidation = true;
+                }
+
+                GameObject[] roots = scene.GetRootGameObjects();
+                for (int i = 0; i < roots.Length; i++)
+                {
+                    DrownedObservatoryRuntimeBuilder[] builders =
+                        roots[i].GetComponentsInChildren<DrownedObservatoryRuntimeBuilder>(true);
+
+                    for (int j = 0; j < builders.Length; j++)
+                    {
+                        SerializedObject serialized = new SerializedObject(builders[j]);
+                        SerializedProperty controller = serialized.FindProperty("heroAnimatorController");
+                        if (controller != null && controller.objectReferenceValue is RuntimeAnimatorController)
+                            return true;
+                    }
+                }
+
+                return false;
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogError("THE SHADE could not inspect the generated hero Animator assignment: " + exception.Message);
+                return false;
+            }
+            finally
+            {
+                if (openedForValidation && scene.IsValid() && scene.isLoaded)
+                    EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
         private static List<string> CollectBlockers()
         {
             List<string> errors = new List<string>();
@@ -72,10 +130,11 @@ namespace TheShade.EditorTools
             if (!File.Exists(FirstRegionScene))
                 errors.Add("The Drowned Observatory scene is missing. Run THE SHADE → Environment → Create or Repair Playable Drowned Observatory.");
 
-            bool sceneIncluded = EditorBuildSettings.scenes.Any(scene =>
-                scene.enabled && scene.path == FirstRegionScene);
-            if (!sceneIncluded)
-                errors.Add("The Drowned Observatory scene is not enabled in Build Settings.");
+            if (!IsFirstRegionInActiveBuildSceneList())
+                errors.Add("The Drowned Observatory scene is not enabled in the active Build Profile/global build scene list.");
+
+            if (File.Exists(FirstRegionScene) && !HasAssignedHeroAnimatorController())
+                errors.Add("The generated Drowned Observatory scene has no Hero Animator Controller assigned. Import Humanoid clips, build the controller, then save the scene.");
 
             if (!(GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset))
                 errors.Add("A Universal Render Pipeline asset is not assigned in Project Settings → Graphics.");
