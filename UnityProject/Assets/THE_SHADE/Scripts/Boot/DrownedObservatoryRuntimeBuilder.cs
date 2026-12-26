@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -9,12 +10,14 @@ using TheShade.CameraSystem;
 using TheShade.Input;
 using TheShade.Player;
 using TheShade.Puzzle;
+using TheShade.Performance;
 
 namespace TheShade.Runtime
 {
     public sealed class DrownedObservatoryRuntimeBuilder : MonoBehaviour
     {
         private const int ShadowCasterLayer = 8;
+        private static readonly Dictionary<int, Material> ConvertedMaterialCache = new Dictionary<int, Material>();
 
         [SerializeField] private bool buildOnStart = true;
         [SerializeField] private GameObject[] importedAltarRuinsPrefabs;
@@ -92,6 +95,11 @@ namespace TheShade.Runtime
 
         private void ConfigureAtmosphere()
         {
+            GraphicsProfileController graphics = GetComponent<GraphicsProfileController>();
+            if (graphics == null)
+                graphics = gameObject.AddComponent<GraphicsProfileController>();
+            graphics.ApplyRecommendedForCurrentDevice();
+
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.19f, 0.22f, 0.25f);
             RenderSettings.fog = true;
@@ -558,7 +566,23 @@ namespace TheShade.Runtime
                         continue;
                     }
 
-                    Material converted = new Material(urpShader)
+                    int sourceId = source.GetInstanceID();
+                    if (ConvertedMaterialCache.TryGetValue(sourceId, out Material cached) && cached != null)
+                    {
+                        convertedMaterials[materialIndex] = cached;
+                        changed = true;
+                        continue;
+                    }
+
+                    bool usesSpecularWorkflow = source.IsKeywordEnabled("_SPECGLOSSMAP")
+                        || (source.HasProperty("_SpecGlossMap") && source.GetTexture("_SpecGlossMap") != null);
+                    Shader targetShader = usesSpecularWorkflow
+                        ? Shader.Find("Universal Render Pipeline/Simple Lit")
+                        : urpShader;
+                    if (targetShader == null)
+                        targetShader = urpShader;
+
+                    Material converted = new Material(targetShader)
                     {
                         name = source.name + " (URP Runtime)"
                     };
@@ -566,7 +590,11 @@ namespace TheShade.Runtime
                     if (source.HasProperty("_Color") && converted.HasProperty("_BaseColor"))
                         converted.SetColor("_BaseColor", source.GetColor("_Color"));
                     if (source.HasProperty("_MainTex") && converted.HasProperty("_BaseMap"))
+                    {
                         converted.SetTexture("_BaseMap", source.GetTexture("_MainTex"));
+                        converted.SetTextureScale("_BaseMap", source.GetTextureScale("_MainTex"));
+                        converted.SetTextureOffset("_BaseMap", source.GetTextureOffset("_MainTex"));
+                    }
                     if (source.HasProperty("_BumpMap") && converted.HasProperty("_BumpMap"))
                     {
                         converted.SetTexture("_BumpMap", source.GetTexture("_BumpMap"));
@@ -574,12 +602,38 @@ namespace TheShade.Runtime
                     }
                     if (source.HasProperty("_BumpScale") && converted.HasProperty("_BumpScale"))
                         converted.SetFloat("_BumpScale", source.GetFloat("_BumpScale"));
-                    if (source.HasProperty("_Metallic") && converted.HasProperty("_Metallic"))
-                        converted.SetFloat("_Metallic", source.GetFloat("_Metallic"));
-                    if (source.HasProperty("_MetallicGlossMap") && converted.HasProperty("_MetallicGlossMap"))
-                        converted.SetTexture("_MetallicGlossMap", source.GetTexture("_MetallicGlossMap"));
+                    if (usesSpecularWorkflow)
+                    {
+                        if (source.HasProperty("_SpecGlossMap") && converted.HasProperty("_SpecGlossMap"))
+                        {
+                            converted.SetTexture("_SpecGlossMap", source.GetTexture("_SpecGlossMap"));
+                            converted.EnableKeyword("_SPECGLOSSMAP");
+                        }
+                        if (source.HasProperty("_SpecColor") && converted.HasProperty("_SpecColor"))
+                            converted.SetColor("_SpecColor", source.GetColor("_SpecColor"));
+                    }
+                    else
+                    {
+                        if (source.HasProperty("_Metallic") && converted.HasProperty("_Metallic"))
+                            converted.SetFloat("_Metallic", source.GetFloat("_Metallic"));
+                        if (source.HasProperty("_MetallicGlossMap") && converted.HasProperty("_MetallicGlossMap"))
+                            converted.SetTexture("_MetallicGlossMap", source.GetTexture("_MetallicGlossMap"));
+                    }
                     if (source.HasProperty("_Glossiness") && converted.HasProperty("_Smoothness"))
                         converted.SetFloat("_Smoothness", source.GetFloat("_Glossiness"));
+                    if (source.HasProperty("_Cutoff") && converted.HasProperty("_Cutoff"))
+                        converted.SetFloat("_Cutoff", source.GetFloat("_Cutoff"));
+                    if (source.IsKeywordEnabled("_ALPHATEST_ON") && converted.HasProperty("_AlphaClip"))
+                    {
+                        converted.SetFloat("_AlphaClip", 1f);
+                        converted.EnableKeyword("_ALPHATEST_ON");
+                    }
+                    if ((source.IsKeywordEnabled("_ALPHABLEND_ON") || source.IsKeywordEnabled("_ALPHAPREMULTIPLY_ON"))
+                        && converted.HasProperty("_Surface"))
+                    {
+                        converted.SetFloat("_Surface", 1f);
+                        converted.renderQueue = source.renderQueue;
+                    }
                     if (source.HasProperty("_OcclusionMap") && converted.HasProperty("_OcclusionMap"))
                         converted.SetTexture("_OcclusionMap", source.GetTexture("_OcclusionMap"));
                     if (source.HasProperty("_OcclusionStrength") && converted.HasProperty("_OcclusionStrength"))
@@ -592,6 +646,7 @@ namespace TheShade.Runtime
                     }
 
                     converted.renderQueue = source.renderQueue;
+                    ConvertedMaterialCache[sourceId] = converted;
                     convertedMaterials[materialIndex] = converted;
                     changed = true;
                 }
