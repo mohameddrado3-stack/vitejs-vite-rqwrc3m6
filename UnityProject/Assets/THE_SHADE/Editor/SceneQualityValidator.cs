@@ -132,7 +132,7 @@ namespace TheShade.EditorTools
                     if (puzzleLight.shadows == LightShadows.None || puzzleLight.shadowStrength <= 0.01f)
                         errors.Add(path + ": visible shadows are disabled on the puzzle light.");
 
-                    SerializedProperty casterMask = serializedReceiver.FindProperty("shadowCasterLayers");
+                    SerializedProperty casterMask = serialized.FindProperty("shadowCasterLayers");
                     if (casterMask == null || casterMask.intValue == 0)
                         errors.Add(path + ": shadow caster layer mask is empty.");
                     if (puzzleLight.type == LightType.Area)
