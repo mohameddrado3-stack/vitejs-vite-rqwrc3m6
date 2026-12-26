@@ -5,6 +5,7 @@ using UniGLTF;
 using UniVRM10;
 using UnityEngine;
 using UnityEngine.Networking;
+using TheShade.Animation;
 
 namespace TheShade.Player
 {
@@ -167,6 +168,20 @@ namespace TheShade.Player
             Vector3 grounded = model.position;
             grounded.y += transform.position.y - after.min.y;
             model.position = grounded;
+
+            Animator npcAnimator = loadedVrm.GetComponentInChildren<Animator>(true);
+            if (npcAnimator != null && npcAnimator.avatar != null
+                && npcAnimator.avatar.isValid && npcAnimator.isHuman)
+            {
+                ProceduralHumanoidMotion idleMotion = npcAnimator.GetComponent<ProceduralHumanoidMotion>();
+                if (idleMotion == null)
+                    idleMotion = npcAnimator.gameObject.AddComponent<ProceduralHumanoidMotion>();
+                idleMotion.Configure(npcAnimator, null);
+            }
+            else
+            {
+                Debug.LogWarning("THE SHADE NPC: the model loaded, but no valid Humanoid Avatar was available for procedural idle motion.", this);
+            }
 
             loaded = true;
             loading = false;
