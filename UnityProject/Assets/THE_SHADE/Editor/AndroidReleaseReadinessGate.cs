@@ -113,7 +113,10 @@ namespace TheShade.EditorTools
                 errors.Add("No Humanoid Animator Controller exists. Import movement clips and run THE SHADE → Character → Build Runtime VRM Animator Controller.");
 
             string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab");
+            string[] modelGuids = AssetDatabase.FindAssets("t:Model");
             bool hasAltarRuins = prefabGuids
+                .Concat(modelGuids)
+                .Distinct()
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .Any(path =>
                 {
