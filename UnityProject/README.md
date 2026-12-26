@@ -28,6 +28,7 @@ This is the Unity migration target. It is separate from the legacy Babylon.js br
 9. Review `Production/CHARACTER_ANIMATION_PIPELINE.md` before importing animation clips and generating the final Humanoid controller.
 
 The Android setup targets ARM64, IL2CPP, Vulkan with OpenGL ES 3 fallback, ASTC, Linear colour, API 26 minimum, API 36 target, and landscape orientation. These are starting defaults; ASTC support, frame pacing, memory, and thermal behaviour still require physical-device tests.
+
 ## Included runtime systems
 
 - Third-person movement with acceleration, braking, turn smoothing, walk/run/sprint, jump buffering and coyote-time jump.
