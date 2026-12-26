@@ -234,17 +234,17 @@ namespace TheShade.Runtime
             EnsureStyles();
             DrawHeader();
 
-            float radius = Mathf.Clamp(Screen.height * 0.115f, 68f, 120f);
-            Vector2 center = movePointer >= 0 ? moveOrigin : idleJoystickCenter;
-            Vector2 handle = movePointer >= 0
-                ? Vector2.Lerp(center, movePosition, 0.82f)
-                : center;
-
-            DrawCircle(new Rect(center.x - radius, Screen.height - center.y - radius, radius * 2f, radius * 2f), new Color(0.12f, 0.18f, 0.22f, 0.48f));
-            DrawCircle(new Rect(handle.x - radius * 0.34f, Screen.height - handle.y - radius * 0.34f, radius * 0.68f, radius * 0.68f), new Color(0.78f, 0.84f, 0.82f, 0.82f));
-
             if (Application.isMobilePlatform)
             {
+                float radius = Mathf.Clamp(Screen.height * 0.115f, 68f, 120f);
+                Vector2 center = movePointer >= 0 ? moveOrigin : idleJoystickCenter;
+                Vector2 handle = movePointer >= 0
+                    ? Vector2.Lerp(center, movePosition, 0.82f)
+                    : center;
+
+                DrawCircle(new Rect(center.x - radius, Screen.height - center.y - radius, radius * 2f, radius * 2f), new Color(0.12f, 0.18f, 0.22f, 0.48f));
+                DrawCircle(new Rect(handle.x - radius * 0.34f, Screen.height - handle.y - radius * 0.34f, radius * 0.68f, radius * 0.68f), new Color(0.78f, 0.84f, 0.82f, 0.82f));
+
                 DrawButton(GetJumpRect(), "JUMP", new Color(0.74f, 0.43f, 0.22f, 0.82f));
                 DrawButton(GetInteractRect(), "USE", new Color(0.62f, 0.69f, 0.55f, 0.82f));
                 DrawButton(GetSprintRect(), "RUN", new Color(0.33f, 0.48f, 0.56f, 0.82f));
