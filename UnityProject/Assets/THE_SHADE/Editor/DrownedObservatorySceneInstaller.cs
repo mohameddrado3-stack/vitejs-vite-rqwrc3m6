@@ -94,6 +94,7 @@ namespace TheShade.EditorTools
                 return;
 
             EnsureUrpConfigured();
+            AndroidProjectConfigurator.EnableInputSystemBackend();
 
             if (!File.Exists(ScenePath))
             {
