@@ -14,7 +14,7 @@ namespace TheShade.Puzzle
 
         [Header("Sampling")]
         [SerializeField, Range(3, 15)] private int sampleGrid = 9;
-        [SerializeField, Min(0.1f)] private float sampleInterval = 0.15f;
+        [SerializeField, Min(0.1f)] private float sampleInterval = 0.2f;
         [SerializeField, Min(1f)] private float maxRayDistance = 48f;
         [SerializeField, Min(0.001f)] private float rayStartOffset = 0.035f;
         [SerializeField, Range(0.1f, 1f)] private float sampleInset = 0.88f;
