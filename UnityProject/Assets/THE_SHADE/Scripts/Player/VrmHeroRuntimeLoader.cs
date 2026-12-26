@@ -243,6 +243,7 @@ namespace TheShade.Player
                 if (footsteps == null)
                     footsteps = gameObject.AddComponent<FootstepAudio>();
                 footsteps.Configure(animator);
+                motor.ConfigureFootstepAudio(footsteps);
 
                 CharacterAnimationEventRelay eventRelay = animator.GetComponent<CharacterAnimationEventRelay>();
                 if (eventRelay == null)
