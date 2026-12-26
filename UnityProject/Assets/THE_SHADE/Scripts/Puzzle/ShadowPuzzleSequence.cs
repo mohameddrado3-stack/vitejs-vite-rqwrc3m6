@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -13,6 +14,25 @@ namespace TheShade.Puzzle
 
         private int exitOpenHash;
         private bool solved;
+
+        public bool IsSolved => solved;
+        public event Action PuzzleSolved;
+
+        public void ConfigureReceivers(IEnumerable<ShadowPuzzleReceiver> values)
+        {
+            if (receivers == null)
+                receivers = new List<ShadowPuzzleReceiver>();
+            else
+                receivers.Clear();
+
+            if (values != null)
+            {
+                foreach (ShadowPuzzleReceiver receiver in values)
+                    if (receiver != null)
+                        receivers.Add(receiver);
+            }
+            solved = false;
+        }
 
         private void Awake()
         {
@@ -45,6 +65,7 @@ namespace TheShade.Puzzle
             if (exitAnimator != null)
                 exitAnimator.SetBool(exitOpenHash, true);
             onPuzzleSolved?.Invoke();
+            PuzzleSolved?.Invoke();
         }
 
         public void ResetPuzzle()
