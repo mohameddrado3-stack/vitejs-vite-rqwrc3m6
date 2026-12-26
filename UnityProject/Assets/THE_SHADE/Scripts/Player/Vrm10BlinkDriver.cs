@@ -28,6 +28,15 @@ namespace TheShade.Player
         private float blinkWeight;
         private float nextBlinkAt;
 
+        private void OnValidate()
+        {
+            minimumInterval = Mathf.Max(1.5f, minimumInterval);
+            maximumInterval = Mathf.Max(minimumInterval, maximumInterval);
+            closeDuration = Mathf.Max(0.04f, closeDuration);
+            closedHold = Mathf.Max(0.01f, closedHold);
+            openDuration = Mathf.Max(0.04f, openDuration);
+        }
+
         private void Awake()
         {
             vrm = GetComponent<Vrm10Instance>();
