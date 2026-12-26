@@ -407,7 +407,7 @@ namespace TheShade.Runtime
             CreateBox("Receiver Frame Right", new Vector3(3.15f, 3.05f, 12.0f), new Vector3(0.34f, 4.25f, 0.42f), trim, true);
             CreateBox("Receiver Frame Top", new Vector3(0f, 5.12f, 12.0f), new Vector3(6.6f, 0.34f, 0.42f), trim, true);
             CreateBox("Receiver Frame Bottom", new Vector3(0f, 0.98f, 12.0f), new Vector3(6.6f, 0.34f, 0.42f), trim, true);
-            CreateBox("Receiver Inner Inlay", new Vector3(0f, 3.05f, 12.16f), new Vector3(4.9f, 3.65f, 0.08f), crystal, false);
+            GameObject receiverInlay = CreateBox("Receiver Inner Inlay", new Vector3(0f, 3.05f, 12.16f), new Vector3(4.9f, 3.65f, 0.08f), crystal, false);
 
             GameObject receiverSurface = new GameObject("Shadow Receiver Surface");
             receiverSurface.transform.SetParent(worldRoot, false);
@@ -416,6 +416,19 @@ namespace TheShade.Runtime
             BoxCollider region = receiverSurface.AddComponent<BoxCollider>();
             region.size = new Vector3(5.15f, 0.12f, 3.55f);
             receiver = receiverSurface.AddComponent<ShadowPuzzleReceiver>();
+
+            GameObject receiverGlowObject = new GameObject("Receiver Accent Glow");
+            receiverGlowObject.transform.SetParent(worldRoot, false);
+            receiverGlowObject.transform.position = new Vector3(0f, 3.05f, 11.35f);
+            Light receiverGlow = receiverGlowObject.AddComponent<Light>();
+            receiverGlow.type = LightType.Point;
+            receiverGlow.color = new Color(0.08f, 0.42f, 0.55f);
+            receiverGlow.intensity = 0.14f;
+            receiverGlow.range = 6.5f;
+            receiverGlow.shadows = LightShadows.None;
+
+            ShadowReceiverVisualFeedback feedback = receiverSurface.AddComponent<ShadowReceiverVisualFeedback>();
+            feedback.Configure(receiver, receiverInlay.GetComponent<Renderer>(), receiverGlow);
         }
 
         private void BuildPuzzleLight()
