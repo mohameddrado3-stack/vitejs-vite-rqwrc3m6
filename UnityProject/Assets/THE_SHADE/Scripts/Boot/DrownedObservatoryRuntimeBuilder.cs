@@ -34,6 +34,9 @@ namespace TheShade.Runtime
         private ShadowPuzzleSequence puzzleSequence;
         private MobileGameHUD hud;
         private GameObject gateBarrier;
+        private Transform exitCore;
+        private RegionExitTrigger exitTrigger;
+        private bool regionCompleted;
         private bool gateOpening;
         private bool built;
 
@@ -87,6 +90,7 @@ namespace TheShade.Runtime
             BuildPuzzleSequence();
             BuildConsole();
             BuildGate();
+            BuildExitRelic();
             BuildInputAndHud();
 
             if (playerMotor != null)
@@ -97,6 +101,8 @@ namespace TheShade.Runtime
 
             if (puzzleSequence != null)
                 puzzleSequence.PuzzleSolved += HandlePuzzleSolved;
+            if (exitTrigger != null)
+                exitTrigger.PlayerEntered += HandleRegionExit;
 
             SetStatus("OBJECTIVE: Restore the First Seal. Reach the bronze console, press USE, then turn the light until the obelisk shadow covers the seal.");
         }
@@ -396,6 +402,55 @@ namespace TheShade.Runtime
             }
         }
 
+        private void BuildExitRelic()
+        {
+            Material relicGold = CreateMaterial(
+                new Color(0.78f, 0.48f, 0.16f),
+                0.82f,
+                0.72f,
+                new Color(0.46f, 0.19f, 0.035f));
+
+            Vector3 center = new Vector3(0f, 0f, 20.0f);
+            BuildColumn("Dawn Reliquary Left", center + new Vector3(-2.55f, 0f, 0f), 3.7f, 0.34f, relicGold);
+            BuildColumn("Dawn Reliquary Right", center + new Vector3(2.55f, 0f, 0f), 3.7f, 0.34f, relicGold);
+            CreateBox("Dawn Reliquary Crown", center + new Vector3(0f, 3.7f, 0f), new Vector3(5.7f, 0.42f, 0.62f), relicGold, true);
+
+            GameObject relic = CreateSphere(
+                "First Sun-Seal — Recoverable Core",
+                center + new Vector3(0f, 2.15f, 0f),
+                0.82f,
+                relicGold,
+                false);
+            exitCore = relic.transform;
+
+            GameObject halo = CreateCylinder(
+                "Sun-Seal Floating Halo",
+                center + new Vector3(0f, 2.15f, 0f),
+                new Vector3(1.5f, 0.055f, 1.5f),
+                relicGold,
+                false);
+            halo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            halo.transform.SetParent(exitCore, true);
+
+            GameObject glowObject = new GameObject("Sun-Seal Warm Glow");
+            glowObject.transform.SetParent(worldRoot, false);
+            glowObject.transform.position = center + new Vector3(0f, 2.15f, -0.35f);
+            Light glow = glowObject.AddComponent<Light>();
+            glow.type = LightType.Point;
+            glow.color = new Color(1f, 0.58f, 0.23f);
+            glow.intensity = 3.2f;
+            glow.range = 12f;
+            glow.shadows = LightShadows.None;
+
+            GameObject exitVolume = new GameObject("First Seal Recovery Trigger");
+            exitVolume.transform.SetParent(worldRoot, false);
+            exitVolume.transform.position = center + new Vector3(0f, 1.5f, 0.1f);
+            BoxCollider volume = exitVolume.AddComponent<BoxCollider>();
+            volume.isTrigger = true;
+            volume.size = new Vector3(4.5f, 3.2f, 3.2f);
+            exitTrigger = exitVolume.AddComponent<RegionExitTrigger>();
+        }
+
         private void BuildInputAndHud()
         {
             EventSystem eventSystem = FindObjectOfType<EventSystem>();
@@ -486,11 +541,24 @@ namespace TheShade.Runtime
 
         private void Update()
         {
+            if (exitCore != null && !regionCompleted)
+                exitCore.Rotate(Vector3.up, 22f * Time.deltaTime, Space.World);
+
             if (!built || gateOpening || puzzleSequence == null || !puzzleSequence.IsSolved)
                 return;
 
             gateOpening = true;
             StartCoroutine(OpenGate());
+        }
+
+        private void HandleRegionExit(ThirdPersonMotor motor)
+        {
+            if (regionCompleted || puzzleSequence == null || !puzzleSequence.IsSolved)
+                return;
+
+            regionCompleted = true;
+            motor.SetMovementEnabled(false);
+            SetStatus("FIRST SEAL RECOVERED. The route to the Ashen Citadel is now open.");
         }
 
         private System.Collections.IEnumerator OpenGate()
