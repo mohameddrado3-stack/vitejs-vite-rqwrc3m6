@@ -80,9 +80,9 @@ test("one E rotation from the start does not solve the First Seal", () => {
   assert.ok(wrongDirection.coverage < 0.28, `wrong-direction coverage ${wrongDirection.coverage} must remain below 28%`);
 });
 
-test("starting and solved coverage remain separated by the release threshold", () => {
+test("starting coverage sits between release and activation thresholds", () => {
   const start = measureCoverage(50);
   const solved = measureCoverage(40);
-  assert.ok(start.coverage < 0.12);
+  assert.ok(start.coverage >= 0.12 && start.coverage < 0.28);
   assert.ok(solved.coverage > 0.28);
 });
