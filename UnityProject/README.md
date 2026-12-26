@@ -13,24 +13,21 @@ This is the Unity migration target. It is separate from the legacy Babylon.js br
 
 ## First-time setup
 
-1. Open the UnityProject folder in Unity Hub using Editor 6000.7.0f1.
-2. Allow Package Manager to resolve the declared dependencies.
-3. Open the project with Unity Editor 6000.7.0f1 and allow the pinned packages to resolve.
-4. The first Editor load creates the URP asset, enables the Input System backend, generates `Assets/Scenes/DrownedObservatory.unity`, and adds it to Build Settings. Restart Unity if it requests one after changing the input backend.
-5. Press Play. The generated region includes movement, camera, mobile touch HUD, a shadow receiver, a light-alignment console, and a gate that opens after the puzzle is solved.
-6. The scene starts with a procedural architecture fallback. After importing the user-selected Altar Ruins Free pack, run **THE SHADE → Environment → Bind Imported Altar Ruins Prefabs** to bind matching pack prefabs/models into the generated scene.
-7. Run **THE SHADE → Setup → Apply Android Production Defaults** before an Android build.
-8. Run **THE SHADE → Quality → Asset Import Audit** after each art import batch.
-9. Run **THE SHADE → Quality → Validate Scene Systems** before each test build.
-10. Copy one supplied character file into its matching path under `Assets/StreamingAssets/Characters/`:
-    - `Alloy.vrm`
-    - `Digital.vrm`
-    - `Altered.vrm`
-    - `Xzander.vrm`
-12. Review `Production/CHARACTER_ANIMATION_PIPELINE.md` and `Production/ASSET_REGISTER.md` before importing character or animation assets.
+1. Open the `UnityProject` folder in Unity Hub using Editor 6000.7.0f1 and allow Package Manager to resolve the pinned dependencies.
+2. On the first Editor load, the installer creates the URP asset, enables the Input System backend, generates `Assets/Scenes/DrownedObservatory.unity`, creates the EventSystem/UI canvas, and adds the scene to Build Settings. Restart Unity if it requests one after the input-backend change.
+3. Press Play. The generated first region includes third-person movement, camera collision, multitouch movement/look/zoom, jump/sprint/interact controls, a shadow receiver, a light-alignment console, and a gate that opens when the puzzle is solved.
+4. The scene starts with a procedural architecture fallback so there is a playable starting space without third-party files.
+5. After the user's selected Altar Ruins Free package is imported, run **THE SHADE → Environment → Bind Imported Altar Ruins Prefabs**. The binder assigns matching arches, columns, walls, and stone models to the generated region. Built-in Standard materials on imported instances are converted to URP/Lit at runtime.
+6. Run **THE SHADE → Setup → Apply Android Production Defaults** before an Android build.
+7. Run **THE SHADE → Quality → Asset Import Audit** after importing art, then **THE SHADE → Quality → Validate Scene Systems** before each test build.
+8. Place one supplied character file at its corresponding runtime path under `Assets/StreamingAssets/Characters/`:
+   - `Alloy.vrm`
+   - `Digital.vrm`
+   - `Altered.vrm`
+   - `Xzander.vrm`
+9. Review `Production/CHARACTER_ANIMATION_PIPELINE.md` before importing animation clips and generating the final Humanoid controller.
 
-The Android setup tool sets ARM64, IL2CPP, Vulkan with OpenGL ES 3 fallback, ASTC build compression, Linear colour space, API 26 minimum, API 36 target, and landscape orientation. These are starting defaults; test ASTC support on the minimum target GPU before deciding the final device floor.
-
+The Android setup targets ARM64, IL2CPP, Vulkan with OpenGL ES 3 fallback, ASTC, Linear colour, API 26 minimum, API 36 target, and landscape orientation. These are starting defaults; ASTC support, frame pacing, memory, and thermal behaviour still require physical-device tests.
 ## Included runtime systems
 
 - Third-person movement with acceleration, braking, turn smoothing, walk/run/sprint, jump buffering and coyote-time jump.
