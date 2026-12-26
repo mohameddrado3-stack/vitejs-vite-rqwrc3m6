@@ -90,7 +90,7 @@ namespace TheShade.Runtime
             if (playerMotor != null)
                 playerMotor.InteractPressed += HandlePlayerInteract;
 
-            SetStatus("اتجه إلى المنصة النحاسية. اضغط USE لضبط الضوء وفتح البوابة.");
+            SetStatus("Move to the bronze console. Press USE to adjust the light and align the shadow.");
         }
 
         private void ConfigureAtmosphere()
@@ -398,7 +398,7 @@ namespace TheShade.Runtime
 
             if (lightConsole == null || playerRoot == null || Vector3.Distance(playerRoot.position, lightConsole.position) > 4.2f)
             {
-                SetStatus("اقترب من منصة الضوء النحاسية أولاً.");
+                SetStatus("Move closer to the bronze light console first.");
                 return;
             }
 
@@ -409,9 +409,9 @@ namespace TheShade.Runtime
             puzzleSun.transform.rotation = Quaternion.Euler(angles);
 
             if (Mathf.Abs(alignedYaw) <= 0.5f)
-                SetStatus("تم ضبط اتجاه الضوء. راقب الظل على اللوحة أمام البوابة.");
+                SetStatus("Light is aligned. Check the shadow receiver ahead of the gate.");
             else
-                SetStatus("اتجاه الضوء تغيّر. استمر في الضبط حتى يستقر الظل على اللوحة.");
+                SetStatus("Light direction changed. Keep aligning the shadow on the receiver.");
         }
 
         private void Update()
@@ -425,7 +425,7 @@ namespace TheShade.Runtime
 
         private System.Collections.IEnumerator OpenGate()
         {
-            SetStatus("اكتمل اللغز. بوابة المرصد تُفتح الآن.");
+            SetStatus("Puzzle solved. The observatory gate is opening.");
             Vector3 start = gateBarrier.transform.position;
             Vector3 end = start + Vector3.up * 5.2f;
             float elapsed = 0f;
@@ -440,7 +440,7 @@ namespace TheShade.Runtime
             }
 
             gateBarrier.transform.position = end;
-            SetStatus("الطريق إلى قلب المرصد أصبح مفتوحاً. تابع الاستكشاف.");
+            SetStatus("The route into the observatory is open. Continue exploring.");
         }
 
         private void BuildArch(string objectName, Vector3 position, float width, float height, float depth, Material stone, Material trim)
