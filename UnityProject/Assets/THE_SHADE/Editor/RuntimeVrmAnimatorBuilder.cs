@@ -91,9 +91,6 @@ namespace TheShade.EditorTools
         private void GenerateAndAssign()
         {
             string validation = ValidateAllClips();
-            if (sprint == null)
-                sprint = run;
-
             if (!string.IsNullOrEmpty(validation) || walkThreshold >= runThreshold)
             {
                 EditorUtility.DisplayDialog(
