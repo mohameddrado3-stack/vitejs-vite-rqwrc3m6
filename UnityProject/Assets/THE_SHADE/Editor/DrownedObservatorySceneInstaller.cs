@@ -112,11 +112,18 @@ namespace TheShade.EditorTools
                 if (!string.IsNullOrEmpty(directory))
                     Directory.CreateDirectory(directory);
 
-                Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                Scene previousActiveScene = SceneManager.GetActiveScene();
+                Scene generatedScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                SceneManager.SetActiveScene(generatedScene);
+
                 GameObject bootstrap = new GameObject("THE_SHADE_RuntimeBootstrap");
                 bootstrap.AddComponent<DrownedObservatoryRuntimeBuilder>();
-                EnsureSceneSupportObjects(scene);
-                EditorSceneManager.SaveScene(scene, ScenePath);
+                EnsureSceneSupportObjects(generatedScene);
+                EditorSceneManager.SaveScene(generatedScene, ScenePath);
+                EditorSceneManager.CloseScene(generatedScene, true);
+
+                if (previousActiveScene.IsValid() && previousActiveScene.isLoaded)
+                    SceneManager.SetActiveScene(previousActiveScene);
             }
 
             List<EditorBuildSettingsScene> buildScenes = EditorBuildSettings.scenes.ToList();
