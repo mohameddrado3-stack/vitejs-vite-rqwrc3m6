@@ -336,6 +336,7 @@ for (const relative of requiredFiles) {
       && (!source.includes('VrmHeroRuntimeLoader.HeroCharacterAsset.Alloy')
         || !source.includes('heroLoader.CharacterLoaded += _ => visual.SetActive(false)')
         || !source.includes('heroLoader.SetAllowMissingAssetFallback(true)')
+        || !source.includes('heroLoader.LoadCharacterNow()')
         || !source.includes('ApplyRecommendedForCurrentDevice')
         || !source.includes('ConvertedMaterialCache')))
       errors.push(relative + ': generated scene must wire the selected VRM, keep fallback visible on load failure, and apply mobile quality/material caching.');
