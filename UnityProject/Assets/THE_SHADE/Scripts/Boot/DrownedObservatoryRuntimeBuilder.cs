@@ -211,7 +211,6 @@ namespace TheShade.Runtime
             BoxCollider region = receiverSurface.AddComponent<BoxCollider>();
             region.size = new Vector3(5.15f, 0.12f, 3.55f);
             receiver = receiverSurface.AddComponent<ShadowPuzzleReceiver>();
-            receiverSurface.AddComponent<ReceiverSurfaceMarker>();
         }
 
         private void BuildPuzzleLight()
@@ -484,6 +483,7 @@ namespace TheShade.Runtime
             GameObject instance = Instantiate(prefab, worldRoot);
             instance.name = objectName + " — Altar Ruins Asset";
             instance.transform.position = position;
+            ConvertImportedMaterials(instance);
 
             if (TryGetBounds(instance.transform, out Bounds bounds))
             {
@@ -498,6 +498,89 @@ namespace TheShade.Runtime
             }
 
             return true;
+        }
+
+
+        private static void ConvertImportedMaterials(GameObject root)
+        {
+            Shader urpShader = Shader.Find("Universal Render Pipeline/Lit");
+            if (urpShader == null)
+                return;
+
+            Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+            for (int rendererIndex = 0; rendererIndex < renderers.Length; rendererIndex++)
+            {
+                Renderer renderer = renderers[rendererIndex];
+                if (renderer == null)
+                    continue;
+
+                Material[] sourceMaterials = renderer.sharedMaterials;
+                Material[] convertedMaterials = new Material[sourceMaterials.Length];
+                bool changed = false;
+
+                for (int materialIndex = 0; materialIndex < sourceMaterials.Length; materialIndex++)
+                {
+                    Material source = sourceMaterials[materialIndex];
+                    if (source == null)
+                        continue;
+
+                    string shaderName = source.shader != null ? source.shader.name : string.Empty;
+                    if (shaderName.StartsWith("Universal Render Pipeline/", StringComparison.Ordinal)
+                        || shaderName.IndexOf("Universal Render Pipeline", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        convertedMaterials[materialIndex] = source;
+                        continue;
+                    }
+
+                    bool isBuiltInStandard = shaderName == "Standard"
+                        || shaderName.StartsWith("Legacy Shaders/", StringComparison.Ordinal);
+                    if (!isBuiltInStandard)
+                    {
+                        convertedMaterials[materialIndex] = source;
+                        continue;
+                    }
+
+                    Material converted = new Material(urpShader)
+                    {
+                        name = source.name + " (URP Runtime)"
+                    };
+
+                    if (source.HasProperty("_Color") && converted.HasProperty("_BaseColor"))
+                        converted.SetColor("_BaseColor", source.GetColor("_Color"));
+                    if (source.HasProperty("_MainTex") && converted.HasProperty("_BaseMap"))
+                        converted.SetTexture("_BaseMap", source.GetTexture("_MainTex"));
+                    if (source.HasProperty("_BumpMap") && converted.HasProperty("_BumpMap"))
+                    {
+                        converted.SetTexture("_BumpMap", source.GetTexture("_BumpMap"));
+                        converted.EnableKeyword("_NORMALMAP");
+                    }
+                    if (source.HasProperty("_BumpScale") && converted.HasProperty("_BumpScale"))
+                        converted.SetFloat("_BumpScale", source.GetFloat("_BumpScale"));
+                    if (source.HasProperty("_Metallic") && converted.HasProperty("_Metallic"))
+                        converted.SetFloat("_Metallic", source.GetFloat("_Metallic"));
+                    if (source.HasProperty("_MetallicGlossMap") && converted.HasProperty("_MetallicGlossMap"))
+                        converted.SetTexture("_MetallicGlossMap", source.GetTexture("_MetallicGlossMap"));
+                    if (source.HasProperty("_Glossiness") && converted.HasProperty("_Smoothness"))
+                        converted.SetFloat("_Smoothness", source.GetFloat("_Glossiness"));
+                    if (source.HasProperty("_OcclusionMap") && converted.HasProperty("_OcclusionMap"))
+                        converted.SetTexture("_OcclusionMap", source.GetTexture("_OcclusionMap"));
+                    if (source.HasProperty("_OcclusionStrength") && converted.HasProperty("_OcclusionStrength"))
+                        converted.SetFloat("_OcclusionStrength", source.GetFloat("_OcclusionStrength"));
+                    if (source.HasProperty("_EmissionColor") && converted.HasProperty("_EmissionColor"))
+                    {
+                        converted.SetColor("_EmissionColor", source.GetColor("_EmissionColor"));
+                        if (source.IsKeywordEnabled("_EMISSION"))
+                            converted.EnableKeyword("_EMISSION");
+                    }
+
+                    converted.renderQueue = source.renderQueue;
+                    convertedMaterials[materialIndex] = converted;
+                    changed = true;
+                }
+
+                if (changed)
+                    renderer.sharedMaterials = convertedMaterials;
+            }
         }
 
         private GameObject CreateBox(string objectName, Vector3 position, Vector3 scale, Material material, bool withCollider)
@@ -631,7 +714,4 @@ namespace TheShade.Runtime
         }
     }
 
-    public sealed class ReceiverSurfaceMarker : MonoBehaviour
-    {
-    }
 }
