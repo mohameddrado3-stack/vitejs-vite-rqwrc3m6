@@ -40,6 +40,8 @@ namespace TheShade.Player
         private bool hasLoaded;
 
         public event Action<GameObject> CharacterLoaded;
+        public bool IsLoading => isLoading;
+        public bool HasLoaded => hasLoaded;
 
         public void SetSelectedCharacter(HeroCharacterAsset character)
         {
