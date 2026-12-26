@@ -150,6 +150,9 @@ namespace TheShade.EditorTools
 
         private void BuildStateMachine(AnimatorController controller)
         {
+            AnimatorControllerLayer[] layers = controller.layers;
+            layers[0].iKPass = true;
+            controller.layers = layers;
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
 
             BlendTree locomotion = new BlendTree
@@ -200,6 +203,7 @@ namespace TheShade.EditorTools
             fallToLand.hasExitTime = false;
             fallToLand.duration = 0.08f;
             fallToLand.AddCondition(AnimatorConditionMode.If, 0f, "Grounded");
+            fallToLand.AddCondition(AnimatorConditionMode.If, 0f, "Land");
 
             AnimatorStateTransition landToLocomotion = landState.AddTransition(locomotionState);
             landToLocomotion.hasExitTime = true;
