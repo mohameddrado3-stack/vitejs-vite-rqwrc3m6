@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
@@ -30,12 +31,36 @@ namespace TheShade.EditorTools
 
             EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
             PlayerSettings.stripEngineCode = true;
+            EnableInputSystemBackend();
             AssetDatabase.SaveAssets();
 
             EditorUtility.DisplayDialog(
                 "THE SHADE — Android Setup",
-                "Android defaults applied: ARM64, IL2CPP, Vulkan with OpenGL ES fallback, ASTC, Linear colour and landscape-only orientation (portrait rotation disabled).\n\nOne manual step remains: open Edit > Project Settings > Player > Other Settings > Configuration, set Active Input Handling to Input System Package (New), then restart Unity. The Android build guard will block a build if the Input System backend is not active.",
+                "Android defaults applied: ARM64, IL2CPP, Vulkan with OpenGL ES fallback, ASTC, Linear colour, landscape-only orientation, and the Input System backend. Restart the Editor if Unity requests it before testing touch input.",
                 "OK");
+        }
+
+        public static bool EnableInputSystemBackend()
+        {
+            PlayerSettings settings = Resources.FindObjectsOfTypeAll<PlayerSettings>().FirstOrDefault();
+            if (settings == null)
+            {
+                Debug.LogError("THE SHADE could not locate the serialized PlayerSettings object to enable the Input System.");
+                return false;
+            }
+
+            SerializedObject serialized = new SerializedObject(settings);
+            SerializedProperty activeInputHandler = serialized.FindProperty("activeInputHandler");
+            if (activeInputHandler == null)
+            {
+                Debug.LogError("THE SHADE could not find PlayerSettings.activeInputHandler.");
+                return false;
+            }
+
+            activeInputHandler.intValue = 1;
+            serialized.ApplyModifiedProperties();
+            AssetDatabase.SaveAssets();
+            return true;
         }
     }
 }
