@@ -15,15 +15,14 @@ This is the Unity migration target. It is separate from the legacy Babylon.js br
 
 1. Open the UnityProject folder in Unity Hub using Editor 6000.7.0f1.
 2. Allow Package Manager to resolve the declared dependencies.
-3. Run **THE SHADE → Setup → Apply Android Production Defaults**.
-4. Open Edit → Project Settings → Player → Other Settings → Configuration. Set Active Input Handling to **Input System Package (New)** and restart Unity. The setup tool deliberately does not edit Unity's serialized PlayerSettings file directly.
-5. Create a URP Asset using **Assets → Create → Rendering → URP Asset (with Universal Renderer)**.
-6. Assign the URP Asset in Project Settings → Graphics and to the Android quality levels.
-7. Create or import the Boot and region scenes, then add their exact scene paths to the Android Build Profile / Build Settings. No authored Boot or Drowned Observatory scene is currently committed.
+3. Open the project with Unity Editor 6000.7.0f1 and allow the pinned packages to resolve.
+4. The first Editor load creates the URP asset, enables the Input System backend, generates `Assets/Scenes/DrownedObservatory.unity`, and adds it to Build Settings. Restart Unity if it requests one after changing the input backend.
+5. Press Play. The generated region includes movement, camera, mobile touch HUD, a shadow receiver, a light-alignment console, and a gate that opens after the puzzle is solved.
+6. The scene starts with a procedural architecture fallback. After importing the user-selected Altar Ruins Free pack, run **THE SHADE → Environment → Bind Imported Altar Ruins Prefabs** to bind matching pack prefabs/models into the generated scene.
+7. Run **THE SHADE → Setup → Apply Android Production Defaults** before an Android build.
 8. Run **THE SHADE → Quality → Asset Import Audit** after each art import batch.
-9. Run **THE SHADE → Quality → Validate Selected Player** with the character root selected.
-10. Run **THE SHADE → Quality → Validate Scene Systems** before each test build.
-11. Copy one supplied character file into its matching path under `Assets/StreamingAssets/Characters/`:
+9. Run **THE SHADE → Quality → Validate Scene Systems** before each test build.
+10. Copy one supplied character file into its matching path under `Assets/StreamingAssets/Characters/`:
     - `Alloy.vrm`
     - `Digital.vrm`
     - `Altered.vrm`
@@ -80,6 +79,6 @@ See:
 
 ## Current limitations
 
-This is a development foundation, not a finished game or verified Unity build. The repository currently has runtime/editor source and production documentation, but no authored Unity scenes, production hero prefab, Animator Controller, animation clips, environment kit, final PBR materials, or production audio library. Runtime scripts still require Inspector wiring and authored content.
+This is a development foundation, not a finished game or verified Unity build. The repository includes an Editor installer that generates the Boot/playable-region scene on first project load. It currently uses a procedural fallback environment until the Altar Ruins pack is imported and bound. It does not include a final hero prefab, Animator Controller, animation clips, production PBR library, or production audio library. Runtime scripts still require Inspector wiring and authored content.
 
-The Unity Editor has not been run here: no actual C# compilation, Play Mode test, Android Release build, APK, or physical-device performance run is available. The root Babylon.js app is a legacy prototype only.
+The Unity Editor has not been run in this execution environment: the generated scene and URP assets have not yet been created by Unity itself, and no actual C# compilation, Play Mode test, Android Release build, APK, or physical-device performance run is available. The root Babylon.js app is a legacy prototype only.
