@@ -114,6 +114,7 @@ const requiredFiles = [
   'Assets/THE_SHADE/Editor/AndroidBuildGuard.cs',
   'Assets/THE_SHADE/Editor/AndroidProjectConfigurator.cs',
   'Assets/THE_SHADE/Editor/RuntimeVrmAnimatorBuilder.cs',
+  'Assets/THE_SHADE/Editor/AndroidReleaseReadinessGate.cs',
   'Assets/THE_SHADE/Scripts/Player/VrmNpcRuntimeLoader.cs',
   'Assets/THE_SHADE/Scripts/World/StoryNpcInteraction.cs',
   'Assets/THE_SHADE/Scripts/World/RegionExitTrigger.cs',
@@ -224,6 +225,25 @@ for (const relative of requiredFiles) {
       ];
       for (const token of required)
         if (!source.includes(token)) errors.push(relative + ': missing multitouch HUD token ' + token);
+    }
+    if (relative.endsWith('AndroidReleaseReadinessGate.cs')) {
+      const required = [
+        'IPreprocessBuildWithReport',
+        'OnPreprocessBuild(BuildReport report)',
+        'BuildOptions.Development',
+        'BuildFailedException',
+        'PlayerSettings.GetScriptingBackend',
+        'AndroidArchitecture.ARM64',
+        'UIOrientation.LandscapeLeft',
+        'UniversalRenderPipelineAsset',
+        'Alloy.vrm',
+        'Digital.vrm',
+        'Altered.vrm',
+        'Xzander.vrm',
+        'Altar Ruins Free package is not imported'
+      ];
+      for (const token of required)
+        if (!source.includes(token)) errors.push(relative + ': Android Release readiness gate is incomplete (' + token + ').');
     }
     if (relative.endsWith('DrownedObservatorySceneInstaller.cs')) {
       const required = [
