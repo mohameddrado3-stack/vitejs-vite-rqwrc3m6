@@ -129,10 +129,14 @@ namespace TheShade.Runtime
 
         private void BuildEnvironment()
         {
-            Material ground = CreateMaterial(new Color(0.16f, 0.19f, 0.20f), 0.12f, 0.48f);
-            Material darkStone = CreateMaterial(new Color(0.20f, 0.23f, 0.25f), 0.08f, 0.34f);
-            Material weatheredStone = CreateMaterial(new Color(0.39f, 0.39f, 0.35f), 0.06f, 0.42f);
-            Material paleStone = CreateMaterial(new Color(0.57f, 0.54f, 0.46f), 0.10f, 0.43f);
+            Material ground = ProceduralStoneSurfaceFactory.CreateStone(
+                "THE_SHADE_Ancient_Flagstone", new Color(0.72f, 0.78f, 0.78f), 8f, 0.22f);
+            Material darkStone = ProceduralStoneSurfaceFactory.CreateStone(
+                "THE_SHADE_Dark_Basalt", new Color(0.48f, 0.56f, 0.60f), 3.2f, 0.24f);
+            Material weatheredStone = ProceduralStoneSurfaceFactory.CreateStone(
+                "THE_SHADE_Weathered_Limestone", new Color(0.82f, 0.79f, 0.70f), 3.6f, 0.27f);
+            Material paleStone = ProceduralStoneSurfaceFactory.CreateStone(
+                "THE_SHADE_Pale_Carved_Stone", new Color(0.96f, 0.90f, 0.76f), 2.8f, 0.30f);
             Material bronze = CreateMaterial(new Color(0.36f, 0.23f, 0.12f), 0.72f, 0.56f);
             Material crystal = CreateMaterial(new Color(0.16f, 0.40f, 0.44f), 0.28f, 0.72f, new Color(0.05f, 0.28f, 0.34f));
             darkMaterial = darkStone;
