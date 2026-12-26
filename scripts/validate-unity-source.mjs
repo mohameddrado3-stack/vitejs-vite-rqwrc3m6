@@ -222,9 +222,16 @@ for (const relative of requiredFiles) {
       && (!source.includes('public event Action<GameObject> CharacterLoaded')
         || !source.includes('CharacterLoaded?.Invoke(loadedVrm.gameObject)')))
       errors.push(relative + ': runtime VRM loading must expose a success event for replacing the fallback hero.');
+    if (relative.endsWith('VrmHeroRuntimeLoader.cs')
+      && (!source.includes('SetAllowMissingAssetFallback')
+        || !source.includes('allowMissingAssetFallback')
+        || !source.includes('Debug.LogWarning(message')))
+      errors.push(relative + ': absent optional VRM files must preserve the fallback hero without logging an expected startup error.');
+
     if (relative.endsWith('DrownedObservatoryRuntimeBuilder.cs')
       && (!source.includes('VrmHeroRuntimeLoader.HeroCharacterAsset.Alloy')
         || !source.includes('heroLoader.CharacterLoaded += _ => visual.SetActive(false)')
+        || !source.includes('heroLoader.SetAllowMissingAssetFallback(true)')
         || !source.includes('ApplyRecommendedForCurrentDevice')
         || !source.includes('ConvertedMaterialCache')))
       errors.push(relative + ': generated scene must wire the selected VRM, keep fallback visible on load failure, and apply mobile quality/material caching.');
